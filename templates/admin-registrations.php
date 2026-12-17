@@ -53,7 +53,7 @@ $status_labels = Flz_Ibf_Logic::status_labels();
 
 	<?php if ( '' !== (string) $fortbildung['fixiert'] ) : ?>
 		<div class="notice notice-success inline">
-			<p><?php echo esc_html( sprintf( /* translators: %s: Fixierungsdatum. */ __( 'Teilnehmerliste fixiert am %s.', 'flz-ibf-anmeldung' ), $fortbildung['fixiert'] ) ); ?></p>
+			<p><?php echo esc_html( sprintf( /* translators: %s: Fixierungsdatum. */ __( 'Teilnehmerliste fixiert am %s.', 'flz-ibf-anmeldung' ), Flz_Ibf_Logic::anzeige_datetime( (string) $fortbildung['fixiert'] ) ) ); ?></p>
 		</div>
 	<?php endif; ?>
 
@@ -64,7 +64,7 @@ $status_labels = Flz_Ibf_Logic::status_labels();
 				sprintf(
 					/* translators: 1: Zeitstempel, 2: Anzahl gelöschter Anmeldungen, 3: Anzahl Fehler. */
 					__( 'Letzter Löschlauf (Aufbewahrungsfrist): %1$s — gelöschte Anmeldungen: %2$d, Fehler: %3$d.', 'flz-ibf-anmeldung' ),
-					(string) $loeschlauf['ts'],
+					Flz_Ibf_Logic::anzeige_datetime( (string) $loeschlauf['ts'] ),
 					(int) ( $loeschlauf['deleted'] ?? 0 ),
 					(int) ( $loeschlauf['errors'] ?? 0 )
 				)

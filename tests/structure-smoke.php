@@ -648,7 +648,7 @@ twp_test( 'Admin-Seite zeigt letzten Löschlauf (Zeitstempel + Anzahl, keine Per
 	Flz_Ibf_Admin::render_page();
 	$html = (string) ob_get_clean();
 	ok( false !== strpos( $html, 'Löschlauf' ), 'Löschlauf-Hinweis sichtbar' );
-	ok( false !== strpos( $html, '2026-12-10 03:00:00' ) && false !== strpos( $html, '7' ), 'Zeitstempel + Anzahl angezeigt' );
+	ok( false !== strpos( $html, '10.12.2026 03:00' ) && false !== strpos( $html, '7' ), 'Zeitstempel (tt.mm.jjjj hh:mm) + Anzahl angezeigt' );
 	$_GET = array();
 	$_REQUEST = array();
 } );

@@ -142,7 +142,7 @@ final class Flz_Ibf_Frontend {
 	public static function card_args( array $fortbildung, bool $offen ): array {
 		$meta = array();
 		if ( '' !== $fortbildung['datum'] ) {
-			$meta[ __( 'Datum', 'flz-ibf-anmeldung' ) ] = $fortbildung['datum']
+			$meta[ __( 'Datum', 'flz-ibf-anmeldung' ) ] = Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['datum'] )
 				. ( '' !== $fortbildung['uhrzeit'] ? ' ' . $fortbildung['uhrzeit'] . ' ' . __( 'Uhr', 'flz-ibf-anmeldung' ) : '' );
 		}
 		if ( '' !== $fortbildung['ort'] ) {
@@ -152,7 +152,7 @@ final class Flz_Ibf_Frontend {
 			$meta[ __( 'Zielgruppe', 'flz-ibf-anmeldung' ) ] = $fortbildung['zielgruppe'];
 		}
 		if ( '' !== $fortbildung['anmeldeschluss'] ) {
-			$meta[ __( 'Anmeldeschluss', 'flz-ibf-anmeldung' ) ] = $fortbildung['anmeldeschluss'];
+			$meta[ __( 'Anmeldeschluss', 'flz-ibf-anmeldung' ) ] = Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] );
 		}
 		$meta[ __( 'Plätze', 'flz-ibf-anmeldung' ) ] = self::plaetze_text( $fortbildung );
 

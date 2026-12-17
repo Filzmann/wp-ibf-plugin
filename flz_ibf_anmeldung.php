@@ -78,3 +78,5 @@ require_once FLZ_IBF_ANMELDUNG_DIR . 'includes/class-flz-ibf-sync-client.php';
 require_once FLZ_IBF_ANMELDUNG_DIR . 'includes/class-flz-ibf-sync.php';
 require_once FLZ_IBF_ANMELDUNG_DIR . 'includes/class-flz-ibf-sync-rest.php';
 add_action( 'plugins_loaded', array( 'Flz_Ibf_Sync', 'register' ), 20 );
+register_activation_hook( __FILE__, array( 'Flz_Ibf_Sync', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'Flz_Ibf_Sync', 'deactivate' ) );

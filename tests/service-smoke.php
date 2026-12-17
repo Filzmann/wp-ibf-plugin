@@ -273,7 +273,7 @@ twp_test( 'Mail-Templates: Default-Texte greifen, Optionen mit Platzhaltern übe
 	$res = Flz_Ibf_Service::set_status( $r['id'], Flz_Ibf_Logic::STATUS_BESTAETIGT );
 	ok( $res['ok'], 'Bestätigung ok' );
 	$mail = $GLOBALS['twp']['mails'][0];
-	ok( 'Zusage für Test-Fortbildung am 2027-01-15!' === $mail['subject'], 'Betreff-Template mit Platzhaltern (auch {datum}) ersetzt' );
+	ok( 'Zusage für Test-Fortbildung am 15.01.2027!' === $mail['subject'], 'Betreff-Template mit Platzhaltern (auch {datum} als tt.mm.jjjj) ersetzt' );
 	ok( false !== mb_strpos( $mail['message'], 'Hallo Anna,' ), 'Text-Template: Name ersetzt' );
 	ok( false !== mb_strpos( $mail['message'], 'Ort: Raum 101' ), 'Text-Template: Ort ersetzt' );
 	$an = Flz_Ibf_Store::get_anmeldung( $r['id'] );

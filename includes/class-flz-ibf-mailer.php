@@ -110,11 +110,11 @@ final class Flz_Ibf_Mailer {
 			'name'            => $anmeldung['name'],
 			'email'           => $anmeldung['email'],
 			'fortbildung'     => $fortbildung['title'],
-			'datum'           => $fortbildung['datum'],
+			'datum'           => Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ),
 			'uhrzeit'         => $fortbildung['uhrzeit'],
 			'ort'             => $fortbildung['ort'],
 			'zielgruppe'      => $fortbildung['zielgruppe'],
-			'anmeldeschluss'  => $fortbildung['anmeldeschluss'],
+			'anmeldeschluss'  => Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] ),
 			'kapazitaet'      => (string) ( $fortbildung['kapazitaet'] > 0 ? $fortbildung['kapazitaet'] : 'unbegrenzt' ),
 			'abmelde_link'    => self::abmelde_link( $anmeldung['token'] ),
 		);

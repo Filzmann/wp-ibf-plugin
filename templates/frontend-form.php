@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 	<h3 class="flz-ibf-titel"><?php echo esc_html( $fortbildung['title'] ); ?></h3>
 	<p class="flz-ibf-details">
 		<?php if ( '' !== $fortbildung['datum'] ) : ?>
-			<span class="flz-ibf-datum"><?php echo esc_html( $fortbildung['datum'] ); ?><?php echo '' !== $fortbildung['uhrzeit'] ? ' ' . esc_html( $fortbildung['uhrzeit'] ) . ' ' . esc_html__( 'Uhr', 'flz-ibf-anmeldung' ) : ''; ?></span>
+			<span class="flz-ibf-datum"><?php echo esc_html( Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ) ); ?><?php echo '' !== $fortbildung['uhrzeit'] ? ' ' . esc_html( $fortbildung['uhrzeit'] ) . ' ' . esc_html__( 'Uhr', 'flz-ibf-anmeldung' ) : ''; ?></span>
 		<?php endif; ?>
 		<?php if ( '' !== $fortbildung['ort'] ) : ?>
 			<span class="flz-ibf-ort"><?php echo esc_html( $fortbildung['ort'] ); ?></span>
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 	</p>
 	<?php if ( '' !== $fortbildung['anmeldeschluss'] ) : ?>
 		<p class="flz-ibffrist"><strong><?php esc_html_e( 'Anmeldeschluss:', 'flz-ibf-anmeldung' ); ?></strong>
-			<?php echo esc_html( $fortbildung['anmeldeschluss'] ); ?></p>
+			<?php echo esc_html( Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] ) ); ?></p>
 	<?php endif; ?>
 
 	<?php

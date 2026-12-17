@@ -17,7 +17,7 @@ if ( array() === $felder ) {
 <div class="flz-ibf-meta">
 	<p>
 		<label for="flz-ibf-datum"><?php esc_html_e( 'Datum', 'flz-ibf-anmeldung' ); ?></label>
-		<input type="date" id="flz-ibf-datum" name="flz_ibf_meta[datum]" value="<?php echo esc_attr( $fortbildung['datum'] ?? '' ); ?>" />
+		<input type="date" id="flz-ibf-datum" name="flz_ibf_meta[datum]" placeholder="tt.mm.jjjj" value="<?php echo esc_attr( $fortbildung['datum'] ?? '' ); ?>" />
 		<label for="flz-ibf-uhrzeit"><?php esc_html_e( 'Uhrzeit', 'flz-ibf-anmeldung' ); ?></label>
 		<input type="time" id="flz-ibf-uhrzeit" name="flz_ibf_meta[uhrzeit]" value="<?php echo esc_attr( $fortbildung['uhrzeit'] ?? '' ); ?>" />
 	</p>
@@ -41,7 +41,7 @@ if ( array() === $felder ) {
 	</p>
 	<p>
 		<label for="flz-ibf-anmeldeschluss"><?php esc_html_e( 'Anmeldeschluss', 'flz-ibf-anmeldung' ); ?></label>
-		<input type="date" id="flz-ibf-anmeldeschluss" name="flz_ibf_meta[anmeldeschluss]" value="<?php echo esc_attr( $fortbildung['anmeldeschluss'] ?? '' ); ?>" />
+		<input type="date" id="flz-ibf-anmeldeschluss" name="flz_ibf_meta[anmeldeschluss]" placeholder="tt.mm.jjjj" value="<?php echo esc_attr( $fortbildung['anmeldeschluss'] ?? '' ); ?>" />
 		<span class="description"><?php esc_html_e( 'Das Formular schließt automatisch nach diesem Tag. Leer = kein Anmeldeschluss.', 'flz-ibf-anmeldung' ); ?></span>
 	</p>
 	<p>

@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$datum_anzeige = $fortbildung['datum'] . ( '' !== $fortbildung['uhrzeit'] ? ', ' . $fortbildung['uhrzeit'] . ' Uhr' : '' );
+$datum_anzeige = Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ) . ( '' !== $fortbildung['uhrzeit'] ? ', ' . $fortbildung['uhrzeit'] . ' Uhr' : '' );
 ?>
 <!DOCTYPE html>
 <html lang="de">

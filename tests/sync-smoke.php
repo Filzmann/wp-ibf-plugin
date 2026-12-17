@@ -135,13 +135,15 @@ twp_test( 'Koppelungsmodus: Formular schließt bei NC-Ausfall, öffnet bei Healt
 	twp_reset();
 	ok( Flz_Ibf_Sync::formular_offen(), 'ohne Kopplung ist das Formular offen' );
 	couple();
-	ok( ! Flz_Ibf_Sync::formular_offen(), 'gekoppelt ohne Healthcheck = geschlossen' );
+	// NC nicht erreichbar: Lazy-Healthcheck schlägt fehl -> geschlossen (deterministisch via HTTP-500-Queue).
+	$GLOBALS['twp']['http_queue'] = array_fill( 0, 8, array( 'response' => array( 'code' => 500, 'message' => '' ), 'body' => '' ) );
+	ok( ! Flz_Ibf_Sync::formular_offen(), 'gekoppelt ohne Health-Status und NC down = geschlossen' );
 	update_option( 'flz_ibf_sync_health', array( 'ok' => true, 'at' => time() ) );
-	ok( Flz_Ibf_Sync::formular_offen(), 'frischer Healthcheck öffnet das Formular' );
+	ok( Flz_Ibf_Sync::formular_offen(), 'frischer Healthcheck öffnet das Formular (kein Lazy-Request nötig)' );
 	update_option( 'flz_ibf_sync_health', array( 'ok' => true, 'at' => time() - 301 ) );
-	ok( ! Flz_Ibf_Sync::formular_offen(), 'Healthcheck älter als 5 Minuten = geschlossen' );
+	ok( ! Flz_Ibf_Sync::formular_offen(), 'stale + NC down = geschlossen (Lazy-Check fehlgeschlagen)' );
 	update_option( 'flz_ibf_sync_health', array( 'ok' => false, 'at' => time() ) );
-	ok( ! Flz_Ibf_Sync::formular_offen(), 'fehlgeschlagener Healthcheck = geschlossen' );
+	ok( ! Flz_Ibf_Sync::formular_offen(), 'fehlgeschlagener Healthcheck + NC down = geschlossen' );
 	// Ausgabe-Filter: Shortcode/Block werden ersetzt.
 	$out = Flz_Ibf_Sync::filter_shortcode_output( '<form>original</form>', 'ibf_anmeldung', array(), array() );
 	ok( str_contains( $out, 'geschlossen' ), 'Shortcode-Ausgabe wird bei NC-Ausfall ersetzt' );

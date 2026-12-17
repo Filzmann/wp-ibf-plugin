@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 			sprintf(
 				/* translators: %s: Anmeldeschluss-Datum. */
 				__( 'Die Anmeldung für diese Fortbildung ist geschlossen (Anmeldeschluss: %s).', 'flz-ibf-anmeldung' ),
-				$fortbildung['anmeldeschluss']
+				Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] )
 			)
 		);
 		?>

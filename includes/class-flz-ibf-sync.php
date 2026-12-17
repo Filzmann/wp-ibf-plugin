@@ -28,6 +28,9 @@ final class Flz_Ibf_Sync {
 	const NONCE_TEST            = 'flz_ibf_sync_test';
 	const NONCE_TERMINE_CSV     = 'flz_ibf_termine_csv';
 	const NONCE_TERMINE_META    = 'flz_ibf_termine_meta';
+	const HOOK_HEALTH           = 'flz_ibf_health_cron';
+	const SCHEDULE_HEALTH       = 'flz_ibf_health';
+	const LOCK_HEALTH           = 'flz_ibf_health_lock';
 	const NONCE_TERMINE_UNDO    = 'flz_ibf_termine_undo';
 	const PAGE_SLUG             = 'flz_ibf_sync';
 	const EVENTS_OPTION         = 'flz_ibf_sync_events_seen';
@@ -58,6 +61,12 @@ final class Flz_Ibf_Sync {
 		add_filter( 'do_shortcode_tag', array( __CLASS__, 'filter_shortcode_output' ), 10, 4 );
 		add_filter( 'render_block_flz-ibf/anmeldung', array( __CLASS__, 'filter_block_output' ), 10, 1 );
 
+		// Healthcheck-Cron: eigenes 5-Minuten-Schedule + Event (Handler prüft
+		// selbst, ob gekoppelt ist; geplant wird bei Aktivierung und per
+		// admin_init-Fallback, falls das Event fehlt).
+		add_filter( 'cron_schedules', array( __CLASS__, 'filter_cron_schedules' ) );
+		add_action( self::HOOK_HEALTH, array( __CLASS__, 'cron_healthcheck' ) );
+
 		// Tägliche Wartung: Healthcheck + Pufferfrist (additiv zum bestehenden Cron-Hook).
 		add_action( 'flz_ibf_erinnerung_cron', array( __CLASS__, 'daily_maintenance' ) );
 
@@ -70,17 +79,89 @@ final class Flz_Ibf_Sync {
 			add_action( 'add_meta_boxes', array( __CLASS__, 'add_termine_meta_box' ) );
 			add_action( 'save_post_' . Flz_Ibf_Store::CPT_FORTBILDUNG, array( __CLASS__, 'save_termine_meta_box' ), 30, 1 );
 			add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_termine_admin_assets' ) );
+			add_action( 'admin_init', array( __CLASS__, 'ensure_health_cron' ) );
+		}
+	}
+
+	/**
+	 * Eigenes Cron-Schedule für den Healthcheck (alle 5 Minuten).
+	 *
+	 * @param array<string, array> $schedules
+	 * @return array<string, array>
+	 */
+	public static function filter_cron_schedules( array $schedules ): array {
+		$schedules[ self::SCHEDULE_HEALTH ] = array(
+			'interval' => 300,
+			'display'  => __( 'IBF-Healthcheck (alle 5 Minuten)', 'flz-ibf-anmeldung' ),
+		);
+		return $schedules;
+	}
+
+	/**
+	 * Cron-Handler: Healthcheck nur bei aktiver Kopplung ausführen.
+	 */
+	public static function cron_healthcheck(): void {
+		if ( Flz_Ibf_Sync_Client::is_coupled() ) {
+			Flz_Ibf_Sync_Client::healthcheck();
+		}
+	}
+
+	/**
+	 * Aktivierung: Health-Cron planen (idempotent).
+	 */
+	public static function activate(): void {
+		if ( ! wp_next_scheduled( self::HOOK_HEALTH ) ) {
+			wp_schedule_event( time() + 60, self::SCHEDULE_HEALTH, self::HOOK_HEALTH );
+		}
+	}
+
+	/**
+	 * Deaktivierung: Health-Cron entfernen.
+	 */
+	public static function deactivate(): void {
+		wp_clear_scheduled_hook( self::HOOK_HEALTH );
+	}
+
+	/**
+	 * admin_init-Fallback: Event nachziehen, wenn es fehlt (z. B. nach einem
+	 * Upgrade, das vor diesem Feature installiert wurde).
+	 */
+	public static function ensure_health_cron(): void {
+		if ( Flz_Ibf_Sync_Client::is_coupled() && ! wp_next_scheduled( self::HOOK_HEALTH ) ) {
+			wp_schedule_event( time() + 60, self::SCHEDULE_HEALTH, self::HOOK_HEALTH );
 		}
 	}
 
 	/**
 	 * Ist das öffentliche Formular aktuell offen (Koppelungsmodus beachtet)?
+	 *
+	 * Bei aktiver Kopplung und stale Health-Status wird ein Lazy-Healthcheck
+	 * ausgeführt, bevor das Formular fälschlich als geschlossen gilt (z. B.
+	 * wenn WP-Cron nicht läuft oder lange kein Admin-Request kam).
 	 */
 	public static function formular_offen(): bool {
 		if ( ! Flz_Ibf_Sync_Client::is_coupled() ) {
 			return true;
 		}
-		return Flz_Ibf_Sync_Client::health_fresh();
+		if ( Flz_Ibf_Sync_Client::health_fresh() ) {
+			return true;
+		}
+		return self::lazy_healthcheck();
+	}
+
+	/**
+	 * Lazy-Healthcheck mit kurzem Timeout und Transient-Lock gegen
+	 * Doppel-Requests. Liefert nach erfolgreichem Check sofort true.
+	 */
+	public static function lazy_healthcheck(): bool {
+		if ( get_transient( self::LOCK_HEALTH ) ) {
+			// Ein anderer Request prüft gerade — gespeicherten Stand werten.
+			return Flz_Ibf_Sync_Client::health_fresh();
+		}
+		set_transient( self::LOCK_HEALTH, 1, 10 );
+		$ok = Flz_Ibf_Sync_Client::healthcheck();
+		delete_transient( self::LOCK_HEALTH );
+		return $ok && Flz_Ibf_Sync_Client::health_fresh();
 	}
 
 	/**
@@ -493,7 +574,7 @@ final class Flz_Ibf_Sync {
 			is_int( $index ) ? (string) ( $index + 1 ) : '#'
 		);
 		echo '<fieldset class="flz-ibf-termin-row" aria-label="' . esc_attr( $label ) . '"' . ( $in_template ? ' data-template="1"' : '' ) . ' style="display:flex;gap:.5em;align-items:flex-end;flex-wrap:wrap;margin:0 0 .5em;">';
-		echo '<span><label>' . esc_html__( 'Datum', 'flz-ibf-anmeldung' ) . '<br><input type="date" name="' . esc_attr( $base . '[datum]' ) . '" value="' . esc_attr( $t['datum'] ) . '" required></label></span>';
+		echo '<span><label>' . esc_html__( 'Datum', 'flz-ibf-anmeldung' ) . '<br><input type="date" name="' . esc_attr( $base . '[datum]' ) . '" placeholder="tt.mm.jjjj" value="' . esc_attr( $t['datum'] ) . '" required></label></span>';
 		echo '<span><label>' . esc_html__( 'Beginn', 'flz-ibf-anmeldung' ) . '<br><input type="time" name="' . esc_attr( $base . '[beginn]' ) . '" value="' . esc_attr( $t['beginn'] ) . '" required></label></span>';
 		echo '<span><label>' . esc_html__( 'Ende', 'flz-ibf-anmeldung' ) . '<br><input type="time" name="' . esc_attr( $base . '[ende]' ) . '" value="' . esc_attr( $t['ende'] ) . '" required></label></span>';
 		echo '<span><button type="button" class="button flz-ibf-termin-remove" aria-label="' . esc_attr( sprintf( esc_html__( 'Terminblock %s entfernen', 'flz-ibf-anmeldung' ), is_int( $index ) ? (string) ( $index + 1 ) : '#' ) ) . '">' . esc_html__( 'Entfernen', 'flz-ibf-anmeldung' ) . '</button></span>';
@@ -838,7 +919,7 @@ final class Flz_Ibf_Sync {
 				<input type="hidden" name="flz_ibf_sync_test" value="1">
 				<p class="submit"><button type="submit" class="button"><?php echo esc_html__( 'Verbindung testen', 'flz-ibf-anmeldung' ); ?></button>
 				<?php if ( ! empty( $test['at'] ) ) : ?>
-					<span class="description"><?php echo esc_html__( 'letztes Testergebnis:', 'flz-ibf-anmeldung' ); ?> <?php echo ! empty( $test['ok'] ) ? esc_html__( 'bestanden', 'flz-ibf-anmeldung' ) : esc_html__( 'fehlgeschlagen', 'flz-ibf-anmeldung' ); ?> (<?php echo esc_html( (string) $test['at'] ); ?>)</span>
+					<span class="description"><?php echo esc_html__( 'letztes Testergebnis:', 'flz-ibf-anmeldung' ); ?> <?php echo ! empty( $test['ok'] ) ? esc_html__( 'bestanden', 'flz-ibf-anmeldung' ) : esc_html__( 'fehlgeschlagen', 'flz-ibf-anmeldung' ); ?> (<?php echo esc_html( Flz_Ibf_Logic::anzeige_datetime( (string) $test['at'] ) ); ?>)</span>
 				<?php endif; ?></p>
 			</form>
 
@@ -851,7 +932,7 @@ final class Flz_Ibf_Sync {
 			<?php if ( ! empty( $initial['at'] ) ) : ?>
 				<p>
 					<strong><?php echo esc_html__( 'Letzter Erstsync:', 'flz-ibf-anmeldung' ); ?></strong>
-					<?php echo esc_html( (string) $initial['at'] ); ?> —
+					<?php echo esc_html( Flz_Ibf_Logic::anzeige_datetime( (string) $initial['at'] ) ); ?> —
 					<?php if ( ! empty( $initial['ok'] ) ) : ?>
 						<?php echo esc_html__( 'erfolgreich', 'flz-ibf-anmeldung' ); ?>:
 						<?php echo esc_html( sprintf( __( '%1$d Fortbildungen, %2$d Anmeldungen (HTTP %3$d)', 'flz-ibf-anmeldung' ), (int) $initial['fortbildungen'], (int) $initial['anmeldungen'], (int) $initial['http'] ) ); ?>

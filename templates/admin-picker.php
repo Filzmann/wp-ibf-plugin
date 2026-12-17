@@ -29,7 +29,7 @@ defined( 'ABSPATH' ) || exit;
 		<?php foreach ( $fortbildungen as $fb ) : ?>
 			<tr>
 				<td><?php echo esc_html( $fb['title'] ); ?></td>
-				<td><?php echo esc_html( $fb['anmeldeschluss'] ); ?></td>
+				<td><?php echo esc_html( Flz_Ibf_Logic::anzeige_datum( (string) $fb['anmeldeschluss'] ) ); ?></td>
 				<td><?php echo esc_html( $fb['kapazitaet'] > 0 ? (string) $fb['kapazitaet'] : __( 'unbegrenzt', 'flz-ibf-anmeldung' ) ); ?></td>
 				<td><?php echo esc_html( (string) ( $fb['counts']['bestaetigt'] ?? 0 ) ); ?></td>
 				<td><?php echo esc_html( (string) ( $fb['counts']['angemeldet'] ?? 0 ) ); ?></td>

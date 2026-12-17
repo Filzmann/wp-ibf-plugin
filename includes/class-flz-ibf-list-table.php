@@ -198,7 +198,7 @@ class Flz_Ibf_List_Table extends WP_List_Table {
 	}
 
 	public function column_created( $item ): string {
-		return esc_html( $item['created'] );
+		return esc_html( Flz_Ibf_Logic::anzeige_datetime( (string) $item['created'] ) );
 	}
 
 	public function column_default( $item, $column_name ): string {

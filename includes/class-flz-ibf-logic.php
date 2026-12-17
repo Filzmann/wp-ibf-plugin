@@ -153,6 +153,34 @@ final class Flz_Ibf_Logic {
 	}
 
 	/**
+	 * Deutsches Anzeigeformat tt.mm.jjjj (z. B. 17.12.2026) für ein ISO-Datum
+	 * (Y-m-d). Über wp_date() mit Ziffern-Format — locale-unabhängig, da keine
+	 * Monats-/Wochentagsnamen im Format vorkommen. Ungültig wird durchgereicht.
+	 */
+	public static function anzeige_datum( string $iso ): string {
+		if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})/', trim( $iso ), $m ) ) {
+			return $iso;
+		}
+		// Mittags fixieren, damit DST-Wechsel das Datum nicht verschieben.
+		$ts = strtotime( $m[1] . '-' . $m[2] . '-' . $m[3] . ' 12:00:00' );
+		return false === $ts ? $iso : wp_date( 'd.m.Y', $ts );
+	}
+
+	/**
+	 * Deutsches Anzeigeformat tt.mm.jjjj hh:mm für ISO-Datum/-Datetime
+	 * (Y-m-d H:i:s bzw. Y-m-d\TH:i:s+00:00). Reines Datum ohne Zeit -> anzeige_datum.
+	 */
+	public static function anzeige_datetime( string $iso ): string {
+		if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/', trim( $iso ), $m ) ) {
+			$ts = strtotime( $m[1] . '-' . $m[2] . '-' . $m[3] . ' ' . $m[4] . ':' . $m[5] . ':00' );
+			if ( false !== $ts ) {
+				return wp_date( 'd.m.Y H:i', $ts );
+			}
+		}
+		return self::anzeige_datum( $iso );
+	}
+
+	/**
 	 * Heutiges Datum (lokal) als Y-m-d.
 	 */
 	public static function today(): string {
