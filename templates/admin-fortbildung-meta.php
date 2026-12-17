@@ -30,6 +30,16 @@ if ( array() === $felder ) {
 		<input type="text" id="flz-ibf-zielgruppe" name="flz_ibf_meta[zielgruppe]" value="<?php echo esc_attr( $fortbildung['zielgruppe'] ?? '' ); ?>" class="widefat" />
 	</p>
 	<p>
+		<label for="flz-ibf-kategorie"><?php esc_html_e( 'Kategorie', 'flz-ibf-anmeldung' ); ?></label>
+		<input type="text" id="flz-ibf-kategorie" name="flz_ibf_meta[kategorie]" maxlength="128" value="<?php echo esc_attr( $fortbildung['kategorie'] ?? '' ); ?>" class="widefat" />
+		<span class="description"><?php esc_html_e( 'Freier Text, z. B. „Pflege“ oder „Recht“ (max. 128 Zeichen, wird mit Nextcloud synchronisiert).', 'flz-ibf-anmeldung' ); ?></span>
+	</p>
+	<p>
+		<label for="flz-ibf-farbe"><?php esc_html_e( 'Farbe', 'flz-ibf-anmeldung' ); ?></label>
+		<input type="color" id="flz-ibf-farbe" name="flz_ibf_meta[farbe]" value="<?php echo esc_attr( $fortbildung['farbe'] ?? '' ? $fortbildung['farbe'] : '#cccccc' ); ?>" />
+		<span class="description"><?php esc_html_e( 'Kennfarbe für die Fortbildung (wird mit Nextcloud synchronisiert).', 'flz-ibf-anmeldung' ); ?></span>
+	</p>
+	<p>
 		<label for="flz-ibf-anmeldeschluss"><?php esc_html_e( 'Anmeldeschluss', 'flz-ibf-anmeldung' ); ?></label>
 		<input type="date" id="flz-ibf-anmeldeschluss" name="flz_ibf_meta[anmeldeschluss]" value="<?php echo esc_attr( $fortbildung['anmeldeschluss'] ?? '' ); ?>" />
 		<span class="description"><?php esc_html_e( 'Das Formular schließt automatisch nach diesem Tag. Leer = kein Anmeldeschluss.', 'flz-ibf-anmeldung' ); ?></span>

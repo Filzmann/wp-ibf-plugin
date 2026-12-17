@@ -386,6 +386,8 @@ final class Flz_Ibf_Sync_Rest {
 				'anmeldeschluss'  => (string) ( $payload['anmeldeschluss'] ?? '' ),
 				'kapazitaet'      => (int) ( $payload['kapazitaet'] ?? 0 ),
 				'sichtbar'        => ! empty( $payload['sichtbar'] ),
+				'kategorie'       => (string) ( $payload['kategorie'] ?? '' ),
+				'farbe'           => (string) ( $payload['farbe'] ?? '' ),
 				'felder'          => (array) ( $payload['felder'] ?? array() ),
 			)
 		);

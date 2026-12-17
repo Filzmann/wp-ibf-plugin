@@ -317,6 +317,30 @@ final class Flz_Ibf_Logic {
 	}
 
 	/**
+	 * Kategorie sanitizen (Vertrag ibf-wp-sync-v1 §12 v1.2): ohne HTML, max. 128 Zeichen.
+	 */
+	public static function sanitize_kategorie( string $value ): string {
+		// script/style-Blöcke samt Inhalt entfernen, dann Tags strippen.
+		$value = (string) preg_replace( '#<(script|style)[^>]*>.*?</\1>#is', '', $value );
+		$clean = self::clean_text( $value );
+		if ( function_exists( 'mb_substr' ) ) {
+			return mb_substr( $clean, 0, 128 );
+		}
+		return substr( $clean, 0, 128 );
+	}
+
+	/**
+	 * Farbe sanitizen (Vertrag ibf-wp-sync-v1 §12 v1.2): nur #RRGGBB (Großbuchstaben) oder ''.
+	 */
+	public static function sanitize_farbe( string $value ): string {
+		$value = trim( $value );
+		if ( preg_match( '/^#[0-9a-fA-F]{6}$/', $value ) === 1 ) {
+			return strtoupper( $value );
+		}
+		return '';
+	}
+
+	/**
 	 * Wählt den Nachrücker aus einer Warteliste: geringste Priorität zuerst,
 	 * bei Gleichstand älteste Anmeldung (created aufsteigend).
 	 *

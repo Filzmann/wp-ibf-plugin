@@ -39,6 +39,8 @@ final class Flz_Ibf_Store {
 	const FMETA_FELDER         = '_flz_ibf_felder';
 	const FMETA_FIXIERT        = '_flz_ibf_fixiert';
 	const FMETA_ERINNERUNG     = '_flz_ibf_erinnerung_gesendet';
+	const FMETA_KATEGORIE      = '_flz_ibf_kategorie';
+	const FMETA_FARBE          = '_flz_ibf_farbe';
 
 	/**
 	 * Fortbildung normalisiert laden.
@@ -63,6 +65,8 @@ final class Flz_Ibf_Store {
 			'felder'          => Flz_Ibf_Logic::sanitize_feld_defs( (array) get_post_meta( $post_id, self::FMETA_FELDER, true ) ),
 			'fixiert'         => (string) get_post_meta( $post_id, self::FMETA_FIXIERT, true ),
 			'erinnerung_gesendet' => (string) get_post_meta( $post_id, self::FMETA_ERINNERUNG, true ),
+			'kategorie'       => Flz_Ibf_Logic::sanitize_kategorie( (string) get_post_meta( $post_id, self::FMETA_KATEGORIE, true ) ),
+			'farbe'           => Flz_Ibf_Logic::sanitize_farbe( (string) get_post_meta( $post_id, self::FMETA_FARBE, true ) ),
 		);
 	}
 
@@ -163,6 +167,9 @@ final class Flz_Ibf_Store {
 		update_post_meta( $post_id, self::FMETA_KAPAZITAET, max( 0, (int) ( $data['kapazitaet'] ?? 0 ) ) );
 		update_post_meta( $post_id, self::FMETA_SICHTBAR, ! empty( $data['sichtbar'] ) ? 1 : 0 );
 		update_post_meta( $post_id, self::FMETA_FELDER, Flz_Ibf_Logic::sanitize_feld_defs( (array) ( $data['felder'] ?? array() ) ) );
+		// Kategorie/Farbe (Vertrag ibf-wp-sync-v1 §12 v1.2): sanitized persistieren.
+		update_post_meta( $post_id, self::FMETA_KATEGORIE, Flz_Ibf_Logic::sanitize_kategorie( (string) ( $data['kategorie'] ?? '' ) ) );
+		update_post_meta( $post_id, self::FMETA_FARBE, Flz_Ibf_Logic::sanitize_farbe( (string) ( $data['farbe'] ?? '' ) ) );
 	}
 
 	/**

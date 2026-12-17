@@ -191,6 +191,8 @@ final class Flz_Ibf_Sync {
 			'kapazitaet'     => $fb['kapazitaet'],
 			'anmeldeschluss' => $fb['anmeldeschluss'],
 			'sichtbar'       => (bool) $fb['sichtbar'],
+			'kategorie'      => (string) ( $fb['kategorie'] ?? '' ),
+			'farbe'          => (string) ( $fb['farbe'] ?? '' ),
 			'felder'         => array_values( $fb['felder'] ),
 			'termine'        => Flz_Ibf_Termine::get( $post_id ),
 			'updated_at'     => gmdate( 'c', self::post_modified_utc( $post ) ),

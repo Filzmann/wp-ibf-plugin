@@ -324,4 +324,37 @@ twp_test( 'Pufferfrist: PB-Daten älter als Retention werden gelöscht (mit Log)
 	eq( 1, $log[0]['anzahl'] ?? 0, 'Löschung wird mit Anzahl geloggt' );
 } );
 
+/* ---------- 7. Kategorie/Farbe (Vertrag ibf-wp-sync-v1 §12 v1.2) ---------- */
+twp_test( 'Kategorie/Farbe: Payload + Persistenz sanitized, apply_event (NC→WP) sanitized', function () {
+	twp_reset();
+	couple();
+	$fb = make_fortbildung_sync( array( 'kategorie' => '<b>Pflege</b> & Co', 'farbe' => '#a1b2c3' ) );
+	$p  = Flz_Ibf_Sync::payload_fortbildung( $fb );
+	eq( 'Pflege & Co', $p['kategorie'] ?? null, 'Kategorie im WP→NC-Payload (sanitized)' );
+	eq( '#A1B2C3', $p['farbe'] ?? null, 'Farbe im WP→NC-Payload (normalisiert)' );
+	$stored = Flz_Ibf_Store::get_fortbildung( $fb );
+	eq( 'Pflege & Co', $stored['kategorie'], 'Kategorie als Post-Meta _flz_ibf_kategorie persistiert' );
+	eq( '#A1B2C3', $stored['farbe'], 'Farbe als Post-Meta _flz_ibf_farbe persistiert' );
+
+	// NC→WP: signiertes fortbildung.updated übernimmt kategorie/farbe sanitized.
+	$body = nc_envelope_body(
+		'fortbildung.updated',
+		array(
+			'wp_post_id'      => $fb,
+			'title'           => 'Sync-Fortbildung',
+			'kategorie'       => 'Recht<script>alert(1)</script>',
+			'farbe'           => 'javascript:alert(1)',
+			'updated_at'      => gmdate( 'c', time() + 10 ),
+			'termine'         => array( array( 'datum' => '2027-02-10', 'beginn' => '09:00', 'ende' => '16:30' ) ),
+		)
+	);
+	$res = Flz_Ibf_Sync_Rest::handle_event( sync_headers( $body ), $body );
+	eq( 200, $res['status'], 'signiertes fortbildung.updated -> 200' );
+	$fb2 = Flz_Ibf_Store::get_fortbildung( $fb );
+	eq( 'Recht', $fb2['kategorie'], 'apply_event: Kategorie sanitized übernommen' );
+	eq( '', $fb2['farbe'], 'apply_event: ungültige Farbe wird zu leer sanitized' );
+	eq( '_flz_ibf_kategorie', Flz_Ibf_Store::FMETA_KATEGORIE, 'Meta-Schlüssel Kategorie kanonisch' );
+	eq( '_flz_ibf_farbe', Flz_Ibf_Store::FMETA_FARBE, 'Meta-Schlüssel Farbe kanonisch' );
+} );
+
 echo "sync-smoke: alle Tests bestanden\n";
