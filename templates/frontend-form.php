@@ -1,6 +1,6 @@
 <?php
 /**
- * Anmeldeformular (offen bis Anmeldeschluss).
+ * Anmeldeformular (offen bis Anmeldeschluss) für die Einzelansicht.
  *
  * @var array $fortbildung
  * @var string $action_url
@@ -29,47 +29,16 @@ defined( 'ABSPATH' ) || exit;
 			<?php echo esc_html( $fortbildung['anmeldeschluss'] ); ?></p>
 	<?php endif; ?>
 
-	<form method="post" action="<?php echo esc_url( $action_url ); ?>" class="flz-ibf-form" novalidate>
-		<?php wp_nonce_field( $nonce_action ); ?>
-		<input type="hidden" name="fortbildung_id" value="<?php echo esc_attr( (string) $fortbildung['id'] ); ?>" />
-		<p class="flz-ibf-honeypot" aria-hidden="true">
-			<label><?php esc_html_e( 'Bitte dieses Feld leer lassen', 'flz-ibf-anmeldung' ); ?>
-				<input type="text" name="homepage" value="" tabindex="-1" autocomplete="off" />
-			</label>
-		</p>
-		<p class="flz-ibf-field">
-			<label for="flz-ibf-name"><?php esc_html_e( 'Name', 'flz-ibf-anmeldung' ); ?> <span class="required">*</span></label>
-			<input type="text" id="flz-ibf-name" name="name" required maxlength="200" />
-		</p>
-		<p class="flz-ibf-field">
-			<label for="flz-ibf-email"><?php esc_html_e( 'E-Mail', 'flz-ibf-anmeldung' ); ?> <span class="required">*</span></label>
-			<input type="email" id="flz-ibf-email" name="email" required maxlength="254" />
-		</p>
-		<?php foreach ( $fortbildung['felder'] as $feld ) : ?>
-			<?php $feld_id = 'flz-ibf-feld-' . $feld['key']; ?>
-			<p class="flz-ibf-field flz-ibf-field-<?php echo esc_attr( $feld['type'] ); ?>">
-				<?php if ( 'checkbox' === $feld['type'] ) : ?>
-					<label for="<?php echo esc_attr( $feld_id ); ?>">
-						<input type="checkbox" id="<?php echo esc_attr( $feld_id ); ?>" name="felder[<?php echo esc_attr( $feld['key'] ); ?>]" value="1" <?php echo $feld['pflicht'] ? 'required' : ''; ?> />
-						<?php echo esc_html( $feld['label'] ); ?><?php echo $feld['pflicht'] ? ' <span class="required">*</span>' : ''; ?>
-					</label>
-				<?php elseif ( 'select' === $feld['type'] ) : ?>
-					<label for="<?php echo esc_attr( $feld_id ); ?>"><?php echo esc_html( $feld['label'] ); ?><?php echo $feld['pflicht'] ? ' <span class="required">*</span>' : ''; ?></label>
-					<select id="<?php echo esc_attr( $feld_id ); ?>" name="felder[<?php echo esc_attr( $feld['key'] ); ?>]" <?php echo $feld['pflicht'] ? 'required' : ''; ?>>
-						<option value=""><?php esc_html_e( 'Bitte wählen …', 'flz-ibf-anmeldung' ); ?></option>
-						<?php foreach ( $feld['options'] as $option ) : ?>
-							<option value="<?php echo esc_attr( $option ); ?>"><?php echo esc_html( $option ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				<?php else : ?>
-					<label for="<?php echo esc_attr( $feld_id ); ?>"><?php echo esc_html( $feld['label'] ); ?><?php echo $feld['pflicht'] ? ' <span class="required">*</span>' : ''; ?></label>
-					<input type="text" id="<?php echo esc_attr( $feld_id ); ?>" name="felder[<?php echo esc_attr( $feld['key'] ); ?>]" maxlength="500" <?php echo $feld['pflicht'] ? 'required' : ''; ?> />
-				<?php endif; ?>
-			</p>
-		<?php endforeach; ?>
-		<p class="flz-ibf-field">
-			<button type="submit" class="flz-ibf-submit"><?php esc_html_e( 'Anmelden', 'flz-ibf-anmeldung' ); ?></button>
-		</p>
-		<p class="flz-ibf-hinweis"><?php esc_html_e( 'Hinweis: Die Zusage erfolgt erst nach dem Anmeldeschluss durch die Verwaltung.', 'flz-ibf-anmeldung' ); ?></p>
-	</form>
+	<?php
+	// Formularfelder liegen im wiederverwendbaren Template, damit die
+	// Kartenliste dieselben Felder mit eindeutigen IDs rendern kann.
+	echo Flz_Ibf_Frontend::render_template(
+		'frontend-form-fields.php',
+		array(
+			'fortbildung'  => $fortbildung,
+			'action_url'   => $action_url,
+			'nonce_action' => $nonce_action,
+		)
+	);
+	?>
 </div>

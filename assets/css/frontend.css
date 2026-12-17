@@ -67,3 +67,54 @@
   outline: 2px solid #2271b1;
   outline-offset: 1px;
 }
+
+.flz-ibf-liste {
+  margin: 1rem 0;
+}
+
+.flz-ibf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.flz-ibf-card {
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  padding: 1rem 1.25rem;
+  background: #fff;
+}
+
+.flz-ibf-card .flz-ibf-meta {
+  font-size: 0.9em;
+  color: #3c434a;
+}
+
+.flz-ibf-card .flz-ibf-meta span {
+  display: inline-block;
+  margin-right: 1rem;
+}
+
+.flz-ibf-anmelde-panel {
+  margin-top: 0.5rem;
+  border-top: 1px solid #dcdcde;
+  padding-top: 0.5rem;
+}
+
+.flz-ibf-anmelde-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.flz-ibf-anmelde-panel summary:focus {
+  outline: 2px solid #2271b1;
+  outline-offset: 1px;
+}
+
+.flz-ibf-anmelde-panel[open] summary {
+  margin-bottom: 0.5rem;
+}
+
+.flz-ibf-leer {
+  font-style: italic;
+}

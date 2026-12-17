@@ -340,7 +340,7 @@ function submit_button( $t = '' ) { echo ''; }
 /* ----- Nonces ----- */
 function wp_create_nonce( $action = -1 ) { $n = 'nonce_' . md5( $action . '|' . ( $GLOBALS['twp']['current_user'] ?? '' ) ); $GLOBALS['twp']['nonces'][ $n ] = $action; return $n; }
 function wp_verify_nonce( $nonce, $action = -1 ) { return isset( $GLOBALS['twp']['nonces'][ $nonce ] ) && $GLOBALS['twp']['nonces'][ $nonce ] === $action ? 1 : false; }
-function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) { $n = wp_create_nonce( $action ); if ( $echo ) { echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $n ) . '">'; } return $n; }
+function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) { $n = wp_create_nonce( $action ); $html = '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $n ) . '">'; if ( $echo ) { echo $html; return $n; } return $html; }
 function wp_nonce_url( $url, $action = -1 ) { return add_query_arg( '_wpnonce', wp_create_nonce( $action ), $url ); }
 function check_admin_referer( $action = -1, $query_arg = '_wpnonce' ) { $n = $_REQUEST[ $query_arg ] ?? ''; if ( ! wp_verify_nonce( $n, $action ) ) { twp_wp_die( 'nonce' ); } return true; }
 
@@ -455,4 +455,134 @@ function twp_test( string $name, callable $fn ): void {
 	$twp_before = $GLOBALS['twp']['posts'] ?? array();
 	$fn();
 	echo "ok - $name\n";
+}
+
+/* ----- Stubs für die vendored Shared-UI (flzlib_ui_components) ----- */
+if ( ! function_exists( 'wp_kses' ) ) {
+	function wp_kses( $content, $allowed_html ) { return (string) $content; }
+}
+if ( ! function_exists( 'wp_kses_allowed_html' ) ) {
+	function wp_kses_allowed_html( $context = 'post' ) { return array(); }
+}
+if ( ! function_exists( 'flzlib_ui_components_kses_allowed_html' ) ) {
+	function flzlib_ui_components_kses_allowed_html(): array { return array(); }
+}
+if ( ! class_exists( 'Twp_Stub_Ui_Renderer' ) ) {
+	/**
+	 * Minimaler Stand-in für Flzlib_Ui_Components_Renderer: gleiche
+	 * Signaturen, einfache aber aussagekräftige HTML-Markup-Struktur.
+	 */
+	class Twp_Stub_Ui_Renderer {
+		public function form_start( array $args = array() ): string {
+			$html = '<form method="' . esc_attr( (string) ( $args['method'] ?? 'post' ) ) . '" action="' . esc_attr( (string) ( $args['action'] ?? '' ) ) . '" class="flz-ui-form ' . esc_attr( (string) ( $args['class'] ?? '' ) ) . '">';
+			if ( ! empty( $args['nonce'] ) ) {
+				$html .= wp_nonce_field( (string) $args['nonce'], (string) ( $args['nonce_name'] ?? '_wpnonce' ), true, false );
+			}
+			foreach ( (array) ( $args['hidden'] ?? array() ) as $k => $v ) {
+				$html .= '<input type="hidden" name="' . esc_attr( (string) $k ) . '" value="' . esc_attr( (string) $v ) . '" />';
+			}
+			return $html;
+		}
+		public function form_end(): string { return '</form>'; }
+		public function input( string $type, array $args ): string { $args['type'] = $type; return $this->field( $args ); }
+		public function field( array $args ): string {
+			$name  = (string) ( $args['name'] ?? '' );
+			$id    = (string) ( $args['id'] ?? ( 'flz-ui-' . $name ) );
+			$type  = (string) ( $args['type'] ?? 'text' );
+			$label = (string) ( $args['label'] ?? '' );
+			$req   = ! empty( $args['required'] ) ? ' required' : '';
+			$html  = '<p class="flz-ui-field flz-ui-field-' . esc_attr( $type ) . '">';
+			if ( 'select' === $type ) {
+				if ( '' !== $label ) { $html .= '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>'; }
+				$html .= '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . $req . '>';
+				if ( isset( $args['placeholder'] ) ) { $html .= '<option value="">' . esc_html( (string) $args['placeholder'] ) . '</option>'; }
+				foreach ( (array) ( $args['options'] ?? array() ) as $val => $lbl ) {
+					$html .= '<option value="' . esc_attr( (string) $val ) . '">' . esc_html( (string) $lbl ) . '</option>'; }
+				$html .= '</select>';
+			} elseif ( 'checkbox' === $type ) {
+				$html .= '<input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1"' . $req . ' />';
+				$html .= '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
+			} else {
+				if ( '' !== $label ) { $html .= '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>'; }
+				$html .= '<input type="' . esc_attr( $type ) . '" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . $req . ' />';
+			}
+			$html .= '</p>';
+			return $html;
+		}
+		public function button( array $args = array() ): string {
+			return '<button type="' . esc_attr( (string) ( $args['type'] ?? 'button' ) ) . '" class="flz-ui-button ' . esc_attr( (string) ( $args['class'] ?? '' ) ) . '">' . esc_html( (string) ( $args['label'] ?? '' ) ) . '</button>';
+		}
+		public function card( array $args ): string {
+			$html = '<article class="flz-ui-card ' . esc_attr( (string) ( $args['class'] ?? '' ) ) . '">';
+			$html .= '<span class="flz-ui-card__title">' . esc_html( (string) ( $args['title'] ?? '' ) ) . '</span>';
+			if ( ! empty( $args['meta'] ) && is_array( $args['meta'] ) ) {
+				$html .= '<dl class="flz-ui-card__meta">';
+				foreach ( $args['meta'] as $k => $v ) { $html .= '<dt>' . esc_html( (string) $k ) . '</dt><dd>' . esc_html( (string) $v ) . '</dd>'; }
+				$html .= '</dl>';
+			}
+			if ( ! empty( $args['badge'] ) ) { $html .= '<span class="flz-ui-card__badge">' . esc_html( (string) $args['badge'] ) . '</span>'; }
+			if ( ! empty( $args['actions'] ) && is_array( $args['actions'] ) ) {
+				foreach ( $args['actions'] as $a ) {
+					if ( is_array( $a ) ) { $html .= '<a href="' . esc_url( (string) ( $a['href'] ?? '' ) ) . '">' . esc_html( (string) ( $a['label'] ?? '' ) ) . '</a>'; }
+				}
+			}
+			$html .= '</article>';
+			return $html;
+		}
+		public function floating_action_panel( array $args ): string {
+			return '<section class="flz-ui-floating-panel ' . esc_attr( (string) ( $args['class'] ?? '' ) ) . '" id="' . esc_attr( (string) ( $args['id'] ?? '' ) ) . '">'
+				. '<button type="button">' . esc_html( (string) ( $args['button_label'] ?? '' ) ) . '</button>'
+				. '<div class="flz-ui-floating-panel__content">' . (string) ( $args['content'] ?? '' ) . '</div></section>';
+		}
+		public function notice( string $message, string $type = 'info', array $args = array() ): string {
+			return '<p class="flz-ui-notice flz-ui-notice--' . esc_attr( $type ) . '">' . esc_html( $message ) . '</p>';
+		}
+	}
+}
+if ( ! function_exists( 'flzlib_ui' ) ) {
+	function flzlib_ui(): Twp_Stub_Ui_Renderer {
+		static $renderer = null;
+		if ( null === $renderer ) { $renderer = new Twp_Stub_Ui_Renderer(); }
+		return $renderer;
+	}
+}
+
+/* ----- Dependency-Funktionen des Hauptfiles (in Tests nicht geladen) ----- */
+if ( ! function_exists( 'flz_ibf_dependencies_available' ) ) {
+	function flz_ibf_dependencies_available(): bool { return true; }
+}
+if ( ! function_exists( 'flz_ibf_dependency_notice' ) ) {
+	function flz_ibf_dependency_notice(): void {}
+}
+
+/* ----- Guarded Stubs für den IBF-WP-Sync (ibf-wp-sync-v1) ----- */
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	function wp_json_encode( $data, $options = 0, $depth = 512 ) { return json_encode( $data, $options, $depth ); }
+}
+if ( ! function_exists( 'wp_is_post_autosave' ) ) {
+	function wp_is_post_autosave( $post ) { return false; }
+}
+if ( ! function_exists( 'wp_remote_post' ) ) {
+	function wp_remote_post( $url, $args = array() ) {
+		$GLOBALS['twp']['http_requests'][] = array( 'url' => $url, 'args' => $args );
+		if ( ! empty( $GLOBALS['twp']['http_queue'] ) ) {
+			return array_shift( $GLOBALS['twp']['http_queue'] );
+		}
+		return array( 'response' => array( 'code' => 200, 'message' => 'OK' ), 'body' => '{"ok":true}' );
+	}
+}
+if ( ! function_exists( 'wp_remote_retrieve_response_code' ) ) {
+	function wp_remote_retrieve_response_code( $response ) { return is_array( $response ) ? (int) ( $response['response']['code'] ?? 0 ) : 0; }
+}
+if ( ! function_exists( 'wp_remote_retrieve_body' ) ) {
+	function wp_remote_retrieve_body( $response ) { return is_array( $response ) ? (string) ( $response['body'] ?? '' ) : ''; }
+}
+if ( ! function_exists( 'wp_remote_retrieve_response_message' ) ) {
+	function wp_remote_retrieve_response_message( $response ) { return is_array( $response ) ? (string) ( $response['response']['message'] ?? '' ) : ''; }
+}
+if ( ! function_exists( 'register_rest_route' ) ) {
+	function register_rest_route( $namespace, $route, $args = array() ) {
+		$GLOBALS['twp']['rest_routes'][] = array( 'namespace' => $namespace, 'route' => $route, 'args' => $args );
+		return true;
+	}
 }

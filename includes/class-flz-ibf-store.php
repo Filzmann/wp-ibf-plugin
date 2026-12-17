@@ -100,6 +100,58 @@ final class Flz_Ibf_Store {
 	}
 
 	/**
+	 * Alle veröffentlichten und sichtbaren Fortbildungen (öffentliche Liste),
+	 * sortiert nach Veranstaltungsdatum, dann Titel.
+	 *
+	 * @return array[]
+	 */
+	public static function visible_fortbildungen(): array {
+		$q   = new WP_Query(
+			array(
+				'post_type'      => self::CPT_FORTBILDUNG,
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'meta_query'     => array(
+					array( 'key' => self::FMETA_SICHTBAR, 'value' => '1' ),
+				),
+			)
+		);
+		$out = array();
+		foreach ( $q->posts as $post ) {
+			$id = (int) ( is_object( $post ) ? $post->ID : $post );
+			$fb = self::get_fortbildung( $id );
+			if ( $fb ) {
+				$out[] = $fb;
+			}
+		}
+		usort(
+			$out,
+			static function ( $a, $b ) {
+				$cmp = strcmp( (string) $a['datum'], (string) $b['datum'] );
+				if ( 0 !== $cmp ) {
+					return $cmp;
+				}
+				return strcasecmp( (string) $a['title'], (string) $b['title'] );
+			}
+		);
+		return $out;
+	}
+
+	/**
+	 * Anzahl aktiver Anmeldungen einer Fortbildung (alle Status außer
+	 * abgemeldet/krank) für die öffentliche Platzanzeige.
+	 */
+	public static function count_active_anmeldungen( int $fortbildung_id ): int {
+		$total = 0;
+		foreach ( Flz_Ibf_Logic::statuses() as $s ) {
+			if ( Flz_Ibf_Logic::is_active_status( $s ) ) {
+				$total += self::count_status( $fortbildung_id, $s );
+			}
+		}
+		return $total;
+	}
+
+	/**
 	 * Fortbildung-Meta aus validierten Rohdaten speichern.
 	 */
 	public static function save_fortbildung( int $post_id, array $data ): void {

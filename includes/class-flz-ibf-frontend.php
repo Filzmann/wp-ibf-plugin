@@ -82,18 +82,23 @@ final class Flz_Ibf_Frontend {
 	}
 
 	/**
-	 * Block-Rendering: Attribut fortbildungId, sonst aktuelle Seite.
+	 * Block-Rendering: Attribut fortbildungId, sonst aktuelle Seite,
+	 * sonst Übersicht aller sichtbaren Fortbildungen.
 	 */
 	public static function render_block( $attributes ): string {
 		$id = absint( $attributes['fortbildungId'] ?? 0 );
 		if ( ! $id && is_singular( Flz_Ibf_Store::CPT_FORTBILDUNG ) ) {
 			$id = get_queried_object_id();
 		}
+		if ( ! $id ) {
+			return self::render_list();
+		}
 		return self::render_form( $id );
 	}
 
 	/**
-	 * Shortcode [ibf_anmeldung id="123"]; ohne id aktuelle Fortbildung.
+	 * Shortcode [ibf_anmeldung id="123"]; ohne id aktuelle Fortbildung,
+	 * sonst Übersicht aller sichtbaren Fortbildungen.
 	 */
 	public static function render_shortcode( $atts ): string {
 		$atts = shortcode_atts( array( 'id' => 0 ), (array) $atts, 'ibf_anmeldung' );
@@ -101,7 +106,137 @@ final class Flz_Ibf_Frontend {
 		if ( ! $id && is_singular( Flz_Ibf_Store::CPT_FORTBILDUNG ) ) {
 			$id = get_queried_object_id();
 		}
+		if ( ! $id ) {
+			return self::render_list();
+		}
 		return self::render_form( $id );
+	}
+
+	/**
+	 * Öffentliche Übersicht aller sichtbaren Fortbildungen als Karten
+	 * (Shared-UI), jeweils mit Anmelde-Panel (offen bis Anmeldeschluss).
+	 */
+	public static function render_list(): string {
+		self::enqueue_frontend_style();
+		$karten = array();
+		foreach ( Flz_Ibf_Store::visible_fortbildungen() as $fortbildung ) {
+			$offen    = Flz_Ibf_Logic::is_anmeldung_offen( $fortbildung['anmeldeschluss'] );
+			$karten[] = array(
+				'fortbildung' => $fortbildung,
+				'card_args'   => self::card_args( $fortbildung, $offen ),
+				'panel_html'  => $offen ? self::registration_panel( $fortbildung ) : '',
+			);
+		}
+		return self::notice_html() . self::render_template(
+			'frontend-list.php',
+			array( 'karten' => $karten )
+		);
+	}
+
+	/**
+	 * Karten-Argumente (flzlib_ui card) für eine Fortbildung.
+	 *
+	 * @param array $fortbildung Normalisierte Fortbildung.
+	 * @param bool  $offen       Anmeldung offen?
+	 */
+	public static function card_args( array $fortbildung, bool $offen ): array {
+		$meta = array();
+		if ( '' !== $fortbildung['datum'] ) {
+			$meta[ __( 'Datum', 'flz-ibf-anmeldung' ) ] = $fortbildung['datum']
+				. ( '' !== $fortbildung['uhrzeit'] ? ' ' . $fortbildung['uhrzeit'] . ' ' . __( 'Uhr', 'flz-ibf-anmeldung' ) : '' );
+		}
+		if ( '' !== $fortbildung['ort'] ) {
+			$meta[ __( 'Ort', 'flz-ibf-anmeldung' ) ] = $fortbildung['ort'];
+		}
+		if ( '' !== $fortbildung['zielgruppe'] ) {
+			$meta[ __( 'Zielgruppe', 'flz-ibf-anmeldung' ) ] = $fortbildung['zielgruppe'];
+		}
+		if ( '' !== $fortbildung['anmeldeschluss'] ) {
+			$meta[ __( 'Anmeldeschluss', 'flz-ibf-anmeldung' ) ] = $fortbildung['anmeldeschluss'];
+		}
+		$meta[ __( 'Plätze', 'flz-ibf-anmeldung' ) ] = self::plaetze_text( $fortbildung );
+
+		$actions   = array();
+		$permalink = (string) get_permalink( $fortbildung['id'] );
+		if ( '' !== $permalink ) {
+			$details_label = __( 'Details', 'flz-ibf-anmeldung' );
+			$actions[]     = array(
+				'href'     => $permalink,
+				'label'    => $details_label,
+				'variant'  => 'secondary',
+				'icon'     => 'view',
+				'icon_alt' => $details_label,
+			);
+		}
+		return array(
+			'class'   => 'flz-ibf-card-inner',
+			'title'   => $fortbildung['title'],
+			'meta'    => $meta,
+			'badge'   => $offen ? '' : __( 'Anmeldung geschlossen', 'flz-ibf-anmeldung' ),
+			'actions' => $actions,
+		);
+	}
+
+	/**
+	 * Anmelde-Panel (flzlib_ui floating_action_panel) mit Formular für eine
+	 * Fortbildung mit offener Anmeldung.
+	 */
+	public static function registration_panel( array $fortbildung ): string {
+		$form_html = self::render_template(
+			'frontend-form-fields.php',
+			array(
+				'fortbildung'  => $fortbildung,
+				'action_url'   => admin_url( 'admin-post.php?action=' . self::ACTION_SUBMIT ),
+				'nonce_action' => self::NONCE_SUBMIT,
+			)
+		);
+		return flzlib_ui()->floating_action_panel(
+			array(
+				'id'             => 'flz-ibf-anmeldung-' . (int) $fortbildung['id'],
+				'title'          => sprintf(
+					/* translators: %s: Titel der Fortbildung. */
+					__( 'Anmeldung: %s', 'flz-ibf-anmeldung' ),
+					$fortbildung['title']
+				),
+				'button_label'   => __( 'Anmelden', 'flz-ibf-anmeldung' ),
+				'button_icon'    => 'forms',
+				'button_variant' => 'primary',
+				'content'        => $form_html,
+				'class'          => 'flz-ibf-anmelde-panel',
+			)
+		);
+	}
+
+	/**
+	 * Frontend-Assets (eigenes CSS + Shared-UI CSS/JS für Karten und Panel)
+	 * enqueuen.
+	 */
+	private static function enqueue_frontend_style(): void {
+		wp_enqueue_style(
+			'flz-ibf-anmeldung-frontend',
+			plugins_url( 'assets/css/frontend.css', FLZ_IBF_ANMELDUNG_FILE ),
+			array( 'flz-ui-components' ),
+			FLZ_IBF_ANMELDUNG_VERSION
+		);
+		wp_enqueue_script( 'flz-ui-components' );
+	}
+
+	/**
+	 * Platzanzeige für eine Fortbildung: aktive Anmeldungen gegen Kapazität.
+	 */
+	public static function plaetze_text( array $fortbildung ): string {
+		$kap = (int) $fortbildung['kapazitaet'];
+		if ( $kap <= 0 ) {
+			return __( 'keine Begrenzung hinterlegt', 'flz-ibf-anmeldung' );
+		}
+		$aktiv = Flz_Ibf_Store::count_active_anmeldungen( (int) $fortbildung['id'] );
+		$frei  = max( 0, $kap - $aktiv );
+		return sprintf(
+			/* translators: 1: freie Plätze, 2: Kapazität gesamt. */
+			__( '%1$d frei von %2$d Plätzen', 'flz-ibf-anmeldung' ),
+			$frei,
+			$kap
+		);
 	}
 
 	/**
@@ -121,12 +256,7 @@ final class Flz_Ibf_Frontend {
 		if ( ! $fortbildung['sichtbar'] ) {
 			return '';
 		}
-		wp_enqueue_style(
-			'flz-ibf-anmeldung-frontend',
-			plugins_url( 'assets/css/frontend.css', FLZ_IBF_ANMELDUNG_FILE ),
-			array(),
-			FLZ_IBF_ANMELDUNG_VERSION
-		);
+		self::enqueue_frontend_style();
 		$notice = self::notice_html();
 		if ( ! Flz_Ibf_Logic::is_anmeldung_offen( $fortbildung['anmeldeschluss'] ) ) {
 			return $notice . self::render_template(
@@ -149,22 +279,12 @@ final class Flz_Ibf_Frontend {
 	 */
 	public static function enqueue_assets(): void {
 		if ( is_singular( Flz_Ibf_Store::CPT_FORTBILDUNG ) ) {
-			wp_enqueue_style(
-				'flz-ibf-anmeldung-frontend',
-				plugins_url( 'assets/css/frontend.css', FLZ_IBF_ANMELDUNG_FILE ),
-				array(),
-				FLZ_IBF_ANMELDUNG_VERSION
-			);
+			self::enqueue_frontend_style();
 			return;
 		}
 		$post = get_post( get_queried_object_id() );
 		if ( $post && ( has_shortcode( $post->post_content, 'ibf_anmeldung' ) || has_block( 'flz-ibf/anmeldung', $post->post_content ) ) ) {
-			wp_enqueue_style(
-				'flz-ibf-anmeldung-frontend',
-				plugins_url( 'assets/css/frontend.css', FLZ_IBF_ANMELDUNG_FILE ),
-				array(),
-				FLZ_IBF_ANMELDUNG_VERSION
-			);
+			self::enqueue_frontend_style();
 		}
 	}
 

@@ -13,7 +13,7 @@
 
   registerBlockType('flz-ibf/anmeldung', {
     title: __('IBF-Anmeldung', 'flz_ibf_anmeldung'),
-    description: __('Anmeldeformular für eine Fortbildung (schließt am Anmeldeschluss).', 'flz_ibf_anmeldung'),
+    description: __('Anmeldeformular für eine Fortbildung; ohne ID Übersicht aller sichtbaren Fortbildungen (jeweils mit Anmeldung bis Anmeldeschluss).', 'flz_ibf_anmeldung'),
     icon: 'forms',
     category: 'widgets',
     attributes: {
@@ -31,7 +31,7 @@
             PanelBody,
             { title: __('Einstellungen', 'flz_ibf_anmeldung') },
             el(TextControl, {
-              label: __('Fortbildung-ID (0 = aktuelle Seite)', 'flz_ibf_anmeldung'),
+              label: __('Fortbildung-ID (0 = aktuelle Seite bzw. Übersicht aller Fortbildungen)', 'flz_ibf_anmeldung'),
               type: 'number',
               value: attrs.fortbildungId,
               onChange: function (value) {

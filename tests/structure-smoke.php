@@ -12,6 +12,17 @@ use function twp_assert as ok;
 
 $root = dirname( __DIR__ );
 
+twp_test( 'Vendored Shared-Libraries: Loader, Versionsprüfung und Admin-Hinweis verdrahtet', function () use ( $root ) {
+	$main = file_get_contents( $root . '/flz_ibf_anmeldung.php' );
+	ok( false !== strpos( $main, "require_once __DIR__ . '/lib/loader.php';" ), 'lib/loader.php wird geladen' );
+	ok( false !== strpos( $main, 'FLZ_IBF_MIN_DB_OBJECTS_VERSION' ) && false !== strpos( $main, 'FLZLIB_DB_OBJECTS_VERSION' ), 'DB-Mindestversion wird geprüft' );
+	ok( false !== strpos( $main, 'FLZ_IBF_MIN_UI_COMPONENTS_VERSION' ) && false !== strpos( $main, 'FLZLIB_UI_COMPONENTS_VERSION' ), 'UI-Mindestversion wird geprüft' );
+	ok( false !== strpos( $main, "function_exists( 'flzlib_ui' )" ), 'flzlib_ui-Verfügbarkeit wird geprüft' );
+	ok( is_readable( $root . '/lib/loader.php' ) && is_readable( $root . '/lib/SYNC-MANIFEST.tsv' ), 'lib/ inkl. SYNC-MANIFEST vorhanden' );
+	$plugin = file_get_contents( $root . '/includes/class-flz-ibf-plugin.php' );
+	ok( false !== strpos( $plugin, 'flz_ibf_dependencies_available()' ), 'Boot prüft Abhängigkeiten' );
+} );
+
 twp_test( 'Plugin-Header ist vollständig und Textdomain gesetzt', function () use ( $root ) {
 	$main = file_get_contents( $root . '/flz_ibf_anmeldung.php' );
 	foreach ( array( 'Plugin Name:', 'Description:', 'Version:', 'Requires at least:', 'Requires PHP:', 'License:', 'Text Domain: flz-ibf-anmeldung' ) as $needle ) {
@@ -24,7 +35,7 @@ twp_test( 'Alle PHP-Dateien haben ABSPATH-Guard (außer Tests)', function () use
 	foreach ( $rii as $file ) {
 		$p = $file->getPathname();
 		if ( '.php' !== substr( $p, -4 ) ) { continue; }
-		if ( false !== strpos( $p, '/tests/' ) || false !== strpos( $p, '/vendor/' ) || false !== strpos( $p, '/.git/' ) ) { continue; }
+		if ( false !== strpos( $p, '/tests/' ) || false !== strpos( $p, '/vendor/' ) || false !== strpos( $p, '/lib/' ) || false !== strpos( $p, '/.git/' ) ) { continue; }
 		$code = file_get_contents( $p );
 		ok( false !== strpos( $code, "defined( 'ABSPATH' )" ) || false !== strpos( $code, 'defined("ABSPATH")' ), "Guard fehlt: $p" );
 	}
@@ -35,9 +46,12 @@ twp_test( 'Keine verbotenen Muster (eval, base64, externe Requests)', function (
 	foreach ( $rii as $file ) {
 		$p = $file->getPathname();
 		if ( '.php' !== substr( $p, -4 ) ) { continue; }
-		if ( false !== strpos( $p, '/tests/' ) || false !== strpos( $p, '/vendor/' ) || false !== strpos( $p, '/.git/' ) ) { continue; }
+		if ( false !== strpos( $p, '/tests/' ) || false !== strpos( $p, '/vendor/' ) || false !== strpos( $p, '/lib/' ) || false !== strpos( $p, '/.git/' ) ) { continue; }
 		$code = file_get_contents( $p );
 		foreach ( array( 'eval(', 'base64_decode', 'curl_exec', 'file_get_contents( \'http', 'wp_remote_' ) as $bad ) {
+			// Ausnahme (autorisierter Scope ibf-wp-sync-v1, Freigabe Simon): ausschließlich der
+			// Sync-Client darf wp_remote_post für signierte Webhooks an die eigene NC-Instanz nutzen.
+			if ( 'wp_remote_' === $bad && false !== strpos( $p, '/includes/class-flz-ibf-sync-client.php' ) ) { continue; }
 			ok( false === strpos( $code, $bad ), "verbotenes Muster '$bad' in $p" );
 		}
 	}
@@ -301,17 +315,22 @@ twp_test( 'the_content hängt Formular auf Fortbildungs-Einzelansicht an (ohne D
 	$GLOBALS['twp']['singular'] = null;
 } );
 
-twp_test( 'Shortcode/Block ohne ID: auf Fortbildungsseite automatisch, sonst leer (Gast) bzw. Hinweis (Verwaltung)', function () {
+twp_test( 'Shortcode/Block ohne ID: auf Fortbildungsseite automatisch, sonst öffentliche Liste (Gast) bzw. Hinweis (Verwaltung)', function () {
 	twp_reset();
 	$id = wp_insert_post( array( 'post_type' => 'ibf_fortbildung', 'post_status' => 'publish', 'post_title' => 'FB' ) );
 	Flz_Ibf_Store::save_fortbildung( $id, array( 'anmeldeschluss' => '2026-12-20', 'kapazitaet' => 5, 'sichtbar' => true, 'felder' => array() ) );
+	$hidden = wp_insert_post( array( 'post_type' => 'ibf_fortbildung', 'post_status' => 'publish', 'post_title' => 'Versteckt' ) );
+	Flz_Ibf_Store::save_fortbildung( $hidden, array( 'sichtbar' => false, 'felder' => array() ) );
 	$GLOBALS['twp']['today'] = '2026-12-10';
-	// Gast auf normaler Seite, kein id → leer
+	// Gast auf normaler Seite, kein id → öffentliche Liste nur sichtbarer Fortbildungen
 	$GLOBALS['twp']['singular'] = 'page';
 	$GLOBALS['twp']['queried']  = 555;
 	$GLOBALS['twp']['current_user'] = 'gast';
 	$GLOBALS['twp']['caps']['gast'] = array();
-	ok( '' === Flz_Ibf_Frontend::render_shortcode( array() ), 'Gast ohne ID auf Seite sieht nichts' );
+	$list_html = Flz_Ibf_Frontend::render_shortcode( array() );
+	ok( false !== strpos( $list_html, 'flz-ibf-liste' ), 'Gast ohne ID auf Seite sieht die Fortbildungs-Liste' );
+	ok( false !== strpos( $list_html, 'FB' ), 'sichtbare Fortbildung in der Liste' );
+	ok( false === strpos( $list_html, 'Versteckt' ), 'versteckte Fortbildung nicht in der Liste' );
 	// Verwaltung sieht Hinweis
 	$GLOBALS['twp']['current_user'] = 'administrator';
 	ok( false !== strpos( Flz_Ibf_Frontend::render_shortcode( array( 'id' => 555 ) ), 'Fortbildung-ID' ), 'Verwaltung sieht Hinweis bei ungültiger ID' );

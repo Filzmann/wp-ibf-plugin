@@ -7,8 +7,15 @@ WordPress nur per Symlink bereitgestellt. Core, fremde Erweiterungen, Uploads,
 Secrets und produktive Konfiguration bleiben außerhalb des Scopes.
 
 Das Plugin ist bewusst ohne Composer-Abhängigkeiten und ohne externe Dienste
-gebaut: Ausschließlich WordPress-Kern-APIs (Custom Post Types, Post-Meta,
-Options, Settings API, wp_mail, WP_List_Table, Shortcodes und Block API).
+gebaut. Die Shared-Libraries `flz_db_objects` und `flz_ui_components` werden
+als vendored Kopien unter `lib/` mitgeführt (kanonische Quellen:
+`repositories/flz_db_objects` und `repositories/flz_ui_components`; Sync über
+`scripts/sync-vendored-libs`, Drift-Check über `--check`). `lib/loader.php` lädt
+sie nur, wenn nicht bereits eine andere Kopie aktiv ist; beim Boot wird die
+Mindestversion geprüft und bei Fehlen ein Admin-Hinweis gezeigt. Ein
+`Requires Plugins`-Header wird bewusst nicht gesetzt. Darüber hinaus gelten
+ausschließlich WordPress-Kern-APIs (Custom Post Types, Post-Meta, Options,
+Settings API, wp_mail, WP_List_Table, Shortcodes und Block API).
 Alle Daten bleiben auf dem eigenen Server. Anmeldungen sind personenbezogene
 Daten (Name, E-Mail, Zusatzangaben); sie werden minimiert, zweckgebunden und
 über die WordPress-Privacy-APIs (Exporter/Eraser) mit Löschpfad verarbeitet.
