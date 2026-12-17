@@ -124,7 +124,16 @@ function is_singular( $post_type = '' ) {
 }
 function wp_is_post_revision( $id ) { return false; }
 if ( ! function_exists( 'wp_kses_post' ) ) {
-	function wp_kses_post( $value ) { return (string) $value; }
+	/**
+	 * Test-Stub mit minimaler Realwirkung: script/style inkl. Inhalt entfernen,
+	 * on*-Attribute und javascript:-URLs filtern (genug für Smoke-Assertions).
+	 */
+	function wp_kses_post( $value ) {
+		$value = (string) preg_replace( '/<\s*(script|style)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/i', '', (string) $value );
+		$value = (string) preg_replace( '/\son\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $value );
+		$value = (string) preg_replace( '/javascript\s*:/i', '', $value );
+		return $value;
+	}
 }
 if ( ! function_exists( 'wp_strip_all_tags' ) ) {
 	function wp_strip_all_tags( $value ) { return strip_tags( (string) $value ); }

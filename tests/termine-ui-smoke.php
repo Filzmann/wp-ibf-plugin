@@ -179,3 +179,102 @@ twp_test( 'Admin-Assets: termine-admin.js nur auf Fortbildungs-Bearbeitungsseite
 	Flz_Ibf_Sync::enqueue_termine_admin_assets( 'post-new.php' );
 	ok( in_array( 'flz-ibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'Enqueue auf post-new.php (neue Fortbildung)' );
 } );
+
+/* ---------- 6. ID-Vertrag Meta-Box <-> termine-admin.js (Regression-Guard) ---------- */
+twp_test( 'Terminblock-UI: Meta-Box-IDs matchen termine-admin.js (Liste/Add/Template/Row)', function () {
+	twp_reset();
+	$id   = termine_ui_fortbildung();
+	$post = get_post( $id );
+	ob_start();
+	Flz_Ibf_Sync::render_termine_meta_box( $post );
+	$html = (string) ob_get_clean();
+	$js = (string) file_get_contents( dirname( __DIR__ ) . '/assets/js/termine-admin.js' );
+	foreach ( array( 'flz-ibf-termin-list', 'flz-ibf-termin-add', 'flz-ibf-termin-template' ) as $needle ) {
+		ok( str_contains( $html, 'id="' . $needle . '"' ), "Meta-Box enthält id=$needle" );
+		ok( str_contains( $js, $needle ), "termine-admin.js referenziert $needle" );
+	}
+	ok( str_contains( $html, '__INDEX__' ), 'Template nutzt __INDEX__-Platzhalter' );
+	ok( str_contains( $html, 'flz-ibf-termin-row' ), 'Template enthält .flz-ibf-termin-row' );
+	ok( str_contains( $js, 'flz-ibf-termin-row' ), 'JS kennt .flz-ibf-termin-row' );
+	ok( str_contains( $js, 'DOMContentLoaded' ), 'JS bindet Listener nach DOMContentLoaded' );
+	ok( str_contains( $js, "addEventListener( 'click'" ), 'JS hat Klick-Handler für Add/Remove' );
+	ok( preg_match( '/id="flz-ibf-termin-add"[^>]*type="button"|type="button"[^>]*id="flz-ibf-termin-add"/', $html ) === 1, 'Add-Button ist type=button (kein Form-Submit)' );
+	ok( str_contains( $html, 'type="date"' ) && str_contains( $html, 'type="time"' ), 'Zeilen enthalten date/time-Inputs' );
+} );
+
+/* ---------- 7. Rückkanal: kurzbeschreibung mit XSS wird via wp_kses_post gefiltert ---------- */
+const TERM_UI2_SECRET = 'test-secret-termine-ui';
+
+function term_ui2_headers( string $body ): array {
+	$ts = time();
+	return array(
+		'x_flz_sync_timestamp' => (string) $ts,
+		'x_flz_sync_signature' => Flz_Ibf_Sync_Signing::sign( TERM_UI2_SECRET, $ts, $body ),
+	);
+}
+
+function term_ui2_body( string $event, array $payload, string $event_id ): string {
+	return (string) wp_json_encode(
+		array(
+			'contract'    => 'ibf-wp-sync-v1',
+			'event'       => $event,
+			'event_id'    => $event_id,
+			'occurred_at' => gmdate( 'c' ),
+			'source'      => 'nc',
+			'payload'     => $payload,
+		)
+	);
+}
+
+twp_test( 'Rückkanal: fortbildung.updated mit script/onerror in kurzbeschreibung -> post_content gefiltert', function () {
+	twp_reset();
+	update_option( 'flz_ibf_sync_gekoppelt', 1 );
+	update_option( 'flz_ibf_sync_nc_url', 'https://nextcloud-dev.ddev.site' );
+	update_option( 'flz_ibf_sync_secret', TERM_UI2_SECRET );
+	$id = termine_ui_fortbildung();
+	$dirty = '<p onclick="evil()">Text <b>fett</b></p><script>alert(1)</script><img src=x onerror="evil()"><a href="javascript:evil()">bad</a>';
+	$payload = array(
+		'wp_post_id'      => $id,
+		'title'           => 'XSS-FB',
+		'kurzbeschreibung' => $dirty,
+		'updated_at'      => gmdate( 'c', time() + 10 ),
+	);
+	$body = term_ui2_body( 'fortbildung.updated', $payload, 'evt-term-ui-1' );
+	$res  = Flz_Ibf_Sync_Rest::handle_event( term_ui2_headers( $body ), $body );
+	eq( 200, $res['status'], 'fortbildung.updated -> 200' );
+	$post = get_post( $id );
+	$content = (string) ( $post->post_content ?? '' );
+	ok( ! str_contains( $content, '<script' ), 'script-Tag nicht in post_content' );
+	ok( ! str_contains( $content, 'alert(1)' ), 'script-Inhalt nicht in post_content' );
+	ok( ! str_contains( $content, 'onclick' ), 'onclick-Attribut entfernt' );
+	ok( ! str_contains( $content, 'onerror' ), 'onerror-Attribut entfernt' );
+	ok( ! str_contains( $content, 'javascript:' ), 'javascript:-URL entfernt' );
+	ok( str_contains( $content, '<b>fett</b>' ), 'erlaubtes HTML bleibt erhalten' );
+	ok( str_contains( $content, 'Text' ), 'Text bleibt erhalten' );
+} );
+
+twp_test( 'Rückkanal: fortbildung.created mit XSS-Kurzbeschreibung -> wp_insert_post mit gefiltertem post_content', function () {
+	twp_reset();
+	update_option( 'flz_ibf_sync_gekoppelt', 1 );
+	update_option( 'flz_ibf_sync_nc_url', 'https://nextcloud-dev.ddev.site' );
+	update_option( 'flz_ibf_sync_secret', TERM_UI2_SECRET );
+	$payload = array(
+		'wp_post_id'      => -42,
+		'title'           => 'Neue FB aus NC',
+		'kurzbeschreibung' => '<p>ok</p><script>alert(2)</script>',
+		'kapazitaet'      => 6,
+		'termine'         => array( array( 'datum' => '2027-05-01', 'beginn' => '09:00', 'ende' => '11:00' ) ),
+		'updated_at'      => gmdate( 'c', time() + 10 ),
+	);
+	$body = term_ui2_body( 'fortbildung.created', $payload, 'evt-term-ui-2' );
+	$res  = Flz_Ibf_Sync_Rest::handle_event( term_ui2_headers( $body ), $body );
+	eq( 200, $res['status'], 'fortbildung.created -> 200' );
+	$new_id = (int) ( $res['body']['wp_post_id'] ?? 0 );
+	ok( $new_id > 0, 'Antwort enthält echte WP-Post-ID' );
+	$post = get_post( $new_id );
+	$content = (string) ( $post->post_content ?? '' );
+	ok( ! str_contains( $content, '<script' ), 'post_content des neuen Posts ist gefiltert' );
+	ok( str_contains( $content, '<p>ok</p>' ), 'erlaubtes HTML bleibt erhalten' );
+} );
+
+echo "termine-ui-smoke: OK\n";

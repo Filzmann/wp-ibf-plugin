@@ -336,7 +336,7 @@ final class Flz_Ibf_Sync_Rest {
 					'post_type'    => Flz_Ibf_Store::CPT_FORTBILDUNG,
 					'post_status'  => 'publish',
 					'post_title'   => Flz_Ibf_Logic::clean_text( $title ),
-					'post_content' => $kurzbeschreibung,
+					'post_content' => function_exists( 'wp_kses_post' ) ? wp_kses_post( $kurzbeschreibung ) : $kurzbeschreibung,
 				),
 				true
 			);
@@ -364,7 +364,9 @@ final class Flz_Ibf_Sync_Rest {
 			$update['post_title'] = Flz_Ibf_Logic::clean_text( (string) $payload['title'] );
 		}
 		if ( isset( $payload['kurzbeschreibung'] ) ) {
-			$update['post_content'] = (string) $payload['kurzbeschreibung'];
+			// HTML aus dem NC-RTE nur gefiltert übernehmen (wp_kses_post-Allowlist).
+			$content = (string) $payload['kurzbeschreibung'];
+			$update['post_content'] = function_exists( 'wp_kses_post' ) ? wp_kses_post( $content ) : $content;
 		}
 		if ( count( $update ) > 1 ) {
 			Flz_Ibf_Sync::$suppress_dispatch = true;
