@@ -174,13 +174,18 @@ function wp_date( $format, $ts = null ) { return gmdate( $format, $ts ?? time() 
 /* ----- Posts / Meta ----- */
 function wp_insert_post( $args, $wp_error = false ) {
 	$id = $GLOBALS['twp']['next_post_id']++;
-	$GLOBALS['twp']['posts'][ $id ] = array(
-		'ID'          => $id,
-		'post_type'   => $args['post_type'] ?? 'post',
-		'post_status' => $args['post_status'] ?? 'publish',
-		'post_title'  => $args['post_title'] ?? '',
-		'post_date'   => $args['post_date'] ?? current_time( 'mysql' ),
-		'meta'        => array(),
+	$GLOBALS['twp']['posts'][ $id ] = array_merge(
+		array(
+			'ID'          => $id,
+			'post_type'   => 'post',
+			'post_status' => 'publish',
+			'post_title'  => '',
+			'post_content' => '',
+			'post_date'   => current_time( 'mysql' ),
+			'meta'        => array(),
+		),
+		$args,
+		array( 'ID' => $id, 'meta' => array() )
 	);
 	return $id;
 }
@@ -585,4 +590,8 @@ if ( ! function_exists( 'register_rest_route' ) ) {
 		$GLOBALS['twp']['rest_routes'][] = array( 'namespace' => $namespace, 'route' => $route, 'args' => $args );
 		return true;
 	}
+}
+
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	function wp_parse_url( $url, $component = -1 ) { return parse_url( (string) $url, $component ); }
 }

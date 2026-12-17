@@ -218,6 +218,7 @@ final class Flz_Ibf_Sync_Rest {
 			return array( 'status' => 200, 'body' => array( 'ok' => true, 'duplicate' => true ) );
 		}
 		$payload = is_array( $envelope['payload'] ?? null ) ? $envelope['payload'] : array();
+		self::$last_created_post_id = 0;
 		$result  = self::apply_event( $event, $payload );
 		if ( null !== $result ) {
 			return $result;
@@ -225,8 +226,19 @@ final class Flz_Ibf_Sync_Rest {
 		if ( '' !== $event_id ) {
 			self::mark_event_seen( $event_id );
 		}
-		return array( 'status' => 200, 'body' => array( 'ok' => true ) );
+		$body = array( 'ok' => true );
+		if ( self::$last_created_post_id > 0 ) {
+			// NC-erzeugte Fortbildung: echte WP-Post-ID zurückmelden (Vertrag §11).
+			$body['wp_post_id'] = self::$last_created_post_id;
+		}
+		return array( 'status' => 200, 'body' => $body );
 	}
+
+	/**
+	 * Wird beim Anlegen eines WP-Posts aus einem NC-Event gesetzt, damit die
+	 * Antwort die echte Post-ID enthalten kann (NC-Platzhalter < 0).
+	 */
+	private static int $last_created_post_id = 0;
 
 	/**
 	 * Event anwenden (Rückkanal NC→WP). Liefert Fehler-Antwort oder null.
@@ -243,23 +255,23 @@ final class Flz_Ibf_Sync_Rest {
 				return null;
 			case 'fortbildung.created':
 			case 'fortbildung.updated':
-				$id = absint( $payload['wp_post_id'] ?? 0 );
-				if ( ! $id ) {
+				$raw_id = (int) ( $payload['wp_post_id'] ?? 0 );
+				if ( 0 === $raw_id ) {
 					return self::fail( 422, 'invalid_payload' );
 				}
-				if ( 'fortbildung.created' === $event && ! Flz_Ibf_Store::get_fortbildung( $id ) ) {
-					$new_id = wp_insert_post(
-						array(
-							'post_type'   => Flz_Ibf_Store::CPT_FORTBILDUNG,
-							'post_status' => 'publish',
-							'post_title'  => (string) ( $payload['title'] ?? '' ),
-						),
-						true
-					);
-					if ( is_wp_error( $new_id ) || ! $new_id ) {
+				if ( 'fortbildung.created' === $event && $raw_id < 0 && ! Flz_Ibf_Store::get_fortbildung( abs( $raw_id ) ) ) {
+					// NC-seitig erzeugt (reservierter negativer Platzhalter, Vertrag §11):
+					// WP legt den Post mit echter ID an und meldet sie in der Antwort zurück.
+					$id = self::insert_fortbildung_post( (string) ( $payload['title'] ?? '' ), (string) ( $payload['kurzbeschreibung'] ?? '' ) );
+					if ( ! $id ) {
 						return self::fail( 500, 'invalid_payload' );
 					}
+					update_post_meta( $id, '_flz_ibf_nc_ref', (string) $raw_id );
+					self::$last_created_post_id = $id;
+					self::apply_fortbildung_payload( $id, $payload, true );
+					return null;
 				}
+				$id = absint( $raw_id );
 				$fb = Flz_Ibf_Store::get_fortbildung( $id );
 				if ( ! $fb ) {
 					return self::fail( 404, 'unknown_reference' );
@@ -269,7 +281,12 @@ final class Flz_Ibf_Sync_Rest {
 			case 'fortbildung.deleted':
 				$id = absint( $payload['wp_post_id'] ?? 0 );
 				if ( $id && Flz_Ibf_Store::get_fortbildung( $id ) ) {
-					wp_delete_post( $id, true );
+					Flz_Ibf_Sync::$suppress_dispatch = true;
+					try {
+						wp_delete_post( $id, true );
+					} finally {
+						Flz_Ibf_Sync::$suppress_dispatch = false;
+					}
 				} elseif ( $id ) {
 					return self::fail( 404, 'unknown_reference' );
 				}
@@ -309,21 +326,53 @@ final class Flz_Ibf_Sync_Rest {
 	}
 
 	/**
-	 * Fortbildungs-Payload auf WP anwenden (LWW über post_modified).
+	 * WP-Post für eine NC-erzeugte Fortbildung anlegen (Echo-Dispatch unterdrückt).
 	 */
-	private static function apply_fortbildung_payload( int $post_id, array $payload ): void {
+	private static function insert_fortbildung_post( string $title, string $kurzbeschreibung ): int {
+		Flz_Ibf_Sync::$suppress_dispatch = true;
+		try {
+			$new_id = wp_insert_post(
+				array(
+					'post_type'    => Flz_Ibf_Store::CPT_FORTBILDUNG,
+					'post_status'  => 'publish',
+					'post_title'   => Flz_Ibf_Logic::clean_text( $title ),
+					'post_content' => $kurzbeschreibung,
+				),
+				true
+			);
+		} finally {
+			Flz_Ibf_Sync::$suppress_dispatch = false;
+		}
+		if ( is_wp_error( $new_id ) || ! $new_id ) {
+			return 0;
+		}
+		return (int) $new_id;
+	}
+
+	/**
+	 * Fortbildungs-Payload auf WP anwenden (LWW über post_modified).
+	 * Kurzbeschreibung (Vertrag §11) wird auf post_content gemappt.
+	 */
+	private static function apply_fortbildung_payload( int $post_id, array $payload, bool $force = false ): void {
 		$post = get_post( $post_id );
 		$updated_at = (string) ( $payload['updated_at'] ?? '' );
-		if ( '' !== $updated_at && $post && strtotime( $updated_at ) <= Flz_Ibf_Sync::post_modified_utc( $post ) ) {
+		if ( ! $force && '' !== $updated_at && $post && strtotime( $updated_at ) <= Flz_Ibf_Sync::post_modified_utc( $post ) ) {
 			return; // älterer Stand — LWW (UTC-Vergleich via post_modified_gmt).
 		}
+		$update = array( 'ID' => $post_id );
 		if ( isset( $payload['title'] ) ) {
-			wp_update_post(
-				array(
-					'ID'         => $post_id,
-					'post_title' => Flz_Ibf_Logic::clean_text( (string) $payload['title'] ),
-				)
-			);
+			$update['post_title'] = Flz_Ibf_Logic::clean_text( (string) $payload['title'] );
+		}
+		if ( isset( $payload['kurzbeschreibung'] ) ) {
+			$update['post_content'] = (string) $payload['kurzbeschreibung'];
+		}
+		if ( count( $update ) > 1 ) {
+			Flz_Ibf_Sync::$suppress_dispatch = true;
+			try {
+				wp_update_post( $update );
+			} finally {
+				Flz_Ibf_Sync::$suppress_dispatch = false;
+			}
 		}
 		Flz_Ibf_Store::save_fortbildung(
 			$post_id,

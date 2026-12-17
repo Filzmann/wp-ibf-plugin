@@ -25,11 +25,21 @@ final class Flz_Ibf_Sync {
 	const DEFAULT_RETENTION     = 30;
 	const NONCE_SYNC            = 'flz_ibf_sync_save';
 	const NONCE_INITIAL         = 'flz_ibf_sync_initial';
+	const NONCE_TEST            = 'flz_ibf_sync_test';
 	const NONCE_TERMINE_CSV     = 'flz_ibf_termine_csv';
 	const NONCE_TERMINE_META    = 'flz_ibf_termine_meta';
 	const NONCE_TERMINE_UNDO    = 'flz_ibf_termine_undo';
 	const PAGE_SLUG             = 'flz_ibf_sync';
 	const EVENTS_OPTION         = 'flz_ibf_sync_events_seen';
+	const OPTION_INITIAL_RESULT = 'flz_ibf_sync_initial_result';
+	const OPTION_TEST_RESULT    = 'flz_ibf_sync_test_result';
+	const OPTION_NOTICE         = 'flz_ibf_sync_notice';
+
+	/**
+	 * Unterdrückt den Event-Versand (Echo-Schleife), während ein Event des
+	 * Rückkanals (NC→WP) lokal angewendet wird.
+	 */
+	public static bool $suppress_dispatch = false;
 
 	/**
 	 * Hooks registrieren (läuft nach Flz_Ibf_Plugin::boot).
@@ -54,6 +64,7 @@ final class Flz_Ibf_Sync {
 		if ( is_admin() ) {
 			add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
 			add_action( 'admin_init', array( __CLASS__, 'handle_admin_requests' ) );
+			add_action( 'admin_notices', array( __CLASS__, 'render_admin_notices' ) );
 			add_action( 'admin_post_flz_ibf_termine_csv', array( __CLASS__, 'handle_termine_csv' ) );
 			add_action( 'admin_post_flz_ibf_termine_undo', array( __CLASS__, 'handle_termine_undo' ) );
 			add_action( 'add_meta_boxes', array( __CLASS__, 'add_termine_meta_box' ) );
@@ -76,6 +87,9 @@ final class Flz_Ibf_Sync {
 	 * save_post: Events für Fortbildungen/Anmeldungen dispatchen.
 	 */
 	public static function on_save_post( int $post_id ): void {
+		if ( self::$suppress_dispatch ) {
+			return; // Rückkanal wird gerade lokal angewendet — kein Echo.
+		}
 		if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
 			return;
 		}
@@ -99,6 +113,9 @@ final class Flz_Ibf_Sync {
 	 * delete_post: Lösch-Events dispatchen.
 	 */
 	public static function on_delete_post( int $post_id ): void {
+		if ( self::$suppress_dispatch ) {
+			return; // Rückkanal wird gerade lokal angewendet — kein Echo.
+		}
 		$type = get_post_type( $post_id );
 		if ( Flz_Ibf_Store::CPT_FORTBILDUNG === $type ) {
 			self::dispatch( 'fortbildung.deleted', array( 'wp_post_id' => $post_id ) );
@@ -166,9 +183,10 @@ final class Flz_Ibf_Sync {
 		}
 		$post = get_post( $post_id );
 		return array(
-			'wp_post_id'     => $post_id,
-			'title'          => $fb['title'],
-			'zielgruppe'     => $fb['zielgruppe'],
+			'wp_post_id'       => $post_id,
+			'title'            => $fb['title'],
+			'kurzbeschreibung' => (string) ( $post->post_content ?? '' ),
+			'zielgruppe'       => $fb['zielgruppe'],
 			'ort'            => $fb['ort'],
 			'kapazitaet'     => $fb['kapazitaet'],
 			'anmeldeschluss' => $fb['anmeldeschluss'],
@@ -228,6 +246,11 @@ final class Flz_Ibf_Sync {
 		foreach ( $q->posts as $id ) {
 			$payload = self::payload_anmeldung( (int) $id );
 			if ( null !== $payload ) {
+				// Orphan-Anmeldungen (Fortbildung gelöscht) nicht mitsenden.
+				$fb_post = get_post( (int) $payload['wp_post_id'] );
+				if ( ! $fb_post || Flz_Ibf_Store::CPT_FORTBILDUNG !== $fb_post->post_type ) {
+					continue;
+				}
 				$anmeldungen[] = $payload;
 			}
 		}
@@ -240,11 +263,15 @@ final class Flz_Ibf_Sync {
 	/**
 	 * Initialen Vollabgleich (sync.initial) an NC senden.
 	 *
-	 * @return array{ok: bool, code: string, http: int}
+	 * @return array{ok: bool, code: string, http: int, fortbildungen: int, anmeldungen: int}
 	 */
 	public static function push_initial(): array {
 		Flz_Ibf_Termine::migrate_all();
-		return Flz_Ibf_Sync_Client::send_event( 'sync.initial', self::full_payload() );
+		$payload = self::full_payload();
+		$result  = Flz_Ibf_Sync_Client::send_event( 'sync.initial', $payload );
+		$result['fortbildungen'] = count( $payload['fortbildungen'] );
+		$result['anmeldungen']   = count( $payload['anmeldungen'] );
+		return $result;
 	}
 
 	/**
@@ -570,6 +597,36 @@ final class Flz_Ibf_Sync {
 		if ( ! empty( $_POST['flz_ibf_sync_initial'] ) ) {
 			self::handle_initial_request();
 		}
+		if ( ! empty( $_POST['flz_ibf_sync_test'] ) ) {
+			self::handle_test_request();
+		}
+	}
+
+	/**
+	 * Admin-Notice setzen (wird von render_admin_notices einmalig ausgegeben).
+	 *
+	 * @param array{type: string, text: string} $notice
+	 */
+	public static function set_notice( array $notice ): void {
+		update_option( self::OPTION_NOTICE, $notice );
+	}
+
+	/**
+	 * admin_notices: gespeicherte Sync-Notice einmalig ausgeben und entfernen.
+	 */
+	public static function render_admin_notices(): void {
+		$notice = get_option( self::OPTION_NOTICE, array() );
+		if ( ! is_array( $notice ) || empty( $notice['type'] ) || empty( $notice['text'] ) ) {
+			return;
+		}
+		delete_option( self::OPTION_NOTICE );
+		$map   = array( 'success' => 'notice-success', 'error' => 'notice-error' );
+		$class = $map[ $notice['type'] ] ?? 'notice-info';
+		printf(
+			'<div class="notice %s is-dismissible"><p>%s</p></div>',
+			esc_attr( $class ),
+			esc_html( (string) $notice['text'] )
+		);
 	}
 
 	/**
@@ -584,8 +641,18 @@ final class Flz_Ibf_Sync {
 			return;
 		}
 		update_option( Flz_Ibf_Sync_Client::OPTION_GEKOPPELT, ! empty( $_POST['flz_ibf_sync_gekoppelt'] ) ? 1 : 0 );
-		$url = isset( $_POST['flz_ibf_sync_nc_url'] ) ? esc_url_raw( (string) wp_unslash( $_POST['flz_ibf_sync_nc_url'] ) ) : '';
-		update_option( Flz_Ibf_Sync_Client::OPTION_NC_URL, $url );
+		$url       = isset( $_POST['flz_ibf_sync_nc_url'] ) ? esc_url_raw( (string) wp_unslash( $_POST['flz_ibf_sync_nc_url'] ) ) : '';
+		$url_error = '' !== $url && 'https' !== (string) wp_parse_url( $url, PHP_URL_SCHEME );
+		if ( $url_error ) {
+			self::set_notice(
+				array(
+					'type' => 'error',
+					'text' => __( 'Die Nextcloud-Basis-URL muss mit https:// beginnen — nicht gespeichert.', 'flz-ibf-anmeldung' ),
+				)
+			);
+		} else {
+			update_option( Flz_Ibf_Sync_Client::OPTION_NC_URL, $url );
+		}
 		// Secret schreibend; leer = unverändert. Nie loggen.
 		if ( ! empty( $_POST['flz_ibf_sync_secret'] ) ) {
 			update_option( 'flz_ibf_sync_secret', sanitize_text_field( (string) wp_unslash( $_POST['flz_ibf_sync_secret'] ) ) );
@@ -596,10 +663,19 @@ final class Flz_Ibf_Sync {
 		if ( Flz_Ibf_Sync_Client::is_coupled() ) {
 			Flz_Ibf_Sync_Client::healthcheck();
 		}
+		if ( ! $url_error ) {
+			self::set_notice(
+				array(
+					'type' => 'success',
+					'text' => __( 'Sync-Einstellungen gespeichert.', 'flz-ibf-anmeldung' ),
+				)
+			);
+		}
 	}
 
 	/**
-	 * Initialen Vollabgleich auslösen (Capability + Nonce).
+	 * Initialen Vollabgleich auslösen (Capability + Nonce). Ergebnis wird
+	 * sichtbar in OPTION_INITIAL_RESULT gespeichert und als Notice gemeldet.
 	 */
 	public static function handle_initial_request(): void {
 		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
@@ -609,7 +685,74 @@ final class Flz_Ibf_Sync {
 		if ( ! wp_verify_nonce( $nonce, self::NONCE_INITIAL ) ) {
 			return;
 		}
-		self::push_initial();
+		$result = self::push_initial();
+		update_option(
+			self::OPTION_INITIAL_RESULT,
+			array(
+				'ok'             => (bool) $result['ok'],
+				'code'           => (string) $result['code'],
+				'http'           => (int) $result['http'],
+				'fortbildungen'  => (int) ( $result['fortbildungen'] ?? 0 ),
+				'anmeldungen'    => (int) ( $result['anmeldungen'] ?? 0 ),
+				'at'             => gmdate( 'c' ),
+			)
+		);
+		if ( $result['ok'] ) {
+			self::set_notice(
+				array(
+					'type' => 'success',
+					'text' => sprintf(
+						/* translators: 1: Anzahl Fortbildungen, 2: Anzahl Anmeldungen. */
+						__( 'Initialer Vollabgleich an Nextcloud gesendet: %1$d Fortbildungen, %2$d Anmeldungen (HTTP %3$d).', 'flz-ibf-anmeldung' ),
+						(int) ( $result['fortbildungen'] ?? 0 ),
+						(int) ( $result['anmeldungen'] ?? 0 ),
+						(int) $result['http']
+					),
+				)
+			);
+		} else {
+			self::set_notice(
+				array(
+					'type' => 'error',
+					'text' => sprintf(
+						/* translators: 1: Fehlercode, 2: HTTP-Status. */
+						__( 'Initialer Vollabgleich fehlgeschlagen (%1$s, HTTP %2$d). Nextcloud erreichbar und Kopplung aktiv?', 'flz-ibf-anmeldung' ),
+						(string) $result['code'],
+						(int) $result['http']
+					),
+				)
+			);
+		}
+	}
+
+	/**
+	 * "Verbindung testen": signierter Health-Ping an NC (Capability + Nonce).
+	 * Ergebnis wird in OPTION_TEST_RESULT gespeichert und als Notice gemeldet.
+	 */
+	public static function handle_test_request(): void {
+		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+			return;
+		}
+		$nonce = isset( $_POST['_wpnonce_test'] ) ? (string) wp_unslash( $_POST['_wpnonce_test'] ) : '';
+		if ( ! wp_verify_nonce( $nonce, self::NONCE_TEST ) ) {
+			return;
+		}
+		$ok = Flz_Ibf_Sync_Client::healthcheck();
+		update_option(
+			self::OPTION_TEST_RESULT,
+			array(
+				'ok' => $ok,
+				'at' => gmdate( 'c' ),
+			)
+		);
+		self::set_notice(
+			array(
+				'type' => $ok ? 'success' : 'error',
+				'text' => $ok
+					? __( 'Verbindung zu Nextcloud bestanden (signierter Healthcheck erfolgreich).', 'flz-ibf-anmeldung' )
+					: __( 'Verbindung zu Nextcloud fehlgeschlagen — Healthcheck nicht bestanden.', 'flz-ibf-anmeldung' ),
+			)
+		);
 	}
 
 	/**
@@ -644,11 +787,16 @@ final class Flz_Ibf_Sync {
 		$nc_url    = esc_attr( (string) get_option( Flz_Ibf_Sync_Client::OPTION_NC_URL, '' ) );
 		$health    = get_option( Flz_Ibf_Sync_Client::OPTION_HEALTH, array() );
 		$last      = get_option( Flz_Ibf_Sync_Client::OPTION_LAST_RESULT, array() );
+		$initial   = get_option( self::OPTION_INITIAL_RESULT, array() );
+		$test      = get_option( self::OPTION_TEST_RESULT, array() );
 		$retention = self::retention_tage();
+		$health_at = ! empty( $health['at'] ) ? gmdate( 'd.m.Y H:i:s', (int) $health['at'] ) . ' UTC' : '—';
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html__( 'WP↔NC Sync (ibf-wp-sync-v1)', 'flz-ibf-anmeldung' ); ?></h1>
 			<p><?php echo esc_html__( 'Bidirektionaler Sync mit der Nextcloud-App flzbqplanung. Vertrag (kanonisch): br-nextcloud-apps/flzbqplanung/docs/ibf-wp-sync-v1.md', 'flz-ibf-anmeldung' ); ?></p>
+
+			<h2><?php echo esc_html__( 'Nextcloud-Verbindung', 'flz-ibf-anmeldung' ); ?></h2>
 			<form method="post" action="">
 				<?php wp_nonce_field( self::NONCE_SYNC, '_wpnonce_sync' ); ?>
 				<input type="hidden" name="flz_ibf_sync_save" value="1">
@@ -659,27 +807,62 @@ final class Flz_Ibf_Sync {
 					</tr>
 					<tr>
 						<th scope="row"><label for="flz_ibf_sync_nc_url"><?php echo esc_html__( 'Nextcloud-Basis-URL', 'flz-ibf-anmeldung' ); ?></label></th>
-						<td><input type="url" id="flz_ibf_sync_nc_url" name="flz_ibf_sync_nc_url" value="<?php echo $nc_url; ?>" class="regular-text" placeholder="https://nextcloud-dev.ddev.site"></td>
+						<td><input type="url" id="flz_ibf_sync_nc_url" name="flz_ibf_sync_nc_url" value="<?php echo $nc_url; ?>" class="regular-text" placeholder="https://nextcloud-dev.ddev.site"> <span class="description"><?php echo esc_html__( 'muss mit https:// beginnen', 'flz-ibf-anmeldung' ); ?></span></td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="flz_ibf_sync_secret"><?php echo esc_html__( 'Shared Secret', 'flz-ibf-anmeldung' ); ?></label></th>
-						<td><input type="password" id="flz_ibf_sync_secret" name="flz_ibf_sync_secret" class="regular-text" autocomplete="new-password" placeholder="<?php echo esc_attr__( 'leer = unverändert; empfohlen: Konstante FLZ_IBF_SYNC_SECRET in wp-config.php', 'flz-ibf-anmeldung' ); ?>"></td>
+						<td><input type="password" id="flz_ibf_sync_secret" name="flz_ibf_sync_secret" class="regular-text" autocomplete="new-password" placeholder="<?php echo esc_attr__( 'leer = unverändert; empfohlen: Konstante FLZ_IBF_SYNC_SECRET in wp-config.php', 'flz-ibf-anmeldung' ); ?>"> <span class="description"><?php echo esc_html__( 'leer lassen = unverändert; wird nie im Klartext angezeigt', 'flz-ibf-anmeldung' ); ?></span></td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="flz_ibf_sync_retention_tage"><?php echo esc_html__( 'Pufferfrist PB-Daten in WP (Tage)', 'flz-ibf-anmeldung' ); ?></label></th>
 						<td><input type="number" min="1" max="90" id="flz_ibf_sync_retention_tage" name="<?php echo esc_attr( self::OPTION_RETENTION_TAGE ); ?>" value="<?php echo esc_attr( (string) $retention ); ?>"> <?php echo esc_html__( 'Bei NC-Ausfall; danach Löschung mit Log. Maximal 90 Tage.', 'flz-ibf-anmeldung' ); ?></td>
 					</tr>
 				</table>
-				<p class="submit"><button type="submit" class="button button-primary"><?php echo esc_html__( 'Sync-Einstellungen speichern', 'flz-ibf-anmeldung' ); ?></button></p>
+				<p class="submit">
+					<button type="submit" class="button button-primary"><?php echo esc_html__( 'Sync-Einstellungen speichern', 'flz-ibf-anmeldung' ); ?></button>
+				</p>
 			</form>
+			<p>
+				<strong><?php echo esc_html__( 'Health-Status:', 'flz-ibf-anmeldung' ); ?></strong>
+				<?php if ( ! empty( $health['ok'] ) ) : ?>
+					<span class="flz-ibf-health-ok"><?php echo esc_html__( 'bestanden', 'flz-ibf-anmeldung' ); ?></span>
+				<?php else : ?>
+					<span class="flz-ibf-health-fail"><?php echo esc_html__( 'nicht bestanden', 'flz-ibf-anmeldung' ); ?></span>
+				<?php endif; ?>
+				(<?php echo esc_html__( 'letzter Check:', 'flz-ibf-anmeldung' ); ?> <?php echo esc_html( $health_at ); ?>)
+			</p>
+			<form method="post" action="">
+				<?php wp_nonce_field( self::NONCE_TEST, '_wpnonce_test' ); ?>
+				<input type="hidden" name="flz_ibf_sync_test" value="1">
+				<p class="submit"><button type="submit" class="button"><?php echo esc_html__( 'Verbindung testen', 'flz-ibf-anmeldung' ); ?></button>
+				<?php if ( ! empty( $test['at'] ) ) : ?>
+					<span class="description"><?php echo esc_html__( 'letztes Testergebnis:', 'flz-ibf-anmeldung' ); ?> <?php echo ! empty( $test['ok'] ) ? esc_html__( 'bestanden', 'flz-ibf-anmeldung' ) : esc_html__( 'fehlgeschlagen', 'flz-ibf-anmeldung' ); ?> (<?php echo esc_html( (string) $test['at'] ); ?>)</span>
+				<?php endif; ?></p>
+			</form>
+
+			<h2><?php echo esc_html__( 'Initialer Vollabgleich (Erstsync)', 'flz-ibf-anmeldung' ); ?></h2>
 			<form method="post" action="">
 				<?php wp_nonce_field( self::NONCE_INITIAL, '_wpnonce_initial' ); ?>
 				<input type="hidden" name="flz_ibf_sync_initial" value="1">
 				<p class="submit"><button type="submit" class="button"><?php echo esc_html__( 'Initialen Vollabgleich an Nextcloud senden (sync.initial)', 'flz-ibf-anmeldung' ); ?></button></p>
 			</form>
+			<?php if ( ! empty( $initial['at'] ) ) : ?>
+				<p>
+					<strong><?php echo esc_html__( 'Letzter Erstsync:', 'flz-ibf-anmeldung' ); ?></strong>
+					<?php echo esc_html( (string) $initial['at'] ); ?> —
+					<?php if ( ! empty( $initial['ok'] ) ) : ?>
+						<?php echo esc_html__( 'erfolgreich', 'flz-ibf-anmeldung' ); ?>:
+						<?php echo esc_html( sprintf( __( '%1$d Fortbildungen, %2$d Anmeldungen (HTTP %3$d)', 'flz-ibf-anmeldung' ), (int) $initial['fortbildungen'], (int) $initial['anmeldungen'], (int) $initial['http'] ) ); ?>
+					<?php else : ?>
+						<?php echo esc_html__( 'fehlgeschlagen', 'flz-ibf-anmeldung' ); ?>:
+						<?php echo esc_html( (string) ( $initial['code'] ?? '' ) ); ?> (HTTP <?php echo esc_html( (string) ( $initial['http'] ?? 0 ) ); ?>)
+					<?php endif; ?>
+				</p>
+			<?php endif; ?>
+
 			<h2><?php echo esc_html__( 'Status', 'flz-ibf-anmeldung' ); ?></h2>
 			<ul>
-				<li><?php echo esc_html__( 'Healthcheck:', 'flz-ibf-anmeldung' ); ?> <?php echo ! empty( $health['ok'] ) ? esc_html__( 'bestanden', 'flz-ibf-anmeldung' ) : esc_html__( 'nicht bestanden', 'flz-ibf-anmeldung' ); ?> (<?php echo esc_html( (string) ( $health['at'] ?? '' ) ); ?>)</li>
+				<li><?php echo esc_html__( 'Healthcheck:', 'flz-ibf-anmeldung' ); ?> <?php echo ! empty( $health['ok'] ) ? esc_html__( 'bestanden', 'flz-ibf-anmeldung' ) : esc_html__( 'nicht bestanden', 'flz-ibf-anmeldung' ); ?> (<?php echo esc_html( $health_at ); ?>)</li>
 				<li><?php echo esc_html__( 'Letzter Versand:', 'flz-ibf-anmeldung' ); ?> <?php echo esc_html( (string) ( $last['code'] ?? '—' ) ); ?> (HTTP <?php echo esc_html( (string) ( $last['http'] ?? 0 ) ); ?>)</li>
 				<li><?php echo esc_html__( 'Formular:', 'flz-ibf-anmeldung' ); ?> <?php echo self::formular_offen() ? esc_html__( 'offen', 'flz-ibf-anmeldung' ) : esc_html__( 'geschlossen (NC nicht erreichbar)', 'flz-ibf-anmeldung' ); ?></li>
 			</ul>
