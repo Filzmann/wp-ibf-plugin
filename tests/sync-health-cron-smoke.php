@@ -105,8 +105,7 @@ twp_test( 'Lazy-Fallback: stale Health-Status + NC nicht erreichbar -> geschloss
 	twp_reset();
 	health_couple();
 	update_option( 'flz_ibf_sync_health', array( 'ok' => true, 'at' => time() - 3600 ) );
-	// Dual-Send-Übergang: Healthcheck prüft kanonisch flzibf, dann Legacy flzbqplanung — "NC down" heißt: beide 500.
-	$GLOBALS['twp']['http_queue'] = array( http_resp( 500 ), http_resp( 500 ) );
+	$GLOBALS['twp']['http_queue'] = array( http_resp( 500 ) );
 	ok( ! Flz_Ibf_Sync::formular_offen(), 'stale + NC down -> Formular geschlossen' );
 	$health = get_option( 'flz_ibf_sync_health', array() );
 	ok( empty( $health['ok'] ), 'fehlgeschlagener Lazy-Check wird als ok=false gespeichert' );

@@ -151,7 +151,7 @@ twp_test( 'Erstsync: Ergebnis mit Anzahlen + Notice wird gespeichert', function 
 	ok( ! empty( $notice['type'] ) && 'success' === $notice['type'], 'Erfolgs-Notice nach Erstsync' );
 	$urls = array_column( $GLOBALS['twp']['http_requests'] ?? array(), 'url' );
 	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzibf/api/ibf-sync/webhook', $urls, true ), 'sync.initial wurde an den kanonischen NC-Webhook (flzibf) gesendet' );
-	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzbqplanung/api/ibf-sync/webhook', $urls, true ), 'Dual-Send: sync.initial zusätzlich an Legacy-Webhook (flzbqplanung)' );
+	ok( ! in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzbqplanung/api/ibf-sync/webhook', $urls, true ), 'kein Legacy-Versand mehr an flzbqplanung (Cutover abgeschlossen)' );
 
 	// Nicht gekoppelt: sichtbarer Fehler statt "nichts passiert".
 	twp_reset();

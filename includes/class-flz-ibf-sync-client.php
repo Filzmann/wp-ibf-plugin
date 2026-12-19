@@ -50,21 +50,6 @@ final class Flz_Ibf_Sync_Client {
 	}
 
 	/**
-	 * Legacy-Webhook-Endpunkt (App flzbqplanung) — nur noch für den
-	 * Dual-Send-Übergang nach der App-Trennung (Vertrag v1.4 §14).
-	 */
-	public static function legacy_webhook_url(): string {
-		return self::nc_url() . '/index.php/apps/flzbqplanung/api/ibf-sync/webhook';
-	}
-
-	/**
-	 * Legacy-Healthcheck-Endpunkt (App flzbqplanung) — nur noch Übergang.
-	 */
-	public static function legacy_health_url(): string {
-		return self::nc_url() . '/index.php/apps/flzbqplanung/api/ibf-sync/health';
-	}
-
-	/**
 	 * Envelope bauen (Vertrag §2.2).
 	 *
 	 * @return array<string, mixed>
@@ -108,9 +93,8 @@ final class Flz_Ibf_Sync_Client {
 	/**
 	 * Event signiert an NC senden (best effort; Fehler nur loggen).
 	 *
-	 * Dual-Send-Übergang (Vertrag v1.4 §14): Das Event geht an die kanonische
-	 * App flzibf UND best-effort an die Legacy-App flzbqplanung, bis der
-	 * Cutover abgeschlossen ist. Maßgeblich für das Ergebnis ist flzibf.
+	 * Kanonisch ab Vertrag v1.5 nur noch App flzibf (Cutover abgeschlossen,
+	 * Dual-Send-Übergang aus v1.4 entfernt).
 	 *
 	 * @return array{ok: bool, code: string, http: int}
 	 */
@@ -126,8 +110,6 @@ final class Flz_Ibf_Sync_Client {
 			'body'    => $body,
 			'timeout' => 10,
 		);
-		// Legacy-Ziel zuerst (best effort, Ergebnis wird verworfen), dann kanonisch.
-		wp_remote_post( self::legacy_webhook_url(), $args );
 		$res     = wp_remote_post( self::webhook_url(), $args );
 		$result  = self::result_from_response( $res, $event );
 		self::store_last_result( $result );
@@ -168,19 +150,6 @@ final class Flz_Ibf_Sync_Client {
 			)
 		);
 		$ok      = ! is_wp_error( $res ) && (int) wp_remote_retrieve_response_code( $res ) === 200;
-		if ( ! $ok ) {
-			// Dual-Send-Übergang: Healthcheck gegen Legacy-App als Fallback.
-			$legacy  = wp_remote_post(
-				self::legacy_health_url(),
-				array(
-					'method'  => 'POST',
-					'headers' => $headers,
-					'body'    => $body,
-					'timeout' => 5,
-				)
-			);
-			$ok      = ! is_wp_error( $legacy ) && (int) wp_remote_retrieve_response_code( $legacy ) === 200;
-		}
 		update_option(
 			self::OPTION_HEALTH,
 			array(

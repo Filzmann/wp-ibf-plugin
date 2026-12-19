@@ -877,7 +877,7 @@ final class Flz_Ibf_Sync {
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html__( 'WP↔NC Sync (ibf-wp-sync-v1)', 'flz-ibf-anmeldung' ); ?></h1>
-			<p><?php echo esc_html__( 'Bidirektionaler Sync mit der Nextcloud-App flzibf (Übergang per Dual-Send noch an flzbqplanung). Vertrag (kanonisch): br-nextcloud-apps/flzibf/docs/ibf-wp-sync-v1.md (v1.4)', 'flz-ibf-anmeldung' ); ?></p>
+			<p><?php echo esc_html__( 'Bidirektionaler Sync mit der Nextcloud-App flzibf. Vertrag (kanonisch): br-nextcloud-apps/flzibf/docs/ibf-wp-sync-v1.md (v1.5)', 'flz-ibf-anmeldung' ); ?></p>
 
 			<h2><?php echo esc_html__( 'Nextcloud-Verbindung', 'flz-ibf-anmeldung' ); ?></h2>
 			<form method="post" action="">
