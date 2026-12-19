@@ -153,7 +153,11 @@ twp_test( 'Koppelungsmodus: Formular schließt bei NC-Ausfall, öffnet bei Healt
 	$GLOBALS['twp']['http_queue'] = array( array( 'response' => array( 'code' => 200 ), 'body' => '{"ok":true}' ) );
 	ok( Flz_Ibf_Sync_Client::healthcheck(), 'Healthcheck gegen NC liefert ok' );
 	ok( Flz_Ibf_Sync_Client::health_fresh(), 'danach ist der Healthcheck frisch' );
-	$GLOBALS['twp']['http_queue'] = array( array( 'response' => array( 'code' => 500 ), 'body' => '' ) );
+	// Dual-Send: Healthcheck prüft flzibf, dann Legacy — 500 auf beiden.
+	$GLOBALS['twp']['http_queue'] = array(
+		array( 'response' => array( 'code' => 500 ), 'body' => '' ),
+		array( 'response' => array( 'code' => 500 ), 'body' => '' ),
+	);
 	ok( ! Flz_Ibf_Sync_Client::healthcheck(), 'HTTP 500 = Healthcheck nicht bestanden' );
 	ok( ! Flz_Ibf_Sync_Client::health_fresh(), 'danach nicht frisch' );
 } );
@@ -167,9 +171,12 @@ twp_test( 'Event-Versand: signierter POST an NC-Webhook, nur im Koppelungsmodus'
 	couple();
 	$GLOBALS['twp']['http_requests'] = array();
 	Flz_Ibf_Sync::on_save_post( $id );
-	$r = $GLOBALS['twp']['http_requests'][0] ?? null;
+	$reqs = $GLOBALS['twp']['http_requests'];
+	eq( 2, count( $reqs ), 'Dual-Send (v1.4 §14): legacy + kanonisch flzibf' );
+	eq( 'https://nextcloud-dev.ddev.site/index.php/apps/flzbqplanung/api/ibf-sync/webhook', $reqs[0]['url'], 'Legacy-Webhook (flzbqplanung) zuerst, best effort' );
+	$r = $reqs[1] ?? null;
 	ok( null !== $r, 'gekoppelt wird ein Request versendet' );
-	eq( 'https://nextcloud-dev.ddev.site/index.php/apps/flzbqplanung/api/ibf-sync/webhook', $r['url'], 'Webhook-URL' );
+	eq( 'https://nextcloud-dev.ddev.site/index.php/apps/flzibf/api/ibf-sync/webhook', $r['url'], 'Webhook-URL (kanonisch flzibf)' );
 	$headers = $r['args']['headers'];
 	ok( isset( $headers['X-FLZ-Sync-Timestamp'], $headers['X-FLZ-Sync-Signature'] ), 'Signatur-Header gesetzt' );
 	$envelope = json_decode( (string) $r['args']['body'], true );

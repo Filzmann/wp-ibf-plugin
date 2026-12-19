@@ -112,7 +112,7 @@ twp_test( 'Verbindung testen: signierter Health-Ping an NC, Ergebnis sichtbar ge
 	);
 	Flz_Ibf_Sync::handle_test_request();
 	$urls = array_column( $GLOBALS['twp']['http_requests'] ?? array(), 'url' );
-	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzbqplanung/api/ibf-sync/health', $urls, true ), 'Healthcheck-Endpunkt wurde signiert aufgerufen' );
+	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzibf/api/ibf-sync/health', $urls, true ), 'Healthcheck-Endpunkt (kanonisch flzibf) wurde signiert aufgerufen' );
 	$test = get_option( 'flz_ibf_sync_test_result', array() );
 	ok( ! empty( $test['ok'] ), 'Testergebnis ok gespeichert' );
 	ok( ! empty( $test['at'] ), 'Testergebnis mit Zeitstempel' );
@@ -150,7 +150,8 @@ twp_test( 'Erstsync: Ergebnis mit Anzahlen + Notice wird gespeichert', function 
 	$notice = get_option( 'flz_ibf_sync_notice', array() );
 	ok( ! empty( $notice['type'] ) && 'success' === $notice['type'], 'Erfolgs-Notice nach Erstsync' );
 	$urls = array_column( $GLOBALS['twp']['http_requests'] ?? array(), 'url' );
-	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzbqplanung/api/ibf-sync/webhook', $urls, true ), 'sync.initial wurde an den NC-Webhook gesendet' );
+	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzibf/api/ibf-sync/webhook', $urls, true ), 'sync.initial wurde an den kanonischen NC-Webhook (flzibf) gesendet' );
+	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzbqplanung/api/ibf-sync/webhook', $urls, true ), 'Dual-Send: sync.initial zusätzlich an Legacy-Webhook (flzbqplanung)' );
 
 	// Nicht gekoppelt: sichtbarer Fehler statt "nichts passiert".
 	twp_reset();

@@ -1,7 +1,7 @@
 <?php
 /**
  * HTTP-Client für den WP→NC-Sync: signierter Versand (wp_remote_post) und
- * Healthcheck. Vertrag: ibf-wp-sync-v1 (kanonisch in flzbqplanung/docs/).
+ * Healthcheck. Vertrag: ibf-wp-sync-v1 (kanonisch in flzibf/docs/, v1.4).
  *
  * @package flz_ibf_anmeldung
  */
@@ -36,16 +36,31 @@ final class Flz_Ibf_Sync_Client {
 	}
 
 	/**
-	 * Webhook-Endpunkt der NC-App.
+	 * Webhook-Endpunkt der NC-App (kanonisch ab Vertrag v1.4: App flzibf).
 	 */
 	public static function webhook_url(): string {
+		return self::nc_url() . '/index.php/apps/flzibf/api/ibf-sync/webhook';
+	}
+
+	/**
+	 * Healthcheck-Endpunkt der NC-App (kanonisch ab Vertrag v1.4: App flzibf).
+	 */
+	public static function health_url(): string {
+		return self::nc_url() . '/index.php/apps/flzibf/api/ibf-sync/health';
+	}
+
+	/**
+	 * Legacy-Webhook-Endpunkt (App flzbqplanung) — nur noch für den
+	 * Dual-Send-Übergang nach der App-Trennung (Vertrag v1.4 §14).
+	 */
+	public static function legacy_webhook_url(): string {
 		return self::nc_url() . '/index.php/apps/flzbqplanung/api/ibf-sync/webhook';
 	}
 
 	/**
-	 * Healthcheck-Endpunkt der NC-App.
+	 * Legacy-Healthcheck-Endpunkt (App flzbqplanung) — nur noch Übergang.
 	 */
-	public static function health_url(): string {
+	public static function legacy_health_url(): string {
 		return self::nc_url() . '/index.php/apps/flzbqplanung/api/ibf-sync/health';
 	}
 
@@ -93,6 +108,10 @@ final class Flz_Ibf_Sync_Client {
 	/**
 	 * Event signiert an NC senden (best effort; Fehler nur loggen).
 	 *
+	 * Dual-Send-Übergang (Vertrag v1.4 §14): Das Event geht an die kanonische
+	 * App flzibf UND best-effort an die Legacy-App flzbqplanung, bis der
+	 * Cutover abgeschlossen ist. Maßgeblich für das Ergebnis ist flzibf.
+	 *
 	 * @return array{ok: bool, code: string, http: int}
 	 */
 	public static function send_event( string $event, array $payload ): array {
@@ -107,6 +126,8 @@ final class Flz_Ibf_Sync_Client {
 			'body'    => $body,
 			'timeout' => 10,
 		);
+		// Legacy-Ziel zuerst (best effort, Ergebnis wird verworfen), dann kanonisch.
+		wp_remote_post( self::legacy_webhook_url(), $args );
 		$res     = wp_remote_post( self::webhook_url(), $args );
 		$result  = self::result_from_response( $res, $event );
 		self::store_last_result( $result );
@@ -147,6 +168,19 @@ final class Flz_Ibf_Sync_Client {
 			)
 		);
 		$ok      = ! is_wp_error( $res ) && (int) wp_remote_retrieve_response_code( $res ) === 200;
+		if ( ! $ok ) {
+			// Dual-Send-Übergang: Healthcheck gegen Legacy-App als Fallback.
+			$legacy  = wp_remote_post(
+				self::legacy_health_url(),
+				array(
+					'method'  => 'POST',
+					'headers' => $headers,
+					'body'    => $body,
+					'timeout' => 5,
+				)
+			);
+			$ok      = ! is_wp_error( $legacy ) && (int) wp_remote_retrieve_response_code( $legacy ) === 200;
+		}
 		update_option(
 			self::OPTION_HEALTH,
 			array(
