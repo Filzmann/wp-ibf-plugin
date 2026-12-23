@@ -14,7 +14,7 @@ function flzlib_ui_components_register_admin_demo_page(): void
         'FLZ UI Components',
         'FLZ UI Components',
         'manage_options',
-        'flz-ui-components',
+        'flz-ibf-anmeldung',
         'flzlib_ui_components_render_admin_demo_page',
         'dashicons-layout',
         29
@@ -417,7 +417,7 @@ function flzlib_ui_components_demo_render_editable_rows(Flzlib_Ui_Components_Ren
  */
 function flzlib_ui_components_demo_render_form(Flzlib_Ui_Components_Renderer $renderer, array $values, ?Flzlib_Ui_Components_Validation_Result $result): void
 {
-    $action_url = esc_url(menu_page_url('flz-ui-components', false));
+    $action_url = esc_url(menu_page_url('flz-ibf-anmeldung', false));
 
     echo '<section class="flz-ui-demo__section">';
     echo wp_kses('<h2>' . esc_html__('Formularfelder und Validierung', 'flz-ibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());

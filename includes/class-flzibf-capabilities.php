@@ -8,12 +8,12 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Verwaltet die Capability `ibf_verwaltung` und die Rolle `ibf_verwalter`.
+ * Verwaltet die Capability `flzibf_verwaltung` und die Rolle `flzibf_verwalter`.
  */
-final class Flz_Ibf_Capabilities {
+final class Flzibf_Capabilities {
 
-	const CAP          = 'ibf_verwaltung';
-	const ROLE         = 'ibf_verwalter';
+	const CAP          = 'flzibf_verwaltung';
+	const ROLE         = 'flzibf_verwalter';
 	const ROLE_LABEL   = 'IBF-Verwaltung';
 
 	/**
@@ -53,7 +53,7 @@ final class Flz_Ibf_Capabilities {
 	}
 
 	/**
-	 * map_meta_cap: Bearbeiten/Löschen der IBF-Posts erfordert ibf_verwaltung.
+	 * map_meta_cap: Bearbeiten/Löschen der IBF-Posts erfordert flzibf_verwaltung.
 	 *
 	 * @param string[] $caps    Bisherige Caps.
 	 * @param string   $cap     Angeforderte Cap.
@@ -71,7 +71,7 @@ final class Flz_Ibf_Capabilities {
 			return $caps;
 		}
 		$type = get_post_type( $post_id );
-		if ( Flz_Ibf_Store::CPT_FORTBILDUNG === $type || Flz_Ibf_Store::CPT_ANMELDUNG === $type ) {
+		if ( Flzibf_Store::CPT_FORTBILDUNG === $type || Flzibf_Store::CPT_ANMELDUNG === $type ) {
 			$caps[] = self::CAP;
 		}
 		return $caps;

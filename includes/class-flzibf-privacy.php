@@ -9,9 +9,9 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registriert Exporter/Eraser für ibf_anmeldung.
+ * Registriert Exporter/Eraser für flzibf_anmeldung.
  */
-final class Flz_Ibf_Privacy {
+final class Flzibf_Privacy {
 
 	const EXPORTER_ID = 'flz-ibf-anmeldung';
 	const ERASER_ID   = 'flz-ibf-anmeldung';
@@ -46,25 +46,26 @@ final class Flz_Ibf_Privacy {
 	 * @return array{data: array[], done: bool}
 	 */
 	public static function export( string $email_address, int $page = 1 ): array {
-		$email = Flz_Ibf_Logic::normalize_email( $email_address );
+		$email = Flzibf_Logic::normalize_email( $email_address );
 		$data  = array();
 		$q     = new WP_Query(
 			array(
-				'post_type'      => Flz_Ibf_Store::CPT_ANMELDUNG,
+				'post_type'      => Flzibf_Store::CPT_ANMELDUNG,
 				'post_status'    => 'any',
 				'posts_per_page' => 100,
 				'paged'          => max( 1, $page ),
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query auf indiziertem meta_key (kleine fachliche Tabellen).
 				'meta_query'     => array(
-					array( 'key' => Flz_Ibf_Store::META_EMAIL, 'value' => $email ),
+					array( 'key' => Flzibf_Store::META_EMAIL, 'value' => $email ),
 				),
 			)
 		);
 		foreach ( $q->posts as $post ) {
-			$an = Flz_Ibf_Store::get_anmeldung( (int) $post->ID );
+			$an = Flzibf_Store::get_anmeldung( (int) $post->ID );
 			if ( ! $an ) {
 				continue;
 			}
-			$fb    = Flz_Ibf_Store::get_fortbildung( $an['fortbildung_id'] );
+			$fb    = Flzibf_Store::get_fortbildung( $an['fortbildung_id'] );
 			$props = array(
 				array( 'name' => 'Name', 'value' => $an['name'] ),
 				array( 'name' => 'E-Mail', 'value' => $an['email'] ),
@@ -99,12 +100,12 @@ final class Flz_Ibf_Privacy {
 	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
 	 */
 	public static function erase( string $email_address, int $page = 1 ): array {
-		$email = Flz_Ibf_Logic::normalize_email( $email_address );
+		$email = Flzibf_Logic::normalize_email( $email_address );
 		$export = self::export( $email, $page );
 		$removed = false;
 		foreach ( $export['data'] as $item ) {
 			$id = (int) str_replace( 'flz-ibf-anmeldung-', '', $item['item_id'] );
-			if ( $id && Flz_Ibf_Store::get_anmeldung( $id ) ) {
+			if ( $id && Flzibf_Store::get_anmeldung( $id ) ) {
 				wp_delete_post( $id, true );
 				$removed = true;
 			}

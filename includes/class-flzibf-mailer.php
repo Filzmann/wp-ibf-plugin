@@ -12,16 +12,16 @@ defined( 'ABSPATH' ) || exit;
  * Baut und versendet die Mailtypen des Plugins.
  *
  * Pro Mailtyp $key existieren zwei Optionen:
- * - flz_ibf_mail_{key}_subject (Betreff, einzeilig)
- * - flz_ibf_mail_{key}_body    (Text, mehrzeilig)
+ * - flzibf_mail_{key}_subject (Betreff, einzeilig)
+ * - flzibf_mail_{key}_body    (Text, mehrzeilig)
  * Leer = Default aus default_subject()/default_body(). Platzhalter in
  * {geschweiften Klammern} werden über fill() ersetzt.
  */
-final class Flz_Ibf_Mailer {
+final class Flzibf_Mailer {
 
-	const OPTION_SENDER_NAME  = 'flz_ibf_absender_name';
-	const OPTION_SENDER_EMAIL = 'flz_ibf_absender_email';
-	const OPTION_ERINNERUNG_TAGE = 'flz_ibf_erinnerung_tage';
+	const OPTION_SENDER_NAME  = 'flzibf_absender_name';
+	const OPTION_SENDER_EMAIL = 'flzibf_absender_email';
+	const OPTION_ERINNERUNG_TAGE = 'flzibf_erinnerung_tage';
 
 	const MAIL_EINGANG     = 'eingang';
 	const MAIL_ZUSAGE      = 'zusage';
@@ -50,14 +50,14 @@ final class Flz_Ibf_Mailer {
 	 * Option-Key für den Betreff eines Mailtyps.
 	 */
 	public static function option_subject( string $key ): string {
-		return 'flz_ibf_mail_' . $key . '_subject';
+		return 'flzibf_mail_' . $key . '_subject';
 	}
 
 	/**
 	 * Option-Key für den Text eines Mailtyps.
 	 */
 	public static function option_body( string $key ): string {
-		return 'flz_ibf_mail_' . $key . '_body';
+		return 'flzibf_mail_' . $key . '_body';
 	}
 
 	/**
@@ -73,7 +73,7 @@ final class Flz_Ibf_Mailer {
 	 */
 	public static function filter_from_email( string $email ): string {
 		$custom = trim( (string) get_option( self::OPTION_SENDER_EMAIL, '' ) );
-		if ( '' !== $custom && Flz_Ibf_Logic::is_valid_email( $custom ) ) {
+		if ( '' !== $custom && Flzibf_Logic::is_valid_email( $custom ) ) {
 			return $custom;
 		}
 		return $email;
@@ -98,7 +98,7 @@ final class Flz_Ibf_Mailer {
 	 * Personalisierte Abmelde-URL für eine Anmeldung.
 	 */
 	public static function abmelde_link( string $token ): string {
-		return add_query_arg( 'flz_ibf_abmeldung', $token, home_url( '/' ) );
+		return add_query_arg( 'flzibf_abmeldung', $token, home_url( '/' ) );
 	}
 
 	/**
@@ -110,11 +110,11 @@ final class Flz_Ibf_Mailer {
 			'name'            => $anmeldung['name'],
 			'email'           => $anmeldung['email'],
 			'fortbildung'     => $fortbildung['title'],
-			'datum'           => Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ),
+			'datum'           => Flzibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ),
 			'uhrzeit'         => $fortbildung['uhrzeit'],
 			'ort'             => $fortbildung['ort'],
 			'zielgruppe'      => $fortbildung['zielgruppe'],
-			'anmeldeschluss'  => Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] ),
+			'anmeldeschluss'  => Flzibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] ),
 			'kapazitaet'      => (string) ( $fortbildung['kapazitaet'] > 0 ? $fortbildung['kapazitaet'] : 'unbegrenzt' ),
 			'abmelde_link'    => self::abmelde_link( $anmeldung['token'] ),
 		);

@@ -10,16 +10,16 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Plant/räumt den täglichen Cron-Hook und verdrahtet den Handler.
  */
-final class Flz_Ibf_Cron {
+final class Flzibf_Cron {
 
-	const HOOK = 'flz_ibf_erinnerung_cron';
+	const HOOK = 'flzibf_erinnerung_cron';
 
 	/**
 	 * Hook registrieren (läuft bei plugins_loaded): ein gemeinsamer
 	 * täglicher Wartungslauf (Erinnerungs-Mail + Löschlauf Aufbewahrung).
 	 */
 	public static function register(): void {
-		add_action( self::HOOK, array( 'Flz_Ibf_Service', 'daily_maintenance' ) );
+		add_action( self::HOOK, array( 'Flzibf_Service', 'daily_maintenance' ) );
 	}
 
 	/**

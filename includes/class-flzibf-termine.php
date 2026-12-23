@@ -3,8 +3,8 @@
  * Terminblöcke mehrtägiger Fortbildungen (Vertrag ibf-wp-sync-v1, §4.1).
  *
  * Diskrete Blöcke (Datum + Beginn + Ende, pro Block eigene Länge) als
- * sanitiziertes JSON-Array in der Post-Meta `_flz_ibf_termine`. Bestehende
- * Einzeltermine (_flz_ibf_datum + _flz_ibf_uhrzeit) werden additiv/idempotent
+ * sanitiziertes JSON-Array in der Post-Meta `_flzibf_termine`. Bestehende
+ * Einzeltermine (_flzibf_datum + _flzibf_uhrzeit) werden additiv/idempotent
  * in einen Terminblock migriert.
  *
  * @package flz_ibf_anmeldung
@@ -15,10 +15,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Terminblock-Verwaltung für Fortbildungen.
  */
-final class Flz_Ibf_Termine {
+final class Flzibf_Termine {
 
-	const META_TERMINE     = '_flz_ibf_termine';
-	const META_TERMINE_PREV = '_flz_ibf_termine_prev';
+	const META_TERMINE     = '_flzibf_termine';
+	const META_TERMINE_PREV = '_flzibf_termine_prev';
 
 	/**
 	 * Roh-Terminblöcke sanitizen: nur gültige Datums-/Zeitwerte, sortiert,
@@ -32,7 +32,7 @@ final class Flz_Ibf_Termine {
 			if ( ! is_array( $t ) ) {
 				continue;
 			}
-			$datum  = Flz_Ibf_Logic::normalize_date( (string) ( $t['datum'] ?? '' ) );
+			$datum  = Flzibf_Logic::normalize_date( (string) ( $t['datum'] ?? '' ) );
 			$beginn = self::sanitize_time( (string) ( $t['beginn'] ?? '' ) );
 			$ende   = self::sanitize_time( (string) ( $t['ende'] ?? '' ) );
 			if ( '' === $datum || '' === $beginn || '' === $ende ) {
@@ -87,7 +87,7 @@ final class Flz_Ibf_Termine {
 	 * Beginn vor Ende (sonst ist der Block fachlich unsinnig).
 	 */
 	public static function is_valid_block( array $t ): bool {
-		$datum  = Flz_Ibf_Logic::normalize_date( (string) ( $t['datum'] ?? '' ) );
+		$datum  = Flzibf_Logic::normalize_date( (string) ( $t['datum'] ?? '' ) );
 		$beginn = self::sanitize_time( (string) ( $t['beginn'] ?? '' ) );
 		$ende   = self::sanitize_time( (string) ( $t['ende'] ?? '' ) );
 		if ( '' === $datum || '' === $beginn || '' === $ende ) {
@@ -123,7 +123,7 @@ final class Flz_Ibf_Termine {
 
 	/**
 	 * Speichern mit Undo-Puffer: der bisherige Stand landet einmalig in
-	 * `_flz_ibf_termine_prev` und kann per undo() wiederhergestellt werden.
+	 * `_flzibf_termine_prev` und kann per undo() wiederhergestellt werden.
 	 */
 	public static function save_with_undo( int $post_id, array $termine ): void {
 		$current = (string) get_post_meta( $post_id, self::META_TERMINE, true );
@@ -166,11 +166,11 @@ final class Flz_Ibf_Termine {
 			}
 		}
 		// Migration: Altbestand (Einzeltermin) -> ein Terminblock.
-		$datum = Flz_Ibf_Logic::normalize_date( (string) get_post_meta( $post_id, Flz_Ibf_Store::FMETA_DATUM, true ) );
+		$datum = Flzibf_Logic::normalize_date( (string) get_post_meta( $post_id, Flzibf_Store::FMETA_DATUM, true ) );
 		if ( '' === $datum ) {
 			return array();
 		}
-		list( $beginn, $ende ) = self::from_legacy_uhrzeit( (string) get_post_meta( $post_id, Flz_Ibf_Store::FMETA_UHRZEIT, true ) );
+		list( $beginn, $ende ) = self::from_legacy_uhrzeit( (string) get_post_meta( $post_id, Flzibf_Store::FMETA_UHRZEIT, true ) );
 		$block                 = array(
 			'datum'  => $datum,
 			'beginn' => $beginn,
@@ -204,7 +204,7 @@ final class Flz_Ibf_Termine {
 	 */
 	public static function migrate_all(): int {
 		$count = 0;
-		foreach ( Flz_Ibf_Store::all_fortbildungen() as $fb ) {
+		foreach ( Flzibf_Store::all_fortbildungen() as $fb ) {
 			$post_id = (int) $fb['id'];
 			$raw     = (string) get_post_meta( $post_id, self::META_TERMINE, true );
 			if ( '' !== $raw ) {

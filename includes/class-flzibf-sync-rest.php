@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Signierte REST-Endpunkte: Events von NC, Vollabzug (Pull), Healthcheck.
  */
-final class Flz_Ibf_Sync_Rest {
+final class Flzibf_Sync_Rest {
 
 	const NAMESPACE = 'flz-ibf/v1';
 	const KNOWN_EVENTS = array(
@@ -118,7 +118,7 @@ final class Flz_Ibf_Sync_Rest {
 	public static function verify_headers( array $headers, string $body, ?int $now = null ): bool {
 		$ts  = (string) ( $headers['x_flz_sync_timestamp'] ?? '' );
 		$sig = (string) ( $headers['x_flz_sync_signature'] ?? '' );
-		return Flz_Ibf_Sync_Signing::verify( Flz_Ibf_Sync_Signing::secret(), $ts, $sig, $body, $now );
+		return Flzibf_Sync_Signing::verify( Flzibf_Sync_Signing::secret(), $ts, $sig, $body, $now );
 	}
 
 	/**
@@ -126,8 +126,8 @@ final class Flz_Ibf_Sync_Rest {
 	 */
 	public static function signature_error_code( array $headers, string $body, ?int $now = null ): string {
 		$ts  = (string) ( $headers['x_flz_sync_timestamp'] ?? '' );
-		$now = $now ?? Flz_Ibf_Sync_Signing::timestamp();
-		if ( preg_match( '/^\d{1,15}$/', $ts ) && abs( $now - (int) $ts ) > Flz_Ibf_Sync_Signing::REPLAY_WINDOW ) {
+		$now = $now ?? Flzibf_Sync_Signing::timestamp();
+		if ( preg_match( '/^\d{1,15}$/', $ts ) && abs( $now - (int) $ts ) > Flzibf_Sync_Signing::REPLAY_WINDOW ) {
 			return 'signature_expired';
 		}
 		return 'invalid_signature';
@@ -163,7 +163,7 @@ final class Flz_Ibf_Sync_Rest {
 			'body'   => array(
 				'ok'       => true,
 				'contract' => 'ibf-wp-sync-v1',
-				'payload'  => Flz_Ibf_Sync::full_payload(),
+				'payload'  => Flzibf_Sync::full_payload(),
 			),
 		);
 	}
@@ -249,7 +249,7 @@ final class Flz_Ibf_Sync_Rest {
 		switch ( $event ) {
 			case 'sync.ack':
 				$id = absint( $payload['wp_anmeldung_id'] ?? 0 );
-				if ( ! $id || ! Flz_Ibf_Sync::ack_anmeldung( $id ) ) {
+				if ( ! $id || ! Flzibf_Sync::ack_anmeldung( $id ) ) {
 					return self::fail( 404, 'unknown_reference' );
 				}
 				return null;
@@ -259,20 +259,20 @@ final class Flz_Ibf_Sync_Rest {
 				if ( 0 === $raw_id ) {
 					return self::fail( 422, 'invalid_payload' );
 				}
-				if ( 'fortbildung.created' === $event && $raw_id < 0 && ! Flz_Ibf_Store::get_fortbildung( abs( $raw_id ) ) ) {
+				if ( 'fortbildung.created' === $event && $raw_id < 0 && ! Flzibf_Store::get_fortbildung( abs( $raw_id ) ) ) {
 					// NC-seitig erzeugt (reservierter negativer Platzhalter, Vertrag §11):
 					// WP legt den Post mit echter ID an und meldet sie in der Antwort zurück.
 					$id = self::insert_fortbildung_post( (string) ( $payload['title'] ?? '' ), (string) ( $payload['kurzbeschreibung'] ?? '' ) );
 					if ( ! $id ) {
 						return self::fail( 500, 'invalid_payload' );
 					}
-					update_post_meta( $id, '_flz_ibf_nc_ref', (string) $raw_id );
+					update_post_meta( $id, '_flzibf_nc_ref', (string) $raw_id );
 					self::$last_created_post_id = $id;
 					self::apply_fortbildung_payload( $id, $payload, true );
 					return null;
 				}
 				$id = absint( $raw_id );
-				$fb = Flz_Ibf_Store::get_fortbildung( $id );
+				$fb = Flzibf_Store::get_fortbildung( $id );
 				if ( ! $fb ) {
 					return self::fail( 404, 'unknown_reference' );
 				}
@@ -280,12 +280,12 @@ final class Flz_Ibf_Sync_Rest {
 				return null;
 			case 'fortbildung.deleted':
 				$id = absint( $payload['wp_post_id'] ?? 0 );
-				if ( $id && Flz_Ibf_Store::get_fortbildung( $id ) ) {
-					Flz_Ibf_Sync::$suppress_dispatch = true;
+				if ( $id && Flzibf_Store::get_fortbildung( $id ) ) {
+					Flzibf_Sync::$suppress_dispatch = true;
 					try {
 						wp_delete_post( $id, true );
 					} finally {
-						Flz_Ibf_Sync::$suppress_dispatch = false;
+						Flzibf_Sync::$suppress_dispatch = false;
 					}
 				} elseif ( $id ) {
 					return self::fail( 404, 'unknown_reference' );
@@ -294,29 +294,29 @@ final class Flz_Ibf_Sync_Rest {
 			case 'anmeldung.created':
 			case 'anmeldung.updated':
 				$id = absint( $payload['wp_anmeldung_id'] ?? 0 );
-				$an = $id ? Flz_Ibf_Store::get_anmeldung( $id ) : null;
+				$an = $id ? Flzibf_Store::get_anmeldung( $id ) : null;
 				if ( ! $id || ! $an ) {
 					return self::fail( 404, 'unknown_reference' );
 				}
 				$status = (string) ( $payload['status'] ?? '' );
-				if ( ! Flz_Ibf_Logic::is_valid_status( $status ) ) {
+				if ( ! Flzibf_Logic::is_valid_status( $status ) ) {
 					return self::fail( 422, 'invalid_status' );
 				}
 				// LWW: nur anwenden, wenn das Event neuer ist als der Datensatz.
 				$post = get_post( $id );
 				$updated_at = (string) ( $payload['updated_at'] ?? '' );
-				if ( '' !== $updated_at && strtotime( $updated_at ) <= Flz_Ibf_Sync::post_modified_utc( $post ) ) {
+				if ( '' !== $updated_at && strtotime( $updated_at ) <= Flzibf_Sync::post_modified_utc( $post ) ) {
 					return null; // älterer Stand — LWW verwirft das Feld (UTC-Vergleich via post_modified_gmt).
 				}
-				Flz_Ibf_Store::set_status( $id, $status );
+				Flzibf_Store::set_status( $id, $status );
 				if ( isset( $payload['notiz'] ) ) {
-					Flz_Ibf_Store::update_anmeldung_meta( $id, Flz_Ibf_Store::META_NOTIZ, Flz_Ibf_Logic::clean_text( (string) $payload['notiz'] ) );
+					Flzibf_Store::update_anmeldung_meta( $id, Flzibf_Store::META_NOTIZ, Flzibf_Logic::clean_text( (string) $payload['notiz'] ) );
 				}
 				return null;
 			case 'anmeldung.deleted':
 				$id = absint( $payload['wp_anmeldung_id'] ?? 0 );
-				if ( $id && Flz_Ibf_Store::get_anmeldung( $id ) ) {
-					Flz_Ibf_Store::delete_anmeldung( $id );
+				if ( $id && Flzibf_Store::get_anmeldung( $id ) ) {
+					Flzibf_Store::delete_anmeldung( $id );
 				} elseif ( $id ) {
 					return self::fail( 404, 'unknown_reference' );
 				}
@@ -329,19 +329,19 @@ final class Flz_Ibf_Sync_Rest {
 	 * WP-Post für eine NC-erzeugte Fortbildung anlegen (Echo-Dispatch unterdrückt).
 	 */
 	private static function insert_fortbildung_post( string $title, string $kurzbeschreibung ): int {
-		Flz_Ibf_Sync::$suppress_dispatch = true;
+		Flzibf_Sync::$suppress_dispatch = true;
 		try {
 			$new_id = wp_insert_post(
 				array(
-					'post_type'    => Flz_Ibf_Store::CPT_FORTBILDUNG,
+					'post_type'    => Flzibf_Store::CPT_FORTBILDUNG,
 					'post_status'  => 'publish',
-					'post_title'   => Flz_Ibf_Logic::clean_text( $title ),
+					'post_title'   => Flzibf_Logic::clean_text( $title ),
 					'post_content' => function_exists( 'wp_kses_post' ) ? wp_kses_post( $kurzbeschreibung ) : $kurzbeschreibung,
 				),
 				true
 			);
 		} finally {
-			Flz_Ibf_Sync::$suppress_dispatch = false;
+			Flzibf_Sync::$suppress_dispatch = false;
 		}
 		if ( is_wp_error( $new_id ) || ! $new_id ) {
 			return 0;
@@ -356,12 +356,12 @@ final class Flz_Ibf_Sync_Rest {
 	private static function apply_fortbildung_payload( int $post_id, array $payload, bool $force = false ): void {
 		$post = get_post( $post_id );
 		$updated_at = (string) ( $payload['updated_at'] ?? '' );
-		if ( ! $force && '' !== $updated_at && $post && strtotime( $updated_at ) <= Flz_Ibf_Sync::post_modified_utc( $post ) ) {
+		if ( ! $force && '' !== $updated_at && $post && strtotime( $updated_at ) <= Flzibf_Sync::post_modified_utc( $post ) ) {
 			return; // älterer Stand — LWW (UTC-Vergleich via post_modified_gmt).
 		}
 		$update = array( 'ID' => $post_id );
 		if ( isset( $payload['title'] ) ) {
-			$update['post_title'] = Flz_Ibf_Logic::clean_text( (string) $payload['title'] );
+			$update['post_title'] = Flzibf_Logic::clean_text( (string) $payload['title'] );
 		}
 		if ( isset( $payload['kurzbeschreibung'] ) ) {
 			// HTML aus dem NC-RTE nur gefiltert übernehmen (wp_kses_post-Allowlist).
@@ -369,14 +369,14 @@ final class Flz_Ibf_Sync_Rest {
 			$update['post_content'] = function_exists( 'wp_kses_post' ) ? wp_kses_post( $content ) : $content;
 		}
 		if ( count( $update ) > 1 ) {
-			Flz_Ibf_Sync::$suppress_dispatch = true;
+			Flzibf_Sync::$suppress_dispatch = true;
 			try {
 				wp_update_post( $update );
 			} finally {
-				Flz_Ibf_Sync::$suppress_dispatch = false;
+				Flzibf_Sync::$suppress_dispatch = false;
 			}
 		}
-		Flz_Ibf_Store::save_fortbildung(
+		Flzibf_Store::save_fortbildung(
 			$post_id,
 			array(
 				'datum'           => self::first_termin_datum( $payload ),
@@ -392,7 +392,7 @@ final class Flz_Ibf_Sync_Rest {
 			)
 		);
 		if ( isset( $payload['termine'] ) && is_array( $payload['termine'] ) ) {
-			Flz_Ibf_Termine::save( $post_id, $payload['termine'] );
+			Flzibf_Termine::save( $post_id, $payload['termine'] );
 		}
 	}
 
@@ -400,7 +400,7 @@ final class Flz_Ibf_Sync_Rest {
 	 * Datum des ersten Terminblocks (Legacy-Felder bleiben konsistent).
 	 */
 	private static function first_termin_datum( array $payload ): string {
-		$termine = isset( $payload['termine'] ) && is_array( $payload['termine'] ) ? Flz_Ibf_Termine::sanitize( $payload['termine'] ) : array();
+		$termine = isset( $payload['termine'] ) && is_array( $payload['termine'] ) ? Flzibf_Termine::sanitize( $payload['termine'] ) : array();
 		return $termine ? $termine[0]['datum'] : '';
 	}
 
@@ -420,7 +420,7 @@ final class Flz_Ibf_Sync_Rest {
 	 * Event-Idempotenz: bereits verarbeitete event_id?
 	 */
 	public static function event_seen( string $event_id ): bool {
-		$seen = get_option( Flz_Ibf_Sync::EVENTS_OPTION, array() );
+		$seen = get_option( Flzibf_Sync::EVENTS_OPTION, array() );
 		return is_array( $seen ) && in_array( $event_id, $seen, true );
 	}
 
@@ -428,11 +428,11 @@ final class Flz_Ibf_Sync_Rest {
 	 * event_id als verarbeitet markieren (max. 500 Einträge).
 	 */
 	public static function mark_event_seen( string $event_id ): void {
-		$seen   = get_option( Flz_Ibf_Sync::EVENTS_OPTION, array() );
+		$seen   = get_option( Flzibf_Sync::EVENTS_OPTION, array() );
 		$seen[] = $event_id;
 		if ( count( $seen ) > 500 ) {
 			$seen = array_slice( $seen, -500 );
 		}
-		update_option( Flz_Ibf_Sync::EVENTS_OPTION, $seen );
+		update_option( Flzibf_Sync::EVENTS_OPTION, $seen );
 	}
 }

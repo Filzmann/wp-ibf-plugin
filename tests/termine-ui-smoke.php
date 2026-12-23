@@ -4,14 +4,14 @@
  * wiederholbare Zeilen (Datum/ Beginn/ Ende), serverseitige Validierung und
  * Sanitization, Undo (vorheriger Stand), Accessibility (deutsche Labels mit
  * Umlauts, Tastaturbedienung, sichtbarer Fokus) und bedingtes Enqueue des
- * Admin-JS. Kanonisches Speicherformat bleibt die Meta `_flz_ibf_termine`.
+ * Admin-JS. Kanonisches Speicherformat bleibt die Meta `_flzibf_termine`.
  *
  * @package flz_ibf_anmeldung
  */
 
 require __DIR__ . '/bootstrap-stubs.php';
 
-foreach ( array( 'class-flz-ibf-logic.php', 'class-flz-ibf-store.php', 'class-flz-ibf-capabilities.php', 'class-flz-ibf-sync-signing.php', 'class-flz-ibf-termine.php', 'class-flz-ibf-sync-client.php', 'class-flz-ibf-sync.php', 'class-flz-ibf-sync-rest.php' ) as $f ) {
+foreach ( array( 'class-flzibf-logic.php', 'class-flzibf-store.php', 'class-flzibf-capabilities.php', 'class-flzibf-sync-signing.php', 'class-flzibf-termine.php', 'class-flzibf-sync-client.php', 'class-flzibf-sync.php', 'class-flzibf-sync-rest.php' ) as $f ) {
 	require dirname( __DIR__ ) . '/includes/' . $f;
 }
 
@@ -19,8 +19,8 @@ use function twp_assert as ok;
 use function twp_assert_eq as eq;
 
 function termine_ui_fortbildung(): int {
-	$id = wp_insert_post( array( 'post_type' => 'ibf_fortbildung', 'post_status' => 'publish', 'post_title' => 'Termin-UI-Fortbildung' ) );
-	Flz_Ibf_Store::save_fortbildung(
+	$id = wp_insert_post( array( 'post_type' => 'flzibf_fortbildung', 'post_status' => 'publish', 'post_title' => 'Termin-UI-Fortbildung' ) );
+	Flzibf_Store::save_fortbildung(
 		$id,
 		array(
 			'datum'          => '2027-02-10',
@@ -37,8 +37,8 @@ function termine_ui_fortbildung(): int {
 }
 
 function termine_ui_rows_post( array $rows ): void {
-	$_POST['_wpnonce_termine']        = wp_create_nonce( 'flz_ibf_termine_meta' );
-	$_POST['flz_ibf_termine_rows']    = $rows;
+	$_POST['_wpnonce_termine']        = wp_create_nonce( 'flzibf_termine_meta' );
+	$_POST['flzibf_termine_rows']    = $rows;
 }
 
 /* ---------- 1. Strukturierte Zeilen: Validierung + Sanitization ---------- */
@@ -54,34 +54,34 @@ twp_test( 'Terminblock-Zeilen (strukturiert): gültige Blöcke gespeichert, ung�
 			array( 'datum' => '2027-02-13', 'beginn' => '25:00', 'ende' => '26:00' ),  // ungültige Zeit -> ungültig
 		)
 	);
-	Flz_Ibf_Sync::save_termine_meta_box( $id );
-	$termine = Flz_Ibf_Termine::get( $id );
+	Flzibf_Sync::save_termine_meta_box( $id );
+	$termine = Flzibf_Termine::get( $id );
 	eq( 2, count( $termine ), 'nur zwei gültige Blöcke gespeichert' );
 	eq( '2027-02-10', $termine[0]['datum'], 'Sortierung nach Datum' );
 	eq( '09:00', $termine[0]['beginn'], 'Beginn normalisiert' );
 	eq( '16:30', $termine[0]['ende'], 'Ende des ersten Blocks' );
 	eq( '12:30', $termine[1]['ende'], 'Ende des zweiten Blocks' );
-	// Kanonisches Speicherformat bleibt sanitiziertes JSON in _flz_ibf_termine.
-	$raw = (string) get_post_meta( $id, '_flz_ibf_termine', true );
-	ok( '' !== $raw && is_array( json_decode( $raw, true ) ), '_flz_ibf_termine enthält JSON-Array' );
-	unset( $_POST['_wpnonce_termine'], $_POST['flz_ibf_termine_rows'] );
+	// Kanonisches Speicherformat bleibt sanitiziertes JSON in _flzibf_termine.
+	$raw = (string) get_post_meta( $id, '_flzibf_termine', true );
+	ok( '' !== $raw && is_array( json_decode( $raw, true ) ), '_flzibf_termine enthält JSON-Array' );
+	unset( $_POST['_wpnonce_termine'], $_POST['flzibf_termine_rows'] );
 } );
 
 /* ---------- 2. Sicherheit: Nonce + Capability ---------- */
 twp_test( 'Terminblock-Zeilen: ohne Nonce bzw. ohne Capability kein Speichern', function () {
 	twp_reset();
 	$id = termine_ui_fortbildung();
-	$baseline = count( Flz_Ibf_Termine::get( $id ) ); // Legacy-Migration: 1 Block.
+	$baseline = count( Flzibf_Termine::get( $id ) ); // Legacy-Migration: 1 Block.
 	// Ohne Nonce.
-	$_POST['flz_ibf_termine_rows'] = array( array( 'datum' => '2027-03-01', 'beginn' => '08:00', 'ende' => '10:00' ) );
-	Flz_Ibf_Sync::save_termine_meta_box( $id );
-	eq( $baseline, count( Flz_Ibf_Termine::get( $id ) ), 'ohne Nonce wird nichts gespeichert' );
+	$_POST['flzibf_termine_rows'] = array( array( 'datum' => '2027-03-01', 'beginn' => '08:00', 'ende' => '10:00' ) );
+	Flzibf_Sync::save_termine_meta_box( $id );
+	eq( $baseline, count( Flzibf_Termine::get( $id ) ), 'ohne Nonce wird nichts gespeichert' );
 	// Mit Nonce, aber ohne Capability.
 	$GLOBALS['twp']['caps']['administrator'] = array();
 	termine_ui_rows_post( array( array( 'datum' => '2027-03-01', 'beginn' => '08:00', 'ende' => '10:00' ) ) );
-	Flz_Ibf_Sync::save_termine_meta_box( $id );
-	eq( $baseline, count( Flz_Ibf_Termine::get( $id ) ), 'ohne ibf_verwaltung wird nichts gespeichert' );
-	unset( $_POST['_wpnonce_termine'], $_POST['flz_ibf_termine_rows'] );
+	Flzibf_Sync::save_termine_meta_box( $id );
+	eq( $baseline, count( Flzibf_Termine::get( $id ) ), 'ohne flzibf_verwaltung wird nichts gespeichert' );
+	unset( $_POST['_wpnonce_termine'], $_POST['flzibf_termine_rows'] );
 } );
 
 /* ---------- 3. Undo: vorheriger Stand wiederherstellbar ---------- */
@@ -94,40 +94,40 @@ twp_test( 'Terminblock-Undo: letzter Stand vor dem Speichern wird wiederhergeste
 		array( 'datum' => '2027-02-11', 'beginn' => '09:00', 'ende' => '12:30' ),
 	);
 	termine_ui_rows_post( $stand_a );
-	Flz_Ibf_Sync::save_termine_meta_box( $id );
-	eq( 1, count( Flz_Ibf_Termine::get( $id ) ), 'Stand A gespeichert' );
+	Flzibf_Sync::save_termine_meta_box( $id );
+	eq( 1, count( Flzibf_Termine::get( $id ) ), 'Stand A gespeichert' );
 	termine_ui_rows_post( $stand_b );
-	Flz_Ibf_Sync::save_termine_meta_box( $id );
-	eq( 2, count( Flz_Ibf_Termine::get( $id ) ), 'Stand B gespeichert' );
+	Flzibf_Sync::save_termine_meta_box( $id );
+	eq( 2, count( Flzibf_Termine::get( $id ) ), 'Stand B gespeichert' );
 	// Undo über admin-post-Action mit Nonce.
 	$_GET['post_id']              = (string) $id;
-	$_REQUEST['_wpnonce']         = wp_create_nonce( 'flz_ibf_termine_undo' );
-	Flz_Ibf_Sync::handle_termine_undo();
-	eq( 1, count( Flz_Ibf_Termine::get( $id ) ), 'Undo stellt Stand A wieder her' );
-	eq( '2027-02-10', Flz_Ibf_Termine::get( $id )[0]['datum'], 'Undo: Datum aus Stand A' );
+	$_REQUEST['_wpnonce']         = wp_create_nonce( 'flzibf_termine_undo' );
+	Flzibf_Sync::handle_termine_undo();
+	eq( 1, count( Flzibf_Termine::get( $id ) ), 'Undo stellt Stand A wieder her' );
+	eq( '2027-02-10', Flzibf_Termine::get( $id )[0]['datum'], 'Undo: Datum aus Stand A' );
 	// Erneutes Undo ohne gespeicherten Vorzustand bleibt wirkungslos.
-	Flz_Ibf_Sync::handle_termine_undo();
-	eq( 1, count( Flz_Ibf_Termine::get( $id ) ), 'zweites Undo ohne Vorzustand ist No-Op' );
+	Flzibf_Sync::handle_termine_undo();
+	eq( 1, count( Flzibf_Termine::get( $id ) ), 'zweites Undo ohne Vorzustand ist No-Op' );
 	// Undo ohne Nonce darf nichts ändern (check_admin_referer wirft WpDieException).
 	termine_ui_rows_post( $stand_b );
-	Flz_Ibf_Sync::save_termine_meta_box( $id );
+	Flzibf_Sync::save_termine_meta_box( $id );
 	unset( $_REQUEST['_wpnonce'] );
 	$thrown = false;
 	try {
-		Flz_Ibf_Sync::handle_termine_undo();
+		Flzibf_Sync::handle_termine_undo();
 	} catch ( WpDieException $e ) {
 		$thrown = true;
 	}
 	ok( $thrown, 'Undo ohne gültige Nonce wird abgebrochen (wp_die)' );
-	eq( 2, count( Flz_Ibf_Termine::get( $id ) ), 'Undo ohne gültige Nonce ändert nichts' );
-	unset( $_GET['post_id'], $_POST['_wpnonce_termine'], $_POST['flz_ibf_termine_rows'] );
+	eq( 2, count( Flzibf_Termine::get( $id ) ), 'Undo ohne gültige Nonce ändert nichts' );
+	unset( $_GET['post_id'], $_POST['_wpnonce_termine'], $_POST['flzibf_termine_rows'] );
 } );
 
 /* ---------- 4. Rendering: strukturierte, barrierearme Meta-Box ---------- */
 twp_test( 'Meta-Box rendert strukturierte Zeilen: date/time-Inputs, Umlauts, Fokus-Stil, Template, Undo-Link', function () {
 	twp_reset();
 	$id = termine_ui_fortbildung();
-	Flz_Ibf_Termine::save(
+	Flzibf_Termine::save(
 		$id,
 		array(
 			array( 'datum' => '2027-02-10', 'beginn' => '09:00', 'ende' => '16:30' ),
@@ -135,14 +135,14 @@ twp_test( 'Meta-Box rendert strukturierte Zeilen: date/time-Inputs, Umlauts, Fok
 		)
 	);
 	// Vorzustand für Undo-Link simulieren.
-	update_post_meta( $id, '_flz_ibf_termine_prev', wp_json_encode( array( array( 'datum' => '2027-01-05', 'beginn' => '08:00', 'ende' => '10:00' ) ) ) );
+	update_post_meta( $id, '_flzibf_termine_prev', wp_json_encode( array( array( 'datum' => '2027-01-05', 'beginn' => '08:00', 'ende' => '10:00' ) ) ) );
 	ob_start();
-	Flz_Ibf_Sync::render_termine_meta_box( $id );
+	Flzibf_Sync::render_termine_meta_box( $id );
 	$html = (string) ob_get_clean();
 	ok( false !== strpos( $html, 'type="date"' ), 'date-Input für Datum vorhanden' );
 	ok( false !== strpos( $html, 'type="time"' ), 'time-Inputs für Beginn/Ende vorhanden' );
-	ok( false !== strpos( $html, 'name="flz_ibf_termine_rows[0][datum]"' ), ' strukturierte Zeilennamen rows[i][datum]' );
-	ok( false !== strpos( $html, 'name="flz_ibf_termine_rows[1][ende]"' ), ' zweite Zeile mit Index 1' );
+	ok( false !== strpos( $html, 'name="flzibf_termine_rows[0][datum]"' ), ' strukturierte Zeilennamen rows[i][datum]' );
+	ok( false !== strpos( $html, 'name="flzibf_termine_rows[1][ende]"' ), ' zweite Zeile mit Index 1' );
 	ok( false !== strpos( $html, 'value="2027-02-10"' ), ' gespeicherter Wert vorbefüllt' );
 	ok( false !== strpos( $html, 'Terminblock hinzufügen' ), ' Hinzufügen-Button mit Umlaut' );
 	ok( false !== strpos( $html, 'Entfernen' ), ' Entfernen-Button vorhanden' );
@@ -150,14 +150,14 @@ twp_test( 'Meta-Box rendert strukturierte Zeilen: date/time-Inputs, Umlauts, Fok
 	ok( false !== strpos( $html, ':focus-visible' ), ' sichtbarer Tastatur-Fokus per CSS definiert' );
 	ok( false !== strpos( $html, 'aria-label' ), ' aria-Labels für Screenreader vorhanden' );
 	ok( false !== strpos( $html, 'name="_wpnonce_termine"' ), ' Nonce-Feld vorhanden' );
-	ok( false !== strpos( $html, 'flz_ibf_termine_undo' ), ' Undo-Link nur bei vorhandenem Vorzustand' );
+	ok( false !== strpos( $html, 'flzibf_termine_undo' ), ' Undo-Link nur bei vorhandenem Vorzustand' );
 	ok( false !== strpos( $html, 'Terminblöcke als CSV exportieren' ), ' CSV-Export-Link bleibt erhalten' );
 	ok( false === strpos( $html, '<textarea' ), ' keine Textarea mehr in der Terminblock-Meta-Box' );
-	delete_post_meta( $id, '_flz_ibf_termine_prev' );
+	delete_post_meta( $id, '_flzibf_termine_prev' );
 	ob_start();
-	Flz_Ibf_Sync::render_termine_meta_box( $id );
+	Flzibf_Sync::render_termine_meta_box( $id );
 	$html2 = (string) ob_get_clean();
-	ok( false === strpos( $html2, 'flz_ibf_termine_undo' ), ' ohne Vorzustand kein Undo-Link' );
+	ok( false === strpos( $html2, 'flzibf_termine_undo' ), ' ohne Vorzustand kein Undo-Link' );
 } );
 
 /* ---------- 5. Admin-JS nur auf den richtigen Screens ---------- */
@@ -165,18 +165,18 @@ twp_test( 'Admin-Assets: termine-admin.js nur auf Fortbildungs-Bearbeitungsseite
 	twp_reset();
 	$id = termine_ui_fortbildung();
 	$_GET['post'] = (string) $id;
-	Flz_Ibf_Sync::enqueue_termine_admin_assets( 'post.php' );
+	Flzibf_Sync::enqueue_termine_admin_assets( 'post.php' );
 	ok( in_array( 'flz-ibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'Script auf post.php der Fortbildung enqueued' );
 	$GLOBALS['twp']['enqueued'] = array();
-	Flz_Ibf_Sync::enqueue_termine_admin_assets( 'edit.php' );
+	Flzibf_Sync::enqueue_termine_admin_assets( 'edit.php' );
 	ok( ! in_array( 'flz-ibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'kein Enqueue auf Listenansicht' );
 	$GLOBALS['twp']['enqueued'] = array();
 	$_GET['post'] = (string) wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Artikel' ) );
-	Flz_Ibf_Sync::enqueue_termine_admin_assets( 'post.php' );
+	Flzibf_Sync::enqueue_termine_admin_assets( 'post.php' );
 	ok( ! in_array( 'flz-ibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'kein Enqueue für andere Post-Types' );
 	unset( $_GET['post'] );
 	$GLOBALS['twp']['enqueued'] = array();
-	Flz_Ibf_Sync::enqueue_termine_admin_assets( 'post-new.php' );
+	Flzibf_Sync::enqueue_termine_admin_assets( 'post-new.php' );
 	ok( in_array( 'flz-ibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'Enqueue auf post-new.php (neue Fortbildung)' );
 } );
 
@@ -186,7 +186,7 @@ twp_test( 'Terminblock-UI: Meta-Box-IDs matchen termine-admin.js (Liste/Add/Temp
 	$id   = termine_ui_fortbildung();
 	$post = get_post( $id );
 	ob_start();
-	Flz_Ibf_Sync::render_termine_meta_box( $post );
+	Flzibf_Sync::render_termine_meta_box( $post );
 	$html = (string) ob_get_clean();
 	$js = (string) file_get_contents( dirname( __DIR__ ) . '/assets/js/termine-admin.js' );
 	foreach ( array( 'flz-ibf-termin-list', 'flz-ibf-termin-add', 'flz-ibf-termin-template' ) as $needle ) {
@@ -209,7 +209,7 @@ function term_ui2_headers( string $body ): array {
 	$ts = time();
 	return array(
 		'x_flz_sync_timestamp' => (string) $ts,
-		'x_flz_sync_signature' => Flz_Ibf_Sync_Signing::sign( TERM_UI2_SECRET, $ts, $body ),
+		'x_flz_sync_signature' => Flzibf_Sync_Signing::sign( TERM_UI2_SECRET, $ts, $body ),
 	);
 }
 
@@ -228,9 +228,9 @@ function term_ui2_body( string $event, array $payload, string $event_id ): strin
 
 twp_test( 'Rückkanal: fortbildung.updated mit script/onerror in kurzbeschreibung -> post_content gefiltert', function () {
 	twp_reset();
-	update_option( 'flz_ibf_sync_gekoppelt', 1 );
-	update_option( 'flz_ibf_sync_nc_url', 'https://nextcloud-dev.ddev.site' );
-	update_option( 'flz_ibf_sync_secret', TERM_UI2_SECRET );
+	update_option( 'flzibf_sync_gekoppelt', 1 );
+	update_option( 'flzibf_sync_nc_url', 'https://nextcloud-dev.ddev.site' );
+	update_option( 'flzibf_sync_secret', TERM_UI2_SECRET );
 	$id = termine_ui_fortbildung();
 	$dirty = '<p onclick="evil()">Text <b>fett</b></p><script>alert(1)</script><img src=x onerror="evil()"><a href="javascript:evil()">bad</a>';
 	$payload = array(
@@ -240,7 +240,7 @@ twp_test( 'Rückkanal: fortbildung.updated mit script/onerror in kurzbeschreibun
 		'updated_at'      => gmdate( 'c', time() + 10 ),
 	);
 	$body = term_ui2_body( 'fortbildung.updated', $payload, 'evt-term-ui-1' );
-	$res  = Flz_Ibf_Sync_Rest::handle_event( term_ui2_headers( $body ), $body );
+	$res  = Flzibf_Sync_Rest::handle_event( term_ui2_headers( $body ), $body );
 	eq( 200, $res['status'], 'fortbildung.updated -> 200' );
 	$post = get_post( $id );
 	$content = (string) ( $post->post_content ?? '' );
@@ -255,9 +255,9 @@ twp_test( 'Rückkanal: fortbildung.updated mit script/onerror in kurzbeschreibun
 
 twp_test( 'Rückkanal: fortbildung.created mit XSS-Kurzbeschreibung -> wp_insert_post mit gefiltertem post_content', function () {
 	twp_reset();
-	update_option( 'flz_ibf_sync_gekoppelt', 1 );
-	update_option( 'flz_ibf_sync_nc_url', 'https://nextcloud-dev.ddev.site' );
-	update_option( 'flz_ibf_sync_secret', TERM_UI2_SECRET );
+	update_option( 'flzibf_sync_gekoppelt', 1 );
+	update_option( 'flzibf_sync_nc_url', 'https://nextcloud-dev.ddev.site' );
+	update_option( 'flzibf_sync_secret', TERM_UI2_SECRET );
 	$payload = array(
 		'wp_post_id'      => -42,
 		'title'           => 'Neue FB aus NC',
@@ -267,7 +267,7 @@ twp_test( 'Rückkanal: fortbildung.created mit XSS-Kurzbeschreibung -> wp_insert
 		'updated_at'      => gmdate( 'c', time() + 10 ),
 	);
 	$body = term_ui2_body( 'fortbildung.created', $payload, 'evt-term-ui-2' );
-	$res  = Flz_Ibf_Sync_Rest::handle_event( term_ui2_headers( $body ), $body );
+	$res  = Flzibf_Sync_Rest::handle_event( term_ui2_headers( $body ), $body );
 	eq( 200, $res['status'], 'fortbildung.created -> 200' );
 	$new_id = (int) ( $res['body']['wp_post_id'] ?? 0 );
 	ok( $new_id > 0, 'Antwort enthält echte WP-Post-ID' );

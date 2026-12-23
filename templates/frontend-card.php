@@ -1,9 +1,10 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Template: Top-Level-Variablen landen per extract() im Funktions-Scope des Aufrufs, nie im globalen Scope.
 /**
  * Einzelne Fortbildungs-Karte der öffentlichen Liste (Shared-UI-Card) mit
  * Floating-Action-Panel für das Anmeldeformular (offen bis Anmeldeschluss).
  *
- * @var array $karte Vorbereitete Kartendaten aus Flz_Ibf_Frontend::render_list().
+ * @var array $karte Vorbereitete Kartendaten aus Flzibf_Frontend::render_list().
  *
  * @package flz_ibf_anmeldung
  */

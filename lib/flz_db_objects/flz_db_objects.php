@@ -14,9 +14,9 @@ defined( 'FLZLIB_DB_OBJECTS_VERSION' ) || define( 'FLZLIB_DB_OBJECTS_VERSION', '
 // verschiedene Pfade geladen (Standalone-Plugin plus vendored Kopie in einem
 // Fachplugin), deklariert nur die zuerst geladene Kopie die Klassen.
 class_exists( 'flzlib_db_objects\\FlzlibDbObject' ) || require_once __DIR__ . '/FlzDbObject.php';
-class_exists( 'FlzPerson' ) || require_once __DIR__ . '/FlzPerson.php';
-class_exists( 'FlzZeitraum' ) || require_once __DIR__ . '/FlzZeitraum.php';
-class_exists( 'FlzCsvImportStage' ) || require_once __DIR__ . '/FlzCsvImportStage.php';
+class_exists( 'FlzlibPerson' ) || require_once __DIR__ . '/FlzlibPerson.php';
+class_exists( 'FlzlibZeitraum' ) || require_once __DIR__ . '/FlzlibZeitraum.php';
+class_exists( 'FlzlibCsvImportStage' ) || require_once __DIR__ . '/FlzlibCsvImportStage.php';
 
 // Die konkreten Fachplugins verwalten ihre eigenen Tabellen.
 // Als vendored Kopie (FLZLIB_DB_OBJECTS_EMBEDDED) registriert die Bibliothek

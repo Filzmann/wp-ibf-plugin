@@ -8,16 +8,16 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * CPTs ibf_fortbildung (öffentlich) und ibf_anmeldung (nur intern).
+ * CPTs flzibf_fortbildung (öffentlich) und flzibf_anmeldung (nur intern).
  */
-final class Flz_Ibf_Post_Types {
+final class Flzibf_Post_Types {
 
 	/**
 	 * Registriert beide Post Types.
 	 */
 	public static function register(): void {
 		register_post_type(
-			Flz_Ibf_Store::CPT_FORTBILDUNG,
+			Flzibf_Store::CPT_FORTBILDUNG,
 			array(
 				'labels'              => array(
 					'name'          => __( 'Fortbildungen', 'flz-ibf-anmeldung' ),
@@ -40,7 +40,7 @@ final class Flz_Ibf_Post_Types {
 		);
 
 		register_post_type(
-			Flz_Ibf_Store::CPT_ANMELDUNG,
+			Flzibf_Store::CPT_ANMELDUNG,
 			array(
 				'labels'              => array(
 					'name'          => __( 'Anmeldungen', 'flz-ibf-anmeldung' ),

@@ -10,14 +10,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Baut das CSV für eine Fortbildung.
  */
-final class Flz_Ibf_Csv {
+final class Flzibf_Csv {
 
 	/**
 	 * Export aller Anmeldungen einer Fortbildung inkl. Zusatzfelder.
 	 * Liefert UTF-8-BOM + Semikolon-CSV (DE-Excel-kompatibel).
 	 */
 	public static function export( int $fortbildung_id ): string {
-		$fortbildung = Flz_Ibf_Store::get_fortbildung( $fortbildung_id );
+		$fortbildung = Flzibf_Store::get_fortbildung( $fortbildung_id );
 		if ( ! $fortbildung ) {
 			return '';
 		}
@@ -26,7 +26,7 @@ final class Flz_Ibf_Csv {
 			$headers[] = $feld['label'];
 		}
 		$rows = array();
-		foreach ( Flz_Ibf_Store::get_anmeldungen( $fortbildung_id ) as $an ) {
+		foreach ( Flzibf_Store::get_anmeldungen( $fortbildung_id ) as $an ) {
 			$row = array(
 				$an['id'],
 				$an['name'],
@@ -37,10 +37,10 @@ final class Flz_Ibf_Csv {
 				$an['created'],
 			);
 			foreach ( $fortbildung['felder'] as $feld ) {
-				$row[] = Flz_Ibf_Logic::feld_display_value( $an['felder'][ $feld['key'] ] ?? '' );
+				$row[] = Flzibf_Logic::feld_display_value( $an['felder'][ $feld['key'] ] ?? '' );
 			}
 			$rows[] = $row;
 		}
-		return "\xEF\xBB\xBF" . Flz_Ibf_Logic::build_csv( $headers, $rows );
+		return "\xEF\xBB\xBF" . Flzibf_Logic::build_csv( $headers, $rows );
 	}
 }

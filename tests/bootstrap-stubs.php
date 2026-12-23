@@ -1,12 +1,12 @@
 <?php
 
-define( 'FLZ_IBF_TESTS', true );
+define( 'FLZIBF_TESTS', true );
 /**
  * Minimale WordPress-Stub-Schicht für die plain-PHP-Smoke-Tests.
  *
  * Simuliert In-Memory: Posts/Post-Meta, Optionen, Hooks, Mails, Nonces,
  * Capabilities/Rollen, Transients und einen WP_Query-Mini-Engine für genau
- * die Abfrageformen, die Flz_Ibf_Store verwendet.
+ * die Abfrageformen, die Flzibf_Store verwendet.
  *
  * @package flz_ibf_anmeldung
  */
@@ -36,14 +36,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! defined( 'WP_CONTENT_DIR' ) ) {
 	define( 'WP_CONTENT_DIR', ABSPATH . 'wp-content' );
 }
-if ( ! defined( 'FLZ_IBF_ANMELDUNG_DIR' ) ) {
-	define( 'FLZ_IBF_ANMELDUNG_DIR', dirname( __DIR__ ) . '/' );
+if ( ! defined( 'FLZIBF_ANMELDUNG_DIR' ) ) {
+	define( 'FLZIBF_ANMELDUNG_DIR', dirname( __DIR__ ) . '/' );
 }
-if ( ! defined( 'FLZ_IBF_ANMELDUNG_FILE' ) ) {
-	define( 'FLZ_IBF_ANMELDUNG_FILE', dirname( __DIR__ ) . '/flz_ibf_anmeldung.php' );
+if ( ! defined( 'FLZIBF_ANMELDUNG_FILE' ) ) {
+	define( 'FLZIBF_ANMELDUNG_FILE', dirname( __DIR__ ) . '/flz_ibf_anmeldung.php' );
 }
-if ( ! defined( 'FLZ_IBF_ANMELDUNG_VERSION' ) ) {
-	define( 'FLZ_IBF_ANMELDUNG_VERSION', '0.1.0' );
+if ( ! defined( 'FLZIBF_ANMELDUNG_VERSION' ) ) {
+	define( 'FLZIBF_ANMELDUNG_VERSION', '0.1.0' );
 }
 
 $GLOBALS['twp'] = array(
@@ -53,9 +53,9 @@ $GLOBALS['twp'] = array(
 	'hooks'         => array(),
 	'mails'         => array(),
 	'nonces'        => array(),
-	'caps'          => array( 'administrator' => array( 'ibf_verwaltung' => true ) ),
+	'caps'          => array( 'administrator' => array( 'flzibf_verwaltung' => true ) ),
 	'current_user'  => 'administrator',
-	'roles'         => array( 'administrator' => array( 'capabilities' => array( 'ibf_verwaltung' => true ) ) ),
+	'roles'         => array( 'administrator' => array( 'capabilities' => array( 'flzibf_verwaltung' => true ) ) ),
 	'transients'    => array(),
 	'redirects'     => array(),
 	'block_types'   => array(),
@@ -73,9 +73,9 @@ function twp_reset(): void {
 	$GLOBALS['twp'] = array(
 		'posts' => array(), 'next_post_id' => 1, 'options' => array(), 'hooks' => array(),
 		'mails' => array(), 'nonces' => array(),
-		'caps' => array( 'administrator' => array( 'ibf_verwaltung' => true ) ),
+		'caps' => array( 'administrator' => array( 'flzibf_verwaltung' => true ) ),
 		'current_user' => 'administrator',
-		'roles' => array( 'administrator' => array( 'capabilities' => array( 'ibf_verwaltung' => true ) ) ),
+		'roles' => array( 'administrator' => array( 'capabilities' => array( 'flzibf_verwaltung' => true ) ) ),
 		'transients' => array(), 'redirects' => array(), 'block_types' => array(),
 		'shortcodes' => array(), 'post_types' => array(), 'enqueued' => array(),
 		'today' => '2026-12-10', 'is_admin' => false, 'wp_die' => null, 'settings' => array(),
@@ -562,11 +562,11 @@ if ( ! function_exists( 'flzlib_ui' ) ) {
 }
 
 /* ----- Dependency-Funktionen des Hauptfiles (in Tests nicht geladen) ----- */
-if ( ! function_exists( 'flz_ibf_dependencies_available' ) ) {
-	function flz_ibf_dependencies_available(): bool { return true; }
+if ( ! function_exists( 'flzibf_dependencies_available' ) ) {
+	function flzibf_dependencies_available(): bool { return true; }
 }
-if ( ! function_exists( 'flz_ibf_dependency_notice' ) ) {
-	function flz_ibf_dependency_notice(): void {}
+if ( ! function_exists( 'flzibf_dependency_notice' ) ) {
+	function flzibf_dependency_notice(): void {}
 }
 
 /* ----- Guarded Stubs für den IBF-WP-Sync (ibf-wp-sync-v1) ----- */

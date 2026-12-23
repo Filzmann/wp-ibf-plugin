@@ -1,4 +1,4 @@
-=== IBF Registration ===
+=== IBF-Anmeldung ===
 Contributors: ambulante-dienste-ev
 Tags: training, registration, waitlist, internal, events
 Requires at least: 6.5
@@ -12,7 +12,7 @@ Manage internal company training courses with public registration, a waitlist an
 
 == Description ==
 
-IBF Registration manages internal training courses (custom post type `ibf_fortbildung`) with freely configurable registration fields, date/time, location, target audience, registration deadline and capacity.
+IBF-Anmeldung manages internal training courses (custom post type `ibf_fortbildung`) with freely configurable registration fields, date/time, location, target audience, registration deadline and capacity.
 
 Participants register without a login via the shortcode `[ibf_anmeldung]` or the Gutenberg block `flz-ibf/anmeldung`; on the single training view the form appears automatically once the course is visible. No seat limit is enforced while registering; the form closes automatically at the registration deadline. Duplicate registrations with the same email address are prevented per course, a confirmation email is sent automatically, and unregistration happens via a token-secured link.
 

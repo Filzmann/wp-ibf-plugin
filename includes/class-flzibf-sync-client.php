@@ -11,12 +11,12 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Signierter Versand von Sync-Events an die Nextcloud-App sowie Healthcheck.
  */
-final class Flz_Ibf_Sync_Client {
+final class Flzibf_Sync_Client {
 
-	const OPTION_NC_URL        = 'flz_ibf_sync_nc_url';
-	const OPTION_GEKOPPELT     = 'flz_ibf_sync_gekoppelt';
-	const OPTION_HEALTH        = 'flz_ibf_sync_health';
-	const OPTION_LAST_RESULT   = 'flz_ibf_sync_last_result';
+	const OPTION_NC_URL        = 'flzibf_sync_nc_url';
+	const OPTION_GEKOPPELT     = 'flzibf_sync_gekoppelt';
+	const OPTION_HEALTH        = 'flzibf_sync_health';
+	const OPTION_LAST_RESULT   = 'flzibf_sync_last_result';
 	const HEALTH_SCHWELLE      = 300; // Sekunden (ca. 5 Minuten)
 
 	/**
@@ -25,7 +25,7 @@ final class Flz_Ibf_Sync_Client {
 	public static function is_coupled(): bool {
 		return 1 === (int) get_option( self::OPTION_GEKOPPELT, 0 )
 			&& '' !== self::nc_url()
-			&& '' !== Flz_Ibf_Sync_Signing::secret();
+			&& '' !== Flzibf_Sync_Signing::secret();
 	}
 
 	/**
@@ -82,11 +82,11 @@ final class Flz_Ibf_Sync_Client {
 	 * @return array<string, string>
 	 */
 	public static function signed_headers( string $body, ?int $timestamp = null ): array {
-		$timestamp = $timestamp ?? Flz_Ibf_Sync_Signing::timestamp();
+		$timestamp = $timestamp ?? Flzibf_Sync_Signing::timestamp();
 		return array(
 			'Content-Type'           => 'application/json',
-			Flz_Ibf_Sync_Signing::HEADER_TIMESTAMP => (string) $timestamp,
-			Flz_Ibf_Sync_Signing::HEADER_SIGNATURE => Flz_Ibf_Sync_Signing::sign( Flz_Ibf_Sync_Signing::secret(), $timestamp, $body ),
+			Flzibf_Sync_Signing::HEADER_TIMESTAMP => (string) $timestamp,
+			Flzibf_Sync_Signing::HEADER_SIGNATURE => Flzibf_Sync_Signing::sign( Flzibf_Sync_Signing::secret(), $timestamp, $body ),
 		);
 	}
 

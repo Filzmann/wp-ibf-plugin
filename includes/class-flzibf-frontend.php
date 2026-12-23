@@ -10,12 +10,12 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Öffentliche Anmeldeseite ohne Login-Pflicht.
  */
-final class Flz_Ibf_Frontend {
+final class Flzibf_Frontend {
 
-	const NONCE_SUBMIT = 'flz_ibf_anmeldung_submit';
-	const ACTION_SUBMIT = 'flz_ibf_anmeldung_submit';
-	const MSG_PARAM    = 'flz_ibf_msg';
-	const TOKEN_PARAM  = 'flz_ibf_abmeldung';
+	const NONCE_SUBMIT = 'flzibf_anmeldung_submit';
+	const ACTION_SUBMIT = 'flzibf_anmeldung_submit';
+	const MSG_PARAM    = 'flzibf_msg';
+	const TOKEN_PARAM  = 'flzibf_abmeldung';
 	const THROTTLE_MAX = 5;
 	const THROTTLE_SECONDS = 600;
 
@@ -23,7 +23,7 @@ final class Flz_Ibf_Frontend {
 	 * Hooks registrieren.
 	 */
 	public static function register(): void {
-		add_shortcode( 'ibf_anmeldung', array( __CLASS__, 'render_shortcode' ) );
+		add_shortcode( 'flzibf_anmeldung', array( __CLASS__, 'render_shortcode' ) );
 		add_action( 'init', array( __CLASS__, 'register_block' ), 20 );
 		add_action( 'admin_post_' . self::ACTION_SUBMIT, array( __CLASS__, 'handle_submit' ) );
 		add_action( 'admin_post_nopriv_' . self::ACTION_SUBMIT, array( __CLASS__, 'handle_submit' ) );
@@ -39,10 +39,10 @@ final class Flz_Ibf_Frontend {
 	 * sofern der Inhalt nicht bereits Shortcode oder Block enthält.
 	 */
 	public static function append_form_on_single( string $content ): string {
-		if ( ! is_singular( Flz_Ibf_Store::CPT_FORTBILDUNG ) ) {
+		if ( ! is_singular( Flzibf_Store::CPT_FORTBILDUNG ) ) {
 			return $content;
 		}
-		if ( has_shortcode( $content, 'ibf_anmeldung' ) || has_block( 'flz-ibf/anmeldung', $content ) ) {
+		if ( has_shortcode( $content, 'flzibf_anmeldung' ) || has_block( 'flz-ibf/anmeldung', $content ) ) {
 			return $content;
 		}
 		$form = self::render_form( get_queried_object_id() );
@@ -61,9 +61,9 @@ final class Flz_Ibf_Frontend {
 		}
 		wp_register_script(
 			'flz-ibf-anmeldung-block',
-			plugins_url( 'assets/js/block.js', FLZ_IBF_ANMELDUNG_FILE ),
+			plugins_url( 'assets/js/block.js', FLZIBF_ANMELDUNG_FILE ),
 			array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-components', 'wp-server-side-render' ),
-			FLZ_IBF_ANMELDUNG_VERSION,
+			FLZIBF_ANMELDUNG_VERSION,
 			true
 		);
 		register_block_type(
@@ -87,7 +87,7 @@ final class Flz_Ibf_Frontend {
 	 */
 	public static function render_block( $attributes ): string {
 		$id = absint( $attributes['fortbildungId'] ?? 0 );
-		if ( ! $id && is_singular( Flz_Ibf_Store::CPT_FORTBILDUNG ) ) {
+		if ( ! $id && is_singular( Flzibf_Store::CPT_FORTBILDUNG ) ) {
 			$id = get_queried_object_id();
 		}
 		if ( ! $id ) {
@@ -97,13 +97,13 @@ final class Flz_Ibf_Frontend {
 	}
 
 	/**
-	 * Shortcode [ibf_anmeldung id="123"]; ohne id aktuelle Fortbildung,
+	 * Shortcode [flzibf_anmeldung id="123"]; ohne id aktuelle Fortbildung,
 	 * sonst Übersicht aller sichtbaren Fortbildungen.
 	 */
 	public static function render_shortcode( $atts ): string {
-		$atts = shortcode_atts( array( 'id' => 0 ), (array) $atts, 'ibf_anmeldung' );
+		$atts = shortcode_atts( array( 'id' => 0 ), (array) $atts, 'flzibf_anmeldung' );
 		$id   = absint( $atts['id'] );
-		if ( ! $id && is_singular( Flz_Ibf_Store::CPT_FORTBILDUNG ) ) {
+		if ( ! $id && is_singular( Flzibf_Store::CPT_FORTBILDUNG ) ) {
 			$id = get_queried_object_id();
 		}
 		if ( ! $id ) {
@@ -119,8 +119,8 @@ final class Flz_Ibf_Frontend {
 	public static function render_list(): string {
 		self::enqueue_frontend_style();
 		$karten = array();
-		foreach ( Flz_Ibf_Store::visible_fortbildungen() as $fortbildung ) {
-			$offen    = Flz_Ibf_Logic::is_anmeldung_offen( $fortbildung['anmeldeschluss'] );
+		foreach ( Flzibf_Store::visible_fortbildungen() as $fortbildung ) {
+			$offen    = Flzibf_Logic::is_anmeldung_offen( $fortbildung['anmeldeschluss'] );
 			$karten[] = array(
 				'fortbildung' => $fortbildung,
 				'card_args'   => self::card_args( $fortbildung, $offen ),
@@ -142,7 +142,7 @@ final class Flz_Ibf_Frontend {
 	public static function card_args( array $fortbildung, bool $offen ): array {
 		$meta = array();
 		if ( '' !== $fortbildung['datum'] ) {
-			$meta[ __( 'Datum', 'flz-ibf-anmeldung' ) ] = Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['datum'] )
+			$meta[ __( 'Datum', 'flz-ibf-anmeldung' ) ] = Flzibf_Logic::anzeige_datum( (string) $fortbildung['datum'] )
 				. ( '' !== $fortbildung['uhrzeit'] ? ' ' . $fortbildung['uhrzeit'] . ' ' . __( 'Uhr', 'flz-ibf-anmeldung' ) : '' );
 		}
 		if ( '' !== $fortbildung['ort'] ) {
@@ -152,7 +152,7 @@ final class Flz_Ibf_Frontend {
 			$meta[ __( 'Zielgruppe', 'flz-ibf-anmeldung' ) ] = $fortbildung['zielgruppe'];
 		}
 		if ( '' !== $fortbildung['anmeldeschluss'] ) {
-			$meta[ __( 'Anmeldeschluss', 'flz-ibf-anmeldung' ) ] = Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] );
+			$meta[ __( 'Anmeldeschluss', 'flz-ibf-anmeldung' ) ] = Flzibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] );
 		}
 		$meta[ __( 'Plätze', 'flz-ibf-anmeldung' ) ] = self::plaetze_text( $fortbildung );
 
@@ -214,9 +214,9 @@ final class Flz_Ibf_Frontend {
 	private static function enqueue_frontend_style(): void {
 		wp_enqueue_style(
 			'flz-ibf-anmeldung-frontend',
-			plugins_url( 'assets/css/frontend.css', FLZ_IBF_ANMELDUNG_FILE ),
+			plugins_url( 'assets/css/frontend.css', FLZIBF_ANMELDUNG_FILE ),
 			array( 'flz-ui-components' ),
-			FLZ_IBF_ANMELDUNG_VERSION
+			FLZIBF_ANMELDUNG_VERSION
 		);
 		wp_enqueue_script( 'flz-ui-components' );
 	}
@@ -229,7 +229,7 @@ final class Flz_Ibf_Frontend {
 		if ( $kap <= 0 ) {
 			return __( 'keine Begrenzung hinterlegt', 'flz-ibf-anmeldung' );
 		}
-		$aktiv = Flz_Ibf_Store::count_active_anmeldungen( (int) $fortbildung['id'] );
+		$aktiv = Flzibf_Store::count_active_anmeldungen( (int) $fortbildung['id'] );
 		$frei  = max( 0, $kap - $aktiv );
 		return sprintf(
 			/* translators: 1: freie Plätze, 2: Kapazität gesamt. */
@@ -243,10 +243,10 @@ final class Flz_Ibf_Frontend {
 	 * Formular (offen) oder Info (geschlossen) rendern.
 	 */
 	public static function render_form( int $fortbildung_id ): string {
-		$fortbildung = Flz_Ibf_Store::get_fortbildung( $fortbildung_id );
+		$fortbildung = Flzibf_Store::get_fortbildung( $fortbildung_id );
 		if ( ! $fortbildung ) {
 			// Hinweis nur für die Verwaltung; Gäste sehen nichts.
-			if ( $fortbildung_id && current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+			if ( $fortbildung_id && current_user_can( Flzibf_Capabilities::CAP ) ) {
 				return '<p class="flz-ibf-notice flz-ibf-notice-info">'
 					. esc_html__( 'IBF-Anmeldung: Diese ID ist keine Fortbildung. Bitte im Block/Shortcode eine gültige Fortbildung-ID setzen oder das Formular auf der Fortbildungsseite platzieren.', 'flz-ibf-anmeldung' )
 					. '</p>';
@@ -258,7 +258,7 @@ final class Flz_Ibf_Frontend {
 		}
 		self::enqueue_frontend_style();
 		$notice = self::notice_html();
-		if ( ! Flz_Ibf_Logic::is_anmeldung_offen( $fortbildung['anmeldeschluss'] ) ) {
+		if ( ! Flzibf_Logic::is_anmeldung_offen( $fortbildung['anmeldeschluss'] ) ) {
 			return $notice . self::render_template(
 				'frontend-closed.php',
 				array( 'fortbildung' => $fortbildung )
@@ -278,12 +278,12 @@ final class Flz_Ibf_Frontend {
 	 * Frontend-CSS nur laden, wenn die Seite das Formular enthält.
 	 */
 	public static function enqueue_assets(): void {
-		if ( is_singular( Flz_Ibf_Store::CPT_FORTBILDUNG ) ) {
+		if ( is_singular( Flzibf_Store::CPT_FORTBILDUNG ) ) {
 			self::enqueue_frontend_style();
 			return;
 		}
 		$post = get_post( get_queried_object_id() );
-		if ( $post && ( has_shortcode( $post->post_content, 'ibf_anmeldung' ) || has_block( 'flz-ibf/anmeldung', $post->post_content ) ) ) {
+		if ( $post && ( has_shortcode( $post->post_content, 'flzibf_anmeldung' ) || has_block( 'flz-ibf/anmeldung', $post->post_content ) ) ) {
 			self::enqueue_frontend_style();
 		}
 	}
@@ -305,7 +305,8 @@ final class Flz_Ibf_Frontend {
 	public static function handle_submit_request(): array {
 		$base = array( 'ok' => false, 'code' => 'error', 'redirect' => home_url( '/' ) );
 
-		$nonce = isset( $_POST['_wpnonce'] ) ? (string) $_POST['_wpnonce'] : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce-Lesezugriff; wp_verify_nonce verifiziert in der unmittelbar folgenden Zeile.
+		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
 		if ( ! wp_verify_nonce( $nonce, self::NONCE_SUBMIT ) ) {
 			return array( 'ok' => false, 'code' => 'bad_nonce', 'redirect' => home_url( '/' ) );
 		}
@@ -321,11 +322,12 @@ final class Flz_Ibf_Frontend {
 		self::register_attempt();
 
 		$fortbildung_id = absint( $_POST['fortbildung_id'] ?? 0 );
-		$result = Flz_Ibf_Service::submit(
+		$result = Flzibf_Service::submit(
 			array(
 				'fortbildung_id' => $fortbildung_id,
-				'name'           => isset( $_POST['name'] ) ? (string) wp_unslash( $_POST['name'] ) : '',
-				'email'          => isset( $_POST['email'] ) ? (string) wp_unslash( $_POST['email'] ) : '',
+				'name'           => isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '',
+				'email'          => isset( $_POST['email'] ) ? sanitize_text_field( wp_unslash( $_POST['email'] ) ) : '',
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Felder-Array wird serverseitig feldweise validiert/sanitized.
 				'felder'         => isset( $_POST['felder'] ) && is_array( $_POST['felder'] ) ? wp_unslash( $_POST['felder'] ) : array(),
 			)
 		);
@@ -345,8 +347,8 @@ final class Flz_Ibf_Frontend {
 	 * Throttling: max. THROTTLE_MAX Versuche pro IP und Zeitfenster.
 	 */
 	private static function throttle_key(): string {
-		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : 'unknown';
-		return 'flz_ibf_thr_' . md5( $ip );
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+		return 'flzibf_thr_' . md5( $ip );
 	}
 
 	private static function is_throttled(): bool {
@@ -380,11 +382,11 @@ final class Flz_Ibf_Frontend {
 		if ( empty( $_GET[ self::TOKEN_PARAM ] ) ) {
 			return null;
 		}
-		$token = (string) wp_unslash( $_GET[ self::TOKEN_PARAM ] );
-		$id    = Flz_Ibf_Store::find_by_token( $token );
+		$token = sanitize_text_field( wp_unslash( $_GET[ self::TOKEN_PARAM ] ) );
+		$id    = Flzibf_Store::find_by_token( $token );
 		$redirect = home_url( '/' );
 		if ( $id ) {
-			$anmeldung = Flz_Ibf_Store::get_anmeldung( $id );
+			$anmeldung = Flzibf_Store::get_anmeldung( $id );
 			if ( $anmeldung && $anmeldung['fortbildung_id'] ) {
 				$permalink = get_permalink( $anmeldung['fortbildung_id'] );
 				if ( $permalink ) {
@@ -392,7 +394,7 @@ final class Flz_Ibf_Frontend {
 				}
 			}
 		}
-		$result = Flz_Ibf_Service::abmelden_by_token( $token );
+		$result = Flzibf_Service::abmelden_by_token( $token );
 		// Erfolgsmeldung für die Abmeldung statt generischer Anmelde-Notice.
 		$msg_code = $result['ok'] ? 'abgemeldet' : $result['code'];
 		$result['redirect'] = add_query_arg( self::MSG_PARAM, $msg_code, $redirect );
@@ -406,7 +408,7 @@ final class Flz_Ibf_Frontend {
 		if ( empty( $_GET[ self::MSG_PARAM ] ) ) {
 			return '';
 		}
-		$code = sanitize_key( (string) wp_unslash( $_GET[ self::MSG_PARAM ] ) );
+		$code = sanitize_key( wp_unslash( $_GET[ self::MSG_PARAM ] ) );
 		$map  = array(
 			'ok'                     => __( 'Vielen Dank für Ihre Anmeldung. Sie erhalten in Kürze eine Eingangsbestätigung per E-Mail. Die Zusage erfolgt erst nach dem Anmeldeschluss.', 'flz-ibf-anmeldung' ),
 			'duplicate'              => __( 'Für diese E-Mail-Adresse liegt bereits eine aktive Anmeldung vor.', 'flz-ibf-anmeldung' ),
@@ -432,7 +434,7 @@ final class Flz_Ibf_Frontend {
 	 * Template rendern.
 	 */
 	public static function render_template( string $template, array $vars ): string {
-		$file = FLZ_IBF_ANMELDUNG_DIR . 'templates/' . $template;
+		$file = FLZIBF_ANMELDUNG_DIR . 'templates/' . $template;
 		if ( ! is_readable( $file ) ) {
 			return '';
 		}

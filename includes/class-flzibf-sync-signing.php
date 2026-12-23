@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Reine Signatur-/Verifikationslogik (HMAC-SHA256 über "{timestamp}.{body}").
  */
-final class Flz_Ibf_Sync_Signing {
+final class Flzibf_Sync_Signing {
 
 	const HEADER_TIMESTAMP = 'X-FLZ-Sync-Timestamp';
 	const HEADER_SIGNATURE = 'X-FLZ-Sync-Signature';
@@ -21,14 +21,14 @@ final class Flz_Ibf_Sync_Signing {
 	const PREFIX           = 'sha256=';
 
 	/**
-	 * Shared Secret: Konstante FLZ_IBF_SYNC_SECRET (wp-config.php) oder Option.
+	 * Shared Secret: Konstante FLZIBF_SYNC_SECRET (wp-config.php) oder Option.
 	 * Niemals im Repo, niemals in Logs.
 	 */
 	public static function secret(): string {
-		if ( defined( 'FLZ_IBF_SYNC_SECRET' ) && is_string( FLZ_IBF_SYNC_SECRET ) && '' !== FLZ_IBF_SYNC_SECRET ) {
-			return FLZ_IBF_SYNC_SECRET;
+		if ( defined( 'FLZIBF_SYNC_SECRET' ) && is_string( FLZIBF_SYNC_SECRET ) && '' !== FLZIBF_SYNC_SECRET ) {
+			return FLZIBF_SYNC_SECRET;
 		}
-		return (string) get_option( 'flz_ibf_sync_secret', '' );
+		return (string) get_option( 'flzibf_sync_secret', '' );
 	}
 
 	/**

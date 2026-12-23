@@ -7,7 +7,7 @@ use flzlib_db_objects\FlzlibDbObjectsException;
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-class FlzZeitraum extends FlzlibDbObject {
+class FlzlibZeitraum extends FlzlibDbObject {
 
 	public int|null $beginn;
 	public int|null $ende;

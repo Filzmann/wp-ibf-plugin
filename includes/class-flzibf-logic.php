@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
  * Statische Domänenlogik: Stichtag, Kapazität, Statusmodell, Feldvalidierung,
  * Dubletten, Nachrücker-Auswahl und CSV-Aufbereitung.
  */
-final class Flz_Ibf_Logic {
+final class Flzibf_Logic {
 
 	const STATUS_ANGEMELDET = 'angemeldet';
 	const STATUS_BESTAETIGT = 'bestaetigt';

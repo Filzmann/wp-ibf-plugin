@@ -6,7 +6,7 @@ use flzlib_db_objects\FlzlibDbObject;
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-class FlzPerson extends FlzlibDbObject {
+class FlzlibPerson extends FlzlibDbObject {
 
 	public string|null $name;
 	public string|null $firstName;

@@ -10,19 +10,19 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Fachliche Abläufe zwischen Store, Logik und Mailer.
  */
-final class Flz_Ibf_Service {
+final class Flzibf_Service {
 
 	/**
 	 * Option: Aufbewahrungsfrist in Monaten (0 = deaktiviert, Default 12).
 	 * Zählt ab dem Datum der Fortbildung.
 	 */
-	const OPTION_AUFBEWAHRUNG_MONATE = 'flz_ibf_aufbewahrung_monate';
+	const OPTION_AUFBEWAHRUNG_MONATE = 'flzibf_aufbewahrung_monate';
 
 	/**
 	 * Option: Protokoll des letzten Löschlaufs (nur Zeitstempel + Anzahlen,
 	 * keine personenbezogenen Daten).
 	 */
-	const OPTION_LOESCHLAUF = 'flz_ibf_loeschlauf';
+	const OPTION_LOESCHLAUF = 'flzibf_loeschlauf';
 
 	/**
 	 * Neue Anmeldung aus (bereits nonce-/honeypot-geprüften) Formulardaten.
@@ -36,42 +36,42 @@ final class Flz_Ibf_Service {
 		};
 
 		$fortbildung_id = absint( $input['fortbildung_id'] ?? 0 );
-		$fortbildung    = $fortbildung_id ? Flz_Ibf_Store::get_fortbildung( $fortbildung_id ) : null;
+		$fortbildung    = $fortbildung_id ? Flzibf_Store::get_fortbildung( $fortbildung_id ) : null;
 		if ( ! $fortbildung ) {
 			return $fail( 'not_found' );
 		}
 		if ( ! $fortbildung['sichtbar'] ) {
 			return $fail( 'not_visible' );
 		}
-		if ( ! Flz_Ibf_Logic::is_anmeldung_offen( $fortbildung['anmeldeschluss'] ) ) {
+		if ( ! Flzibf_Logic::is_anmeldung_offen( $fortbildung['anmeldeschluss'] ) ) {
 			return $fail( 'closed' );
 		}
 
-		$name  = Flz_Ibf_Logic::clean_text( (string) ( $input['name'] ?? '' ) );
-		$email = Flz_Ibf_Logic::normalize_email( (string) ( $input['email'] ?? '' ) );
+		$name  = Flzibf_Logic::clean_text( (string) ( $input['name'] ?? '' ) );
+		$email = Flzibf_Logic::normalize_email( (string) ( $input['email'] ?? '' ) );
 		if ( '' === $name || strlen( $name ) > 200 ) {
 			return $fail( 'invalid', array( 'name' ) );
 		}
-		if ( ! Flz_Ibf_Logic::is_valid_email( $email ) ) {
+		if ( ! Flzibf_Logic::is_valid_email( $email ) ) {
 			return $fail( 'invalid', array( 'email' ) );
 		}
 
 		$feld_input = isset( $input['felder'] ) && is_array( $input['felder'] ) ? $input['felder'] : array();
-		list( $feld_errors, $feld_values ) = Flz_Ibf_Logic::validate_feld_values( $fortbildung['felder'], $feld_input );
+		list( $feld_errors, $feld_values ) = Flzibf_Logic::validate_feld_values( $fortbildung['felder'], $feld_input );
 		if ( array() !== $feld_errors ) {
 			return $fail( 'invalid', $feld_errors );
 		}
 
-		if ( Flz_Ibf_Store::find_active_email( $fortbildung_id, $email ) ) {
+		if ( Flzibf_Store::find_active_email( $fortbildung_id, $email ) ) {
 			return $fail( 'duplicate' );
 		}
 
-		$id = Flz_Ibf_Store::create_anmeldung( $fortbildung_id, $name, $email, $feld_values );
+		$id = Flzibf_Store::create_anmeldung( $fortbildung_id, $name, $email, $feld_values );
 		if ( ! $id ) {
 			return $fail( 'error' );
 		}
-		$anmeldung = Flz_Ibf_Store::get_anmeldung( $id );
-		Flz_Ibf_Mailer::eingangsbestaetigung( $anmeldung, $fortbildung );
+		$anmeldung = Flzibf_Store::get_anmeldung( $id );
+		Flzibf_Mailer::eingangsbestaetigung( $anmeldung, $fortbildung );
 		return array( 'ok' => true, 'code' => 'ok', 'errors' => array(), 'id' => $id );
 	}
 
@@ -81,14 +81,14 @@ final class Flz_Ibf_Service {
 	 * @return array{ok: bool, code: string}
 	 */
 	public static function set_status( int $anmeldung_id, string $status ): array {
-		$anmeldung = Flz_Ibf_Store::get_anmeldung( $anmeldung_id );
+		$anmeldung = Flzibf_Store::get_anmeldung( $anmeldung_id );
 		if ( ! $anmeldung ) {
 			return array( 'ok' => false, 'code' => 'not_found' );
 		}
-		if ( ! Flz_Ibf_Logic::is_valid_status( $status ) ) {
+		if ( ! Flzibf_Logic::is_valid_status( $status ) ) {
 			return array( 'ok' => false, 'code' => 'invalid_status' );
 		}
-		$fortbildung = Flz_Ibf_Store::get_fortbildung( $anmeldung['fortbildung_id'] );
+		$fortbildung = Flzibf_Store::get_fortbildung( $anmeldung['fortbildung_id'] );
 		if ( ! $fortbildung ) {
 			return array( 'ok' => false, 'code' => 'not_found' );
 		}
@@ -96,27 +96,27 @@ final class Flz_Ibf_Service {
 		if ( $previous === $status ) {
 			return array( 'ok' => true, 'code' => 'ok' );
 		}
-		if ( ! Flz_Ibf_Logic::is_active_status( $previous ) ) {
+		if ( ! Flzibf_Logic::is_active_status( $previous ) ) {
 			return array( 'ok' => false, 'code' => 'already' );
 		}
 
-		if ( Flz_Ibf_Logic::STATUS_BESTAETIGT === $status ) {
-			$bestaetigte = Flz_Ibf_Store::count_status( $fortbildung['id'], Flz_Ibf_Logic::STATUS_BESTAETIGT );
-			if ( ! Flz_Ibf_Logic::can_bestaetigen( $fortbildung['kapazitaet'], $bestaetigte ) ) {
+		if ( Flzibf_Logic::STATUS_BESTAETIGT === $status ) {
+			$bestaetigte = Flzibf_Store::count_status( $fortbildung['id'], Flzibf_Logic::STATUS_BESTAETIGT );
+			if ( ! Flzibf_Logic::can_bestaetigen( $fortbildung['kapazitaet'], $bestaetigte ) ) {
 				return array( 'ok' => false, 'code' => 'kapazitaet_erreicht' );
 			}
 		}
 
-		Flz_Ibf_Store::set_status( $anmeldung_id, $status );
+		Flzibf_Store::set_status( $anmeldung_id, $status );
 		$anmeldung['status'] = $status;
 
 		$code = 'ok';
-		if ( Flz_Ibf_Logic::STATUS_BESTAETIGT === $status ) {
-			Flz_Ibf_Store::update_anmeldung_meta( $anmeldung_id, Flz_Ibf_Store::META_NACHRUECK, '' );
-			Flz_Ibf_Mailer::zusage( $anmeldung, $fortbildung );
-		} elseif ( Flz_Ibf_Logic::STATUS_WARTELISTE === $status ) {
-			Flz_Ibf_Mailer::warteliste_info( $anmeldung, $fortbildung );
-		} elseif ( Flz_Ibf_Logic::STATUS_ABGEMELDET === $status || Flz_Ibf_Logic::STATUS_KRANK === $status ) {
+		if ( Flzibf_Logic::STATUS_BESTAETIGT === $status ) {
+			Flzibf_Store::update_anmeldung_meta( $anmeldung_id, Flzibf_Store::META_NACHRUECK, '' );
+			Flzibf_Mailer::zusage( $anmeldung, $fortbildung );
+		} elseif ( Flzibf_Logic::STATUS_WARTELISTE === $status ) {
+			Flzibf_Mailer::warteliste_info( $anmeldung, $fortbildung );
+		} elseif ( Flzibf_Logic::STATUS_ABGEMELDET === $status || Flzibf_Logic::STATUS_KRANK === $status ) {
 			// Abmeldung und krank-Entfernung lösen beide den Nachrücker aus.
 			$code = self::handle_nachruecker( $fortbildung, $previous );
 		}
@@ -130,21 +130,21 @@ final class Flz_Ibf_Service {
 	 * @return array{ok: bool, code: string}
 	 */
 	public static function set_krank( int $anmeldung_id, string $hinweis = '' ): array {
-		$anmeldung = Flz_Ibf_Store::get_anmeldung( $anmeldung_id );
+		$anmeldung = Flzibf_Store::get_anmeldung( $anmeldung_id );
 		if ( ! $anmeldung ) {
 			return array( 'ok' => false, 'code' => 'not_found' );
 		}
-		if ( ! Flz_Ibf_Logic::is_active_status( $anmeldung['status'] ) ) {
+		if ( ! Flzibf_Logic::is_active_status( $anmeldung['status'] ) ) {
 			return array( 'ok' => false, 'code' => 'already' );
 		}
-		$tags = Flz_Ibf_Logic::notiz_tags( $anmeldung['notiz'] );
+		$tags = Flzibf_Logic::notiz_tags( $anmeldung['notiz'] );
 		$tags[] = 'krank';
-		foreach ( Flz_Ibf_Logic::notiz_tags( $hinweis ) as $tag ) {
+		foreach ( Flzibf_Logic::notiz_tags( $hinweis ) as $tag ) {
 			$tags[] = $tag;
 		}
 		$tags = array_values( array_unique( $tags ) );
-		Flz_Ibf_Store::update_anmeldung_meta( $anmeldung_id, Flz_Ibf_Store::META_NOTIZ, implode( ', ', $tags ) );
-		return self::set_status( $anmeldung_id, Flz_Ibf_Logic::STATUS_KRANK );
+		Flzibf_Store::update_anmeldung_meta( $anmeldung_id, Flzibf_Store::META_NOTIZ, implode( ', ', $tags ) );
+		return self::set_status( $anmeldung_id, Flzibf_Logic::STATUS_KRANK );
 	}
 
 	/**
@@ -154,18 +154,18 @@ final class Flz_Ibf_Service {
 	 * @return array{ok: bool, code: string, sent: int}
 	 */
 	public static function fixiere_liste( int $fortbildung_id ): array {
-		$fortbildung = Flz_Ibf_Store::get_fortbildung( $fortbildung_id );
+		$fortbildung = Flzibf_Store::get_fortbildung( $fortbildung_id );
 		if ( ! $fortbildung ) {
 			return array( 'ok' => false, 'code' => 'not_found', 'sent' => 0 );
 		}
-		Flz_Ibf_Store::update_fortbildung_meta( $fortbildung_id, Flz_Ibf_Store::FMETA_FIXIERT, current_time( 'mysql' ) );
-		$res  = Flz_Ibf_Store::query_anmeldungen(
+		Flzibf_Store::update_fortbildung_meta( $fortbildung_id, Flzibf_Store::FMETA_FIXIERT, current_time( 'mysql' ) );
+		$res  = Flzibf_Store::query_anmeldungen(
 			$fortbildung_id,
-			array( 'status' => Flz_Ibf_Logic::STATUS_BESTAETIGT, 'per_page' => -1 )
+			array( 'status' => Flzibf_Logic::STATUS_BESTAETIGT, 'per_page' => -1 )
 		);
 		$sent = 0;
 		foreach ( $res['items'] as $an ) {
-			if ( Flz_Ibf_Mailer::fixiert( $an, $fortbildung ) ) {
+			if ( Flzibf_Mailer::fixiert( $an, $fortbildung ) ) {
 				++$sent;
 			}
 		}
@@ -180,29 +180,29 @@ final class Flz_Ibf_Service {
 	 * @return array{ok: bool, code: string, sent: int, fortbildungen: int}
 	 */
 	public static function erinnerung_cron(): array {
-		$tage = (int) get_option( Flz_Ibf_Mailer::OPTION_ERINNERUNG_TAGE, 3 );
+		$tage = (int) get_option( Flzibf_Mailer::OPTION_ERINNERUNG_TAGE, 3 );
 		$out  = array( 'ok' => true, 'code' => 'ok', 'sent' => 0, 'fortbildungen' => 0 );
 		if ( $tage <= 0 ) {
 			return $out;
 		}
 		$heute = current_time( 'Y-m-d' );
-		foreach ( Flz_Ibf_Store::all_fortbildungen() as $fortbildung ) {
+		foreach ( Flzibf_Store::all_fortbildungen() as $fortbildung ) {
 			if ( '' !== $fortbildung['erinnerung_gesendet'] ) {
 				continue;
 			}
-			if ( ! Flz_Ibf_Logic::erinnerung_faellig( $fortbildung['datum'], $tage, $heute ) ) {
+			if ( ! Flzibf_Logic::erinnerung_faellig( $fortbildung['datum'], $tage, $heute ) ) {
 				continue;
 			}
-			$res = Flz_Ibf_Store::query_anmeldungen(
+			$res = Flzibf_Store::query_anmeldungen(
 				$fortbildung['id'],
-				array( 'status' => Flz_Ibf_Logic::STATUS_BESTAETIGT, 'per_page' => -1 )
+				array( 'status' => Flzibf_Logic::STATUS_BESTAETIGT, 'per_page' => -1 )
 			);
 			foreach ( $res['items'] as $an ) {
-				if ( Flz_Ibf_Mailer::erinnerung( $an, $fortbildung ) ) {
+				if ( Flzibf_Mailer::erinnerung( $an, $fortbildung ) ) {
 					++$out['sent'];
 				}
 			}
-			Flz_Ibf_Store::update_fortbildung_meta( $fortbildung['id'], Flz_Ibf_Store::FMETA_ERINNERUNG, $heute );
+			Flzibf_Store::update_fortbildung_meta( $fortbildung['id'], Flzibf_Store::FMETA_ERINNERUNG, $heute );
 			++$out['fortbildungen'];
 		}
 		return $out;
@@ -213,14 +213,14 @@ final class Flz_Ibf_Service {
 	 * (kein Statuswechsel, keine Zusage-Mail) und Info-Mail senden.
 	 */
 	private static function handle_nachruecker( array $fortbildung, string $previous_status ): string {
-		if ( Flz_Ibf_Logic::STATUS_BESTAETIGT !== $previous_status ) {
+		if ( Flzibf_Logic::STATUS_BESTAETIGT !== $previous_status ) {
 			return 'ok';
 		}
-		$warteliste = Flz_Ibf_Store::get_warteliste( $fortbildung['id'] );
+		$warteliste = Flzibf_Store::get_warteliste( $fortbildung['id'] );
 		if ( array() === $warteliste ) {
 			return 'ok';
 		}
-		$pick = Flz_Ibf_Logic::pick_nachruecker(
+		$pick = Flzibf_Logic::pick_nachruecker(
 			array_map(
 				static function ( $an ) {
 					return array( 'id' => $an['id'], 'priority' => $an['priority'], 'created' => $an['created'] );
@@ -231,10 +231,10 @@ final class Flz_Ibf_Service {
 		if ( ! $pick ) {
 			return 'ok';
 		}
-		Flz_Ibf_Store::update_anmeldung_meta( (int) $pick['id'], Flz_Ibf_Store::META_NACHRUECK, current_time( 'mysql' ) );
-		$anmeldung = Flz_Ibf_Store::get_anmeldung( (int) $pick['id'] );
+		Flzibf_Store::update_anmeldung_meta( (int) $pick['id'], Flzibf_Store::META_NACHRUECK, current_time( 'mysql' ) );
+		$anmeldung = Flzibf_Store::get_anmeldung( (int) $pick['id'] );
 		if ( $anmeldung ) {
-			Flz_Ibf_Mailer::platz_frei_info( $anmeldung, $fortbildung );
+			Flzibf_Mailer::platz_frei_info( $anmeldung, $fortbildung );
 		}
 		return 'nachruecker_vorgeschlagen';
 	}
@@ -243,22 +243,22 @@ final class Flz_Ibf_Service {
 	 * Self-Service-Abmeldung über Token.
 	 */
 	public static function abmelden_by_token( string $token ): array {
-		$id = Flz_Ibf_Store::find_by_token( $token );
+		$id = Flzibf_Store::find_by_token( $token );
 		if ( ! $id ) {
 			return array( 'ok' => false, 'code' => 'not_found' );
 		}
-		$anmeldung = Flz_Ibf_Store::get_anmeldung( $id );
-		if ( ! $anmeldung || ! Flz_Ibf_Logic::is_active_status( $anmeldung['status'] ) ) {
+		$anmeldung = Flzibf_Store::get_anmeldung( $id );
+		if ( ! $anmeldung || ! Flzibf_Logic::is_active_status( $anmeldung['status'] ) ) {
 			return array( 'ok' => false, 'code' => 'already' );
 		}
-		return self::set_status( $id, Flz_Ibf_Logic::STATUS_ABGEMELDET );
+		return self::set_status( $id, Flzibf_Logic::STATUS_ABGEMELDET );
 	}
 
 	/**
 	 * CSV-Export der Anmeldeliste einer Fortbildung.
 	 */
 	public static function csv_export( int $fortbildung_id ): string {
-		return Flz_Ibf_Csv::export( $fortbildung_id );
+		return Flzibf_Csv::export( $fortbildung_id );
 	}
 
 	/**
@@ -290,15 +290,15 @@ final class Flz_Ibf_Service {
 		$out    = array( 'ok' => true, 'code' => 'ok', 'monate' => $monate, 'deleted' => 0, 'errors' => 0 );
 		if ( $monate > 0 ) {
 			$heute = current_time( 'Y-m-d' );
-			foreach ( Flz_Ibf_Store::all_fortbildungen() as $fortbildung ) {
-				if ( ! Flz_Ibf_Logic::aufbewahrung_abgelaufen( $fortbildung['datum'], $monate, $heute ) ) {
+			foreach ( Flzibf_Store::all_fortbildungen() as $fortbildung ) {
+				if ( ! Flzibf_Logic::aufbewahrung_abgelaufen( $fortbildung['datum'], $monate, $heute ) ) {
 					continue;
 				}
-				$res = Flz_Ibf_Store::query_anmeldungen( $fortbildung['id'], array( 'per_page' => -1 ) );
+				$res = Flzibf_Store::query_anmeldungen( $fortbildung['id'], array( 'per_page' => -1 ) );
 				foreach ( $res['items'] as $an ) {
 					$id = (int) $an['id'];
 					try {
-						if ( Flz_Ibf_Store::delete_anmeldung( $id ) ) {
+						if ( Flzibf_Store::delete_anmeldung( $id ) ) {
 							++$out['deleted'];
 						} else {
 							++$out['errors'];
@@ -335,6 +335,7 @@ final class Flz_Ibf_Service {
 	 * Namen/E-Mails/Tokens).
 	 */
 	private static function log_loeschlauf_error( int $anmeldung_id, string $message ): void {
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Datensparsame Fehlerdiagnose (nur Post-ID, keine personenbezogenen Daten).
 		error_log( '[flz_ibf_anmeldung] Löschlauf: Anmeldung ' . $anmeldung_id . ' nicht gelöscht: ' . $message );
 	}
 }

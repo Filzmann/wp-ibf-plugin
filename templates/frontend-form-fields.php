@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Template: Top-Level-Variablen landen per extract() im Funktions-Scope des Aufrufs, nie im globalen Scope.
 /**
  * Anmeldeformular-Felder auf Basis der Shared-UI (flzlib_ui_components).
  * Wiederverwendbar in Einzelansicht und Kartenliste; Feld-IDs werden pro

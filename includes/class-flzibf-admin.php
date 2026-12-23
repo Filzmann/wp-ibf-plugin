@@ -7,18 +7,18 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once FLZ_IBF_ANMELDUNG_DIR . 'includes/class-flz-ibf-list-table.php';
+require_once FLZIBF_ANMELDUNG_DIR . 'includes/class-flzibf-list-table.php';
 
 /**
- * Verwaltungs-Oberfläche für ibf_verwaltung.
+ * Verwaltungs-Oberfläche für flzibf_verwaltung.
  */
-final class Flz_Ibf_Admin {
+final class Flzibf_Admin {
 
 	const PAGE        = 'flz_ibf_anmeldungen';
-	const NONCE_ADMIN = 'flz_ibf_admin';
-	const NONCE_CSV   = 'flz_ibf_csv_export';
-	const NONCE_META  = 'flz_ibf_meta_box';
-	const NONCE_LISTE = 'flz_ibf_teilnehmerliste';
+	const NONCE_ADMIN = 'flzibf_admin';
+	const NONCE_CSV   = 'flzibf_csv_export';
+	const NONCE_META  = 'flzibf_meta_box';
+	const NONCE_LISTE = 'flzibf_teilnehmerliste';
 
 	/**
 	 * Hooks registrieren.
@@ -26,13 +26,13 @@ final class Flz_Ibf_Admin {
 	public static function register(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_boxes' ) );
-		add_action( 'save_post_' . Flz_Ibf_Store::CPT_FORTBILDUNG, array( __CLASS__, 'save_fortbildung' ) );
+		add_action( 'save_post_' . Flzibf_Store::CPT_FORTBILDUNG, array( __CLASS__, 'save_fortbildung' ) );
 		add_action( 'admin_init', array( __CLASS__, 'handle_actions' ) );
-		add_action( 'admin_post_flz_ibf_csv_export', array( __CLASS__, 'handle_csv_export' ) );
-		add_action( 'admin_post_flz_ibf_teilnehmerliste', array( __CLASS__, 'handle_teilnehmerliste' ) );
+		add_action( 'admin_post_flzibf_csv_export', array( __CLASS__, 'handle_csv_export' ) );
+		add_action( 'admin_post_flzibf_teilnehmerliste', array( __CLASS__, 'handle_teilnehmerliste' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
-		add_filter( 'map_meta_cap', array( 'Flz_Ibf_Capabilities', 'map_meta_cap' ), 10, 4 );
+		add_filter( 'map_meta_cap', array( 'Flzibf_Capabilities', 'map_meta_cap' ), 10, 4 );
 	}
 
 	/**
@@ -40,10 +40,10 @@ final class Flz_Ibf_Admin {
 	 */
 	public static function add_menu(): void {
 		add_submenu_page(
-			'edit.php?post_type=' . Flz_Ibf_Store::CPT_FORTBILDUNG,
+			'edit.php?post_type=' . Flzibf_Store::CPT_FORTBILDUNG,
 			__( 'Anmeldungen', 'flz-ibf-anmeldung' ),
 			__( 'Anmeldungen', 'flz-ibf-anmeldung' ),
-			Flz_Ibf_Capabilities::CAP,
+			Flzibf_Capabilities::CAP,
 			self::PAGE,
 			array( __CLASS__, 'render_page' )
 		);
@@ -54,10 +54,10 @@ final class Flz_Ibf_Admin {
 	 */
 	public static function add_meta_boxes(): void {
 		add_meta_box(
-			'flz_ibf_fortbildung_meta',
+			'flzibf_fortbildung_meta',
 			__( 'Fortbildungsdetails', 'flz-ibf-anmeldung' ),
 			array( __CLASS__, 'render_meta_box' ),
-			Flz_Ibf_Store::CPT_FORTBILDUNG,
+			Flzibf_Store::CPT_FORTBILDUNG,
 			'normal',
 			'high'
 		);
@@ -67,9 +67,9 @@ final class Flz_Ibf_Admin {
 	 * Meta-Box rendern.
 	 */
 	public static function render_meta_box( $post ): void {
-		$fortbildung = Flz_Ibf_Store::get_fortbildung( (int) $post->ID );
+		$fortbildung = Flzibf_Store::get_fortbildung( (int) $post->ID );
 		wp_nonce_field( self::NONCE_META, '_wpnonce_meta' );
-		include FLZ_IBF_ANMELDUNG_DIR . 'templates/admin-fortbildung-meta.php';
+		include FLZIBF_ANMELDUNG_DIR . 'templates/admin-fortbildung-meta.php';
 	}
 
 	/**
@@ -82,41 +82,43 @@ final class Flz_Ibf_Admin {
 		if ( wp_is_post_revision( $post_id ) ) {
 			return;
 		}
-		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
 			return;
 		}
-		$nonce = isset( $_POST['_wpnonce_meta'] ) ? (string) $_POST['_wpnonce_meta'] : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce-Lesezugriff; wp_verify_nonce verifiziert in der unmittelbar folgenden Zeile.
+		$nonce = isset( $_POST['_wpnonce_meta'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce_meta'] ) ) : '';
 		if ( ! wp_verify_nonce( $nonce, self::NONCE_META ) ) {
 			return;
 		}
-		$meta = isset( $_POST['flz_ibf_meta'] ) && is_array( $_POST['flz_ibf_meta'] ) ? wp_unslash( $_POST['flz_ibf_meta'] ) : array();
-		Flz_Ibf_Store::save_fortbildung( $post_id, $meta );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Array wird feldweise im Handler sanitized (Flzibf_Store::save_meta).
+		$meta = isset( $_POST['flzibf_meta'] ) && is_array( $_POST['flzibf_meta'] ) ? wp_unslash( $_POST['flzibf_meta'] ) : array();
+		Flzibf_Store::save_fortbildung( $post_id, $meta );
 	}
 
 	/**
 	 * Admin-Seite rendern: Picker oder Tabelle.
 	 */
 	public static function render_page(): void {
-		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
 			wp_die( esc_html__( 'Keine Berechtigung.', 'flz-ibf-anmeldung' ) );
 		}
 		$fortbildung_id = absint( $_GET['fortbildung'] ?? 0 );
-		if ( ! $fortbildung_id || ! Flz_Ibf_Store::get_fortbildung( $fortbildung_id ) ) {
+		if ( ! $fortbildung_id || ! Flzibf_Store::get_fortbildung( $fortbildung_id ) ) {
 			$fortbildungen = self::list_fortbildungen();
-			include FLZ_IBF_ANMELDUNG_DIR . 'templates/admin-picker.php';
+			include FLZIBF_ANMELDUNG_DIR . 'templates/admin-picker.php';
 			return;
 		}
-		$table = new Flz_Ibf_List_Table( $fortbildung_id );
+		$table = new Flzibf_List_Table( $fortbildung_id );
 		$table->prepare_items();
-		$fortbildung = Flz_Ibf_Store::get_fortbildung( $fortbildung_id );
-		$counts      = Flz_Ibf_Store::counts( $fortbildung_id );
-		$nachruecker = Flz_Ibf_Store::get_nachrueck_vorschlaege( $fortbildung_id );
-		$notiz_tags  = Flz_Ibf_Store::distinct_notizen();
-		$auswahlmodus = ! Flz_Ibf_Logic::is_anmeldung_offen( $fortbildung['anmeldeschluss'] );
+		$fortbildung = Flzibf_Store::get_fortbildung( $fortbildung_id );
+		$counts      = Flzibf_Store::counts( $fortbildung_id );
+		$nachruecker = Flzibf_Store::get_nachrueck_vorschlaege( $fortbildung_id );
+		$notiz_tags  = Flzibf_Store::distinct_notizen();
+		$auswahlmodus = ! Flzibf_Logic::is_anmeldung_offen( $fortbildung['anmeldeschluss'] );
 		$csv_url      = wp_nonce_url(
 			add_query_arg(
 				array(
-					'action'      => 'flz_ibf_csv_export',
+					'action'      => 'flzibf_csv_export',
 					'fortbildung' => $fortbildung_id,
 				),
 				admin_url( 'admin-post.php' )
@@ -126,7 +128,7 @@ final class Flz_Ibf_Admin {
 		$liste_url    = wp_nonce_url(
 			add_query_arg(
 				array(
-					'action'      => 'flz_ibf_teilnehmerliste',
+					'action'      => 'flzibf_teilnehmerliste',
 					'fortbildung' => $fortbildung_id,
 				),
 				admin_url( 'admin-post.php' )
@@ -136,19 +138,19 @@ final class Flz_Ibf_Admin {
 		$fixieren_url = wp_nonce_url(
 			add_query_arg(
 				array(
-					'flz_ibf_aktion' => 'fixieren',
+					'flzibf_aktion' => 'fixieren',
 					'fortbildung'    => $fortbildung_id,
 				),
-				admin_url( 'edit.php?post_type=' . Flz_Ibf_Store::CPT_FORTBILDUNG . '&page=' . self::PAGE )
+				admin_url( 'edit.php?post_type=' . Flzibf_Store::CPT_FORTBILDUNG . '&page=' . self::PAGE )
 			),
 			self::NONCE_ADMIN
 		);
 		// Protokoll des letzten Löschlaufs (nur Zeit + Anzahlen, keine Personendaten).
-		$loeschlauf = get_option( Flz_Ibf_Service::OPTION_LOESCHLAUF, array() );
+		$loeschlauf = get_option( Flzibf_Service::OPTION_LOESCHLAUF, array() );
 		if ( ! is_array( $loeschlauf ) ) {
 			$loeschlauf = array();
 		}
-		include FLZ_IBF_ANMELDUNG_DIR . 'templates/admin-registrations.php';
+		include FLZIBF_ANMELDUNG_DIR . 'templates/admin-registrations.php';
 	}
 
 	/**
@@ -159,7 +161,7 @@ final class Flz_Ibf_Admin {
 	private static function list_fortbildungen(): array {
 		$q    = new WP_Query(
 			array(
-				'post_type'      => Flz_Ibf_Store::CPT_FORTBILDUNG,
+				'post_type'      => Flzibf_Store::CPT_FORTBILDUNG,
 				'post_status'    => array( 'publish', 'draft' ),
 				'posts_per_page' => -1,
 				'orderby'        => 'title',
@@ -168,11 +170,11 @@ final class Flz_Ibf_Admin {
 		);
 		$out  = array();
 		foreach ( $q->posts as $post ) {
-			$fb     = Flz_Ibf_Store::get_fortbildung( (int) $post->ID );
+			$fb     = Flzibf_Store::get_fortbildung( (int) $post->ID );
 			if ( ! $fb ) {
 				continue;
 			}
-			$fb['counts'] = Flz_Ibf_Store::counts( (int) $post->ID );
+			$fb['counts'] = Flzibf_Store::counts( (int) $post->ID );
 			$out[] = $fb;
 		}
 		return $out;
@@ -182,14 +184,23 @@ final class Flz_Ibf_Admin {
 	 * Zentrale Aktions-Verarbeitung (Bulk, Row, Priorität) auf admin_init.
 	 */
 	public static function handle_actions(): void {
-		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
 			return;
 		}
-		$page = isset( $_REQUEST['page'] ) ? sanitize_key( (string) wp_unslash( $_REQUEST['page'] ) ) : '';
+		$page = isset( $_REQUEST['page'] ) ? sanitize_key( wp_unslash( $_REQUEST['page'] ) ) : '';
 		$is_our_page = self::PAGE === $page;
 
+		// POST-Aktionen auf unserer Seite nur mit gueltiger Nonce anfassen;
+		// die Handler verifizieren die Nonce erneut vor jeder Schreibaktion.
+		if ( $is_our_page && 'POST' === ( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) ) {
+			$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+			if ( ! wp_verify_nonce( $nonce, self::NONCE_ADMIN ) ) {
+				return;
+			}
+		}
+
 		// Zeilen-Save (Priorität und/oder Notiz) auf der Listenseite.
-		if ( $is_our_page && ( ! empty( $_POST['flz_ibf_row_save'] ) || ! empty( $_POST['flz_ibf_priority_save'] ) ) ) {
+		if ( $is_our_page && ( ! empty( $_POST['flzibf_row_save'] ) || ! empty( $_POST['flzibf_priority_save'] ) ) ) {
 			$result = self::handle_row_save();
 			self::redirect_back( $result['code'], $result );
 			return;
@@ -197,11 +208,11 @@ final class Flz_Ibf_Admin {
 
 		// Bulk-Aktion (POST mit action/action2 und checkboxes).
 		if ( $is_our_page && ! empty( $_POST['anmeldung'] ) && is_array( $_POST['anmeldung'] ) ) {
-			$action = isset( $_POST['action'] ) ? (string) $_POST['action'] : '';
+			$action = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
 			if ( '-1' === $action || '' === $action ) {
-				$action = isset( $_POST['action2'] ) ? (string) $_POST['action2'] : '';
+				$action = isset( $_POST['action2'] ) ? sanitize_key( wp_unslash( $_POST['action2'] ) ) : '';
 			}
-			if ( in_array( $action, array_keys( Flz_Ibf_Logic::status_actions() ), true ) ) {
+			if ( in_array( $action, array_keys( Flzibf_Logic::status_actions() ), true ) ) {
 				$result = self::handle_bulk_action();
 				self::redirect_back( $result['code'], $result );
 				return;
@@ -209,7 +220,7 @@ final class Flz_Ibf_Admin {
 		}
 
 		// Row-Aktion (GET mit Nonce).
-		if ( $is_our_page && ! empty( $_GET['flz_ibf_aktion'] ) ) {
+		if ( $is_our_page && ! empty( $_GET['flzibf_aktion'] ) ) {
 			$result = self::handle_row_action();
 			self::redirect_back( $result['code'], $result );
 			return;
@@ -222,18 +233,19 @@ final class Flz_Ibf_Admin {
 	 * @return array{ok: bool, code: string, changed: int, rejected: int}
 	 */
 	public static function handle_bulk_action(): array {
-		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
 			return array( 'ok' => false, 'code' => 'forbidden', 'changed' => 0, 'rejected' => 0 );
 		}
-		$nonce = isset( $_POST['_wpnonce'] ) ? (string) $_POST['_wpnonce'] : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce-Lesezugriff; wp_verify_nonce verifiziert in der unmittelbar folgenden Zeile.
+		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
 		if ( ! wp_verify_nonce( $nonce, self::NONCE_ADMIN ) ) {
 			return array( 'ok' => false, 'code' => 'bad_nonce', 'changed' => 0, 'rejected' => 0 );
 		}
-		$action = isset( $_POST['action'] ) ? (string) $_POST['action'] : '';
+		$action = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
 		if ( '-1' === $action || '' === $action ) {
-			$action = isset( $_POST['action2'] ) ? (string) $_POST['action2'] : '';
+			$action = isset( $_POST['action2'] ) ? sanitize_key( wp_unslash( $_POST['action2'] ) ) : '';
 		}
-		$map = Flz_Ibf_Logic::status_actions();
+		$map = Flzibf_Logic::status_actions();
 		if ( ! isset( $map[ $action ] ) ) {
 			return array( 'ok' => false, 'code' => 'invalid_action', 'changed' => 0, 'rejected' => 0 );
 		}
@@ -245,9 +257,9 @@ final class Flz_Ibf_Admin {
 				continue;
 			}
 			if ( 'krank' === $action ) {
-				$result = Flz_Ibf_Service::set_krank( $id );
+				$result = Flzibf_Service::set_krank( $id );
 			} else {
-				$result = Flz_Ibf_Service::set_status( $id, $map[ $action ] );
+				$result = Flzibf_Service::set_status( $id, $map[ $action ] );
 			}
 			if ( $result['ok'] ) {
 				++$changed;
@@ -268,32 +280,32 @@ final class Flz_Ibf_Admin {
 	 * @return array{ok: bool, code: string}
 	 */
 	public static function handle_row_action(): array {
-		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
 			return array( 'ok' => false, 'code' => 'forbidden' );
 		}
-		$nonce = isset( $_GET['_wpnonce'] ) ? (string) wp_unslash( $_GET['_wpnonce'] ) : '';
+		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 		if ( ! wp_verify_nonce( $nonce, self::NONCE_ADMIN ) ) {
 			return array( 'ok' => false, 'code' => 'bad_nonce' );
 		}
-		$aktion = sanitize_key( (string) wp_unslash( $_GET['flz_ibf_aktion'] ?? '' ) );
+		$aktion = sanitize_key( wp_unslash( $_GET['flzibf_aktion'] ?? '' ) );
 		$id     = absint( $_GET['anmeldung'] ?? 0 );
 		// Fixierung der Teilnehmerliste (Aktion auf der Listenseite, ohne einzelne Anmeldung).
 		if ( 'fixieren' === $aktion ) {
 			$fortbildung_id = absint( $_GET['fortbildung'] ?? 0 );
-			return Flz_Ibf_Service::fixiere_liste( $fortbildung_id );
+			return Flzibf_Service::fixiere_liste( $fortbildung_id );
 		}
 		if ( 'krank' === $aktion ) {
 			if ( ! $id ) {
 				return array( 'ok' => false, 'code' => 'invalid_action' );
 			}
-			$hinweis = isset( $_GET['flz_ibf_hinweis'] ) ? Flz_Ibf_Logic::clean_text( (string) wp_unslash( $_GET['flz_ibf_hinweis'] ) ) : '';
-			return Flz_Ibf_Service::set_krank( $id, $hinweis );
+			$hinweis = isset( $_GET['flzibf_hinweis'] ) ? Flzibf_Logic::clean_text( sanitize_text_field( wp_unslash( $_GET['flzibf_hinweis'] ) ) ) : '';
+			return Flzibf_Service::set_krank( $id, $hinweis );
 		}
-		$map = Flz_Ibf_Logic::status_actions();
+		$map = Flzibf_Logic::status_actions();
 		if ( ! $id || ! isset( $map[ $aktion ] ) || 'krank' === $aktion ) {
 			return array( 'ok' => false, 'code' => 'invalid_action' );
 		}
-		return Flz_Ibf_Service::set_status( $id, $map[ $aktion ] );
+		return Flzibf_Service::set_status( $id, $map[ $aktion ] );
 	}
 
 	/**
@@ -303,25 +315,27 @@ final class Flz_Ibf_Admin {
 	 * @return array{ok: bool, code: string}
 	 */
 	public static function handle_row_save(): array {
-		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
 			return array( 'ok' => false, 'code' => 'forbidden' );
 		}
-		$nonce = isset( $_POST['_wpnonce'] ) ? (string) $_POST['_wpnonce'] : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce-Lesezugriff; wp_verify_nonce verifiziert in der unmittelbar folgenden Zeile.
+		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
 		if ( ! wp_verify_nonce( $nonce, self::NONCE_ADMIN ) ) {
 			return array( 'ok' => false, 'code' => 'bad_nonce' );
 		}
-		$raw_id    = $_POST['anmeldung'] ?? 0;
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ID wird in der naechsten Zeile per absint() gecastet.
+		$raw_id    = wp_unslash( $_POST['anmeldung'] ?? 0 );
 		$id        = absint( is_array( $raw_id ) ? (int) reset( $raw_id ) : $raw_id );
-		$anmeldung = Flz_Ibf_Store::get_anmeldung( $id );
+		$anmeldung = Flzibf_Store::get_anmeldung( $id );
 		if ( ! $id || ! $anmeldung ) {
 			return array( 'ok' => false, 'code' => 'not_found' );
 		}
 		if ( array_key_exists( 'priority', $_POST ) ) {
-			Flz_Ibf_Store::update_anmeldung_meta( $id, Flz_Ibf_Store::META_PRIORITY, max( 0, absint( $_POST['priority'] ) ) );
+			Flzibf_Store::update_anmeldung_meta( $id, Flzibf_Store::META_PRIORITY, max( 0, absint( $_POST['priority'] ) ) );
 		}
 		if ( array_key_exists( 'notiz', $_POST ) ) {
-			$notiz = is_string( $_POST['notiz'] ) ? (string) wp_unslash( $_POST['notiz'] ) : '';
-			Flz_Ibf_Store::update_anmeldung_meta( $id, Flz_Ibf_Store::META_NOTIZ, Flz_Ibf_Logic::sanitize_notiz( $notiz ) );
+			$notiz = is_string( $_POST['notiz'] ) ? sanitize_text_field( wp_unslash( $_POST['notiz'] ) ) : '';
+			Flzibf_Store::update_anmeldung_meta( $id, Flzibf_Store::META_NOTIZ, Flzibf_Logic::sanitize_notiz( $notiz ) );
 		}
 		return array( 'ok' => true, 'code' => 'ok' );
 	}
@@ -330,19 +344,19 @@ final class Flz_Ibf_Admin {
 	 * CSV-Export (admin-post): Capability + Nonce, streamt text/csv.
 	 */
 	public static function handle_csv_export(): void {
-		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
 			wp_die( esc_html__( 'Keine Berechtigung.', 'flz-ibf-anmeldung' ) );
 		}
-		$nonce = isset( $_GET['_wpnonce'] ) ? (string) wp_unslash( $_GET['_wpnonce'] ) : '';
+		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 		if ( ! wp_verify_nonce( $nonce, self::NONCE_CSV ) ) {
 			wp_die( esc_html__( 'Ungültiger Nonce.', 'flz-ibf-anmeldung' ) );
 		}
 		$fortbildung_id = absint( $_GET['fortbildung'] ?? 0 );
-		$fortbildung    = Flz_Ibf_Store::get_fortbildung( $fortbildung_id );
+		$fortbildung    = Flzibf_Store::get_fortbildung( $fortbildung_id );
 		if ( ! $fortbildung ) {
 			wp_die( esc_html__( 'Fortbildung nicht gefunden.', 'flz-ibf-anmeldung' ) );
 		}
-		$csv = Flz_Ibf_Csv::export( $fortbildung_id );
+		$csv = Flzibf_Csv::export( $fortbildung_id );
 		$filename = 'ibf-anmeldungen-' . $fortbildung_id . '-' . gmdate( 'Y-m-d' ) . '.csv';
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
@@ -355,22 +369,22 @@ final class Flz_Ibf_Admin {
 	 * gibt ein eigenständiges HTML-Dokument mit Unterschriftsfeld aus.
 	 */
 	public static function handle_teilnehmerliste(): void {
-		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
 			wp_die( esc_html__( 'Keine Berechtigung.', 'flz-ibf-anmeldung' ) );
 		}
-		$nonce = isset( $_GET['_wpnonce'] ) ? (string) wp_unslash( $_GET['_wpnonce'] ) : '';
+		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 		if ( ! wp_verify_nonce( $nonce, self::NONCE_LISTE ) ) {
 			wp_die( esc_html__( 'Ungültiger Nonce.', 'flz-ibf-anmeldung' ) );
 		}
 		$fortbildung_id = absint( $_GET['fortbildung'] ?? 0 );
-		if ( ! Flz_Ibf_Store::get_fortbildung( $fortbildung_id ) ) {
+		if ( ! Flzibf_Store::get_fortbildung( $fortbildung_id ) ) {
 			wp_die( esc_html__( 'Fortbildung nicht gefunden.', 'flz-ibf-anmeldung' ) );
 		}
 		if ( ! headers_sent() ) {
 			header( 'Content-Type: text/html; charset=utf-8' );
 		}
 		echo wp_kses_post( self::render_teilnehmerliste( $fortbildung_id ) );
-		if ( ! defined( 'FLZ_IBF_TESTS' ) ) {
+		if ( ! defined( 'FLZIBF_TESTS' ) ) {
 			exit;
 		}
 	}
@@ -381,14 +395,14 @@ final class Flz_Ibf_Admin {
 	 * @return string Vollständiges HTML-Dokument.
 	 */
 	public static function render_teilnehmerliste( int $fortbildung_id ): string {
-		$fortbildung = Flz_Ibf_Store::get_fortbildung( $fortbildung_id );
+		$fortbildung = Flzibf_Store::get_fortbildung( $fortbildung_id );
 		if ( ! $fortbildung ) {
 			return '';
 		}
-		$res   = Flz_Ibf_Store::query_anmeldungen(
+		$res   = Flzibf_Store::query_anmeldungen(
 			$fortbildung_id,
 			array(
-				'status'   => Flz_Ibf_Logic::STATUS_BESTAETIGT,
+				'status'   => Flzibf_Logic::STATUS_BESTAETIGT,
 				'per_page' => -1,
 				'orderby'  => 'name',
 				'order'    => 'ASC',
@@ -396,7 +410,7 @@ final class Flz_Ibf_Admin {
 		);
 		$teilnehmer = $res['items'];
 		ob_start();
-		include FLZ_IBF_ANMELDUNG_DIR . 'templates/teilnehmerliste.php';
+		include FLZIBF_ANMELDUNG_DIR . 'templates/teilnehmerliste.php';
 		return (string) ob_get_clean();
 	}
 
@@ -405,11 +419,11 @@ final class Flz_Ibf_Admin {
 	 */
 	private static function redirect_back( string $code, array $result = array() ): void {
 		$fortbildung_id = absint( $_REQUEST['fortbildung'] ?? 0 );
-		$url = admin_url( 'edit.php?post_type=' . Flz_Ibf_Store::CPT_FORTBILDUNG . '&page=' . self::PAGE );
+		$url = admin_url( 'edit.php?post_type=' . Flzibf_Store::CPT_FORTBILDUNG . '&page=' . self::PAGE );
 		if ( $fortbildung_id ) {
 			$url = add_query_arg( 'fortbildung', $fortbildung_id, $url );
 		}
-		$args = array( 'flz_ibf_admin_msg' => $code );
+		$args = array( 'flzibf_admin_msg' => $code );
 		if ( isset( $result['changed'] ) ) {
 			$args['changed'] = (int) $result['changed'];
 		}
@@ -424,10 +438,10 @@ final class Flz_Ibf_Admin {
 	 * Admin-Notices: Ergebnisse der Aktionen, Kapazität, Auswahlmodus, Nachrücker.
 	 */
 	public static function notices(): void {
-		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
 			return;
 		}
-		$code = isset( $_GET['flz_ibf_admin_msg'] ) ? sanitize_key( (string) wp_unslash( $_GET['flz_ibf_admin_msg'] ) ) : '';
+		$code = isset( $_GET['flzibf_admin_msg'] ) ? sanitize_key( sanitize_text_field( wp_unslash( $_GET['flzibf_admin_msg'] ) ) ) : '';
 		if ( '' === $code ) {
 			return;
 		}
@@ -459,41 +473,41 @@ final class Flz_Ibf_Admin {
 	 * Admin-Assets nur auf eigenen Screens laden.
 	 */
 	public static function enqueue_assets( string $hook ): void {
-		if ( ! current_user_can( Flz_Ibf_Capabilities::CAP ) ) {
+		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
 			return;
 		}
 		if ( 'post.php' === $hook || 'post-new.php' === $hook ) {
 			$screen_post_type = get_post_type( absint( $_GET['post'] ?? 0 ) );
-			if ( Flz_Ibf_Store::CPT_FORTBILDUNG !== $screen_post_type && 'post-new.php' !== $hook ) {
+			if ( Flzibf_Store::CPT_FORTBILDUNG !== $screen_post_type && 'post-new.php' !== $hook ) {
 				return;
 			}
 			wp_enqueue_script(
 				'flz-ibf-admin-fields',
-				plugins_url( 'assets/js/admin-fields.js', FLZ_IBF_ANMELDUNG_FILE ),
+				plugins_url( 'assets/js/admin-fields.js', FLZIBF_ANMELDUNG_FILE ),
 				array(),
-				FLZ_IBF_ANMELDUNG_VERSION,
+				FLZIBF_ANMELDUNG_VERSION,
 				true
 			);
 			wp_enqueue_style(
 				'flz-ibf-admin',
-				plugins_url( 'assets/css/admin.css', FLZ_IBF_ANMELDUNG_FILE ),
+				plugins_url( 'assets/css/admin.css', FLZIBF_ANMELDUNG_FILE ),
 				array(),
-				FLZ_IBF_ANMELDUNG_VERSION
+				FLZIBF_ANMELDUNG_VERSION
 			);
 			return;
 		}
 		if ( false !== strpos( (string) $hook, self::PAGE ) ) {
 			wp_enqueue_style(
 				'flz-ibf-admin',
-				plugins_url( 'assets/css/admin.css', FLZ_IBF_ANMELDUNG_FILE ),
+				plugins_url( 'assets/css/admin.css', FLZIBF_ANMELDUNG_FILE ),
 				array(),
-				FLZ_IBF_ANMELDUNG_VERSION
+				FLZIBF_ANMELDUNG_VERSION
 			);
 			wp_enqueue_script(
 				'flz-ibf-admin-list',
-				plugins_url( 'assets/js/admin-list.js', FLZ_IBF_ANMELDUNG_FILE ),
+				plugins_url( 'assets/js/admin-list.js', FLZIBF_ANMELDUNG_FILE ),
 				array(),
-				FLZ_IBF_ANMELDUNG_VERSION,
+				FLZIBF_ANMELDUNG_VERSION,
 				true
 			);
 		}

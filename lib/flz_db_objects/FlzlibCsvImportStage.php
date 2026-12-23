@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
  * Short-lived, per-user staging for a CSV that has already passed a dry-run.
  * Callers retain parsing, authorization and domain validation responsibilities.
  */
-final class FlzCsvImportStage {
+final class FlzlibCsvImportStage {
 	public static function store( string $scope, int $user_id, array $rows, string $proof, int $ttl = 900 ): void {
 		if ( $user_id <= 0 || $ttl <= 0 || $scope === '' ) {
 			throw new InvalidArgumentException( 'Ungültiger CSV-Zwischenspeicher-Kontext.' );

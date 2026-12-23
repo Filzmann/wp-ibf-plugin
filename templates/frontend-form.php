@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 	<h3 class="flz-ibf-titel"><?php echo esc_html( $fortbildung['title'] ); ?></h3>
 	<p class="flz-ibf-details">
 		<?php if ( '' !== $fortbildung['datum'] ) : ?>
-			<span class="flz-ibf-datum"><?php echo esc_html( Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ) ); ?><?php echo '' !== $fortbildung['uhrzeit'] ? ' ' . esc_html( $fortbildung['uhrzeit'] ) . ' ' . esc_html__( 'Uhr', 'flz-ibf-anmeldung' ) : ''; ?></span>
+			<span class="flz-ibf-datum"><?php echo esc_html( Flzibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ) ); ?><?php echo '' !== $fortbildung['uhrzeit'] ? ' ' . esc_html( $fortbildung['uhrzeit'] ) . ' ' . esc_html__( 'Uhr', 'flz-ibf-anmeldung' ) : ''; ?></span>
 		<?php endif; ?>
 		<?php if ( '' !== $fortbildung['ort'] ) : ?>
 			<span class="flz-ibf-ort"><?php echo esc_html( $fortbildung['ort'] ); ?></span>
@@ -26,19 +26,24 @@ defined( 'ABSPATH' ) || exit;
 	</p>
 	<?php if ( '' !== $fortbildung['anmeldeschluss'] ) : ?>
 		<p class="flz-ibffrist"><strong><?php esc_html_e( 'Anmeldeschluss:', 'flz-ibf-anmeldung' ); ?></strong>
-			<?php echo esc_html( Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] ) ); ?></p>
+			<?php echo esc_html( Flzibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] ) ); ?></p>
 	<?php endif; ?>
 
 	<?php
 	// Formularfelder liegen im wiederverwendbaren Template, damit die
 	// Kartenliste dieselben Felder mit eindeutigen IDs rendern kann.
-	echo Flz_Ibf_Frontend::render_template(
-		'frontend-form-fields.php',
-		array(
-			'fortbildung'  => $fortbildung,
-			'action_url'   => $action_url,
-			'nonce_action' => $nonce_action,
-		)
+	// Das Felder-Template escaped seinerseits per wp_kses; hier zusätzlich
+	// absichern, damit die Ausgabe als escaped gilt.
+	echo wp_kses(
+		Flzibf_Frontend::render_template(
+			'frontend-form-fields.php',
+			array(
+				'fortbildung'  => $fortbildung,
+				'action_url'   => $action_url,
+				'nonce_action' => $nonce_action,
+			)
+		),
+		flzlib_ui_components_kses_allowed_html()
 	);
 	?>
 </div>

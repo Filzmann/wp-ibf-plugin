@@ -6,6 +6,10 @@ ergänzt.
 
 ## Unreleased
 
+- Migration: `Flzibf_Plugin::migrate_legacy_prefix()` benennt einmalig/idempotent Optionen, Cron-Hooks `flz_ibf_*` -> `flzibf_*`, Post-Types `ibf_*` -> `flzibf_*`, Meta-Keys `_flz_ibf_*` -> `_flzibf_*` und den Shortcode `[ibf_anmeldung]` im Beitrags-Content um (Flag `flzibf_legacy_prefix_migrated`).
+
+- Präfix-Rename (wordpress.org-Regel, Präfix >= 4 Zeichen): `flz_ibf_*` -> `flzibf_*`, `Flz_Ibf_*` -> `Flzibf_*`, `FLZ_IBF_*` -> `FLZIBF_*`, Shortcode/CPT `ibf_anmeldung`/`ibf_fortbildung` -> `flzibf_*`.
+
 ## 0.1.0 (unreleased)
 
 - Feature: Aufbewahrungsfrist mit automatischem DSGVO-Löschlauf —
@@ -93,3 +97,11 @@ ergänzt.
   Bulk-Aktionen, Auswahlmodus und CSV-Export, Wartelisten-Nachrücken mit
   Vorschlags- und Info-Mail, konfigurierbarer Mail-Absender, Privacy-Exporter
   und -Eraser. Keine Composer-Abhängigkeiten, keine externen Dienste.
+- wordpress.org Plugin Check (Clean Install, WP_DEBUG=true): 8 Errors behoben —
+  zwei `translators:`-Kommentare ergänzt, `esc_attr` am NC-URL-Output,
+  CSV-Download mit begründeten `phpcs:ignore`, Frontend-Template zusätzlich per
+  `wp_kses` abgesichert. Danach 0 Errors.
+- Plugin Check Bereinigung: Nonce im Admin-/Sync-Dispatcher vor POST-Lesezugriffen
+  verifiziert, Sanitizer an den Read-Sites, Core-Polyfills (is_wp_error/WP_Error)
+  entfernt, readme-Name an Plugin-Header angeglichen, manuelles load_plugin_textdomain
+  und Domain Path entfernt (WP >= 4.6 laedt Uebersetzungen automatisch). Danach 0 Errors.

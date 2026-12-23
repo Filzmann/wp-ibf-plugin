@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Template: Top-Level-Variablen landen per extract() im Funktions-Scope des Aufrufs, nie im globalen Scope.
 /**
  * Druckansicht: Teilnehmerliste einer Fortbildung (nur bestätigte)
  * mit Unterschriftsfeld je Zeile und Signaturblock am Ende.
@@ -11,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$datum_anzeige = Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ) . ( '' !== $fortbildung['uhrzeit'] ? ', ' . $fortbildung['uhrzeit'] . ' Uhr' : '' );
+$datum_anzeige = Flzibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ) . ( '' !== $fortbildung['uhrzeit'] ? ', ' . $fortbildung['uhrzeit'] . ' Uhr' : '' );
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -59,7 +60,7 @@ $datum_anzeige = Flz_Ibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ) 
 					<td><?php echo esc_html( (string) ( $i + 1 ) ); ?></td>
 					<td><?php echo esc_html( $an['name'] ); ?></td>
 					<?php foreach ( $fortbildung['felder'] as $feld ) : ?>
-						<td><?php echo esc_html( Flz_Ibf_Logic::feld_display_value( $an['felder'][ $feld['key'] ] ?? '' ) ); ?></td>
+						<td><?php echo esc_html( Flzibf_Logic::feld_display_value( $an['felder'][ $feld['key'] ] ?? '' ) ); ?></td>
 					<?php endforeach; ?>
 					<td class="sig" aria-label="<?php esc_attr_e( 'Unterschrift', 'flz-ibf-anmeldung' ); ?>"></td>
 				</tr>

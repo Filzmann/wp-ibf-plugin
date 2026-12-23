@@ -11,36 +11,36 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Store für Fortbildungen und Anmeldungen auf Basis der Custom Post Types.
  */
-final class Flz_Ibf_Store {
+final class Flzibf_Store {
 
-	const CPT_FORTBILDUNG = 'ibf_fortbildung';
-	const CPT_ANMELDUNG   = 'ibf_anmeldung';
+	const CPT_FORTBILDUNG = 'flzibf_fortbildung';
+	const CPT_ANMELDUNG   = 'flzibf_anmeldung';
 
-	const META_FORTBILDUNG_ID = '_flz_ibf_fortbildung_id';
-	const META_NAME           = '_flz_ibf_name';
-	const META_EMAIL          = '_flz_ibf_email';
-	const META_STATUS         = '_flz_ibf_status';
-	const META_FELDER         = '_flz_ibf_felder';
-	const META_PRIORITY       = '_flz_ibf_priority';
-	const META_TOKEN          = '_flz_ibf_token';
-	const META_CREATED        = '_flz_ibf_created';
-	const META_NACHRUECK      = '_flz_ibf_nachrueck';
-	const META_NOTIZ          = '_flz_ibf_notiz';
+	const META_FORTBILDUNG_ID = '_flzibf_fortbildung_id';
+	const META_NAME           = '_flzibf_name';
+	const META_EMAIL          = '_flzibf_email';
+	const META_STATUS         = '_flzibf_status';
+	const META_FELDER         = '_flzibf_felder';
+	const META_PRIORITY       = '_flzibf_priority';
+	const META_TOKEN          = '_flzibf_token';
+	const META_CREATED        = '_flzibf_created';
+	const META_NACHRUECK      = '_flzibf_nachrueck';
+	const META_NOTIZ          = '_flzibf_notiz';
 
-	const FELD_META_PREFIX = '_flz_ibf_feld_';
+	const FELD_META_PREFIX = '_flzibf_feld_';
 
-	const FMETA_DATUM          = '_flz_ibf_datum';
-	const FMETA_UHRZEIT        = '_flz_ibf_uhrzeit';
-	const FMETA_ORT            = '_flz_ibf_ort';
-	const FMETA_ZIELGRUPPE     = '_flz_ibf_zielgruppe';
-	const FMETA_ANMELDESCHLUSS = '_flz_ibf_anmeldeschluss';
-	const FMETA_KAPAZITAET     = '_flz_ibf_kapazitaet';
-	const FMETA_SICHTBAR       = '_flz_ibf_sichtbar';
-	const FMETA_FELDER         = '_flz_ibf_felder';
-	const FMETA_FIXIERT        = '_flz_ibf_fixiert';
-	const FMETA_ERINNERUNG     = '_flz_ibf_erinnerung_gesendet';
-	const FMETA_KATEGORIE      = '_flz_ibf_kategorie';
-	const FMETA_FARBE          = '_flz_ibf_farbe';
+	const FMETA_DATUM          = '_flzibf_datum';
+	const FMETA_UHRZEIT        = '_flzibf_uhrzeit';
+	const FMETA_ORT            = '_flzibf_ort';
+	const FMETA_ZIELGRUPPE     = '_flzibf_zielgruppe';
+	const FMETA_ANMELDESCHLUSS = '_flzibf_anmeldeschluss';
+	const FMETA_KAPAZITAET     = '_flzibf_kapazitaet';
+	const FMETA_SICHTBAR       = '_flzibf_sichtbar';
+	const FMETA_FELDER         = '_flzibf_felder';
+	const FMETA_FIXIERT        = '_flzibf_fixiert';
+	const FMETA_ERINNERUNG     = '_flzibf_erinnerung_gesendet';
+	const FMETA_KATEGORIE      = '_flzibf_kategorie';
+	const FMETA_FARBE          = '_flzibf_farbe';
 
 	/**
 	 * Fortbildung normalisiert laden.
@@ -54,19 +54,19 @@ final class Flz_Ibf_Store {
 		return array(
 			'id'              => $post_id,
 			// Titel sanitizen (Tags/Steuerzeichen raus) — schützt Mail-Betreff und Admin-Ausgabe.
-			'title'           => Flz_Ibf_Logic::clean_text( (string) $post->post_title ),
-			'datum'           => Flz_Ibf_Logic::normalize_date( (string) get_post_meta( $post_id, self::FMETA_DATUM, true ) ),
-			'uhrzeit'         => Flz_Ibf_Logic::clean_text( (string) get_post_meta( $post_id, self::FMETA_UHRZEIT, true ) ),
-			'ort'             => Flz_Ibf_Logic::clean_text( (string) get_post_meta( $post_id, self::FMETA_ORT, true ) ),
-			'zielgruppe'      => Flz_Ibf_Logic::clean_text( (string) get_post_meta( $post_id, self::FMETA_ZIELGRUPPE, true ) ),
-			'anmeldeschluss'  => Flz_Ibf_Logic::normalize_date( (string) get_post_meta( $post_id, self::FMETA_ANMELDESCHLUSS, true ) ),
+			'title'           => Flzibf_Logic::clean_text( (string) $post->post_title ),
+			'datum'           => Flzibf_Logic::normalize_date( (string) get_post_meta( $post_id, self::FMETA_DATUM, true ) ),
+			'uhrzeit'         => Flzibf_Logic::clean_text( (string) get_post_meta( $post_id, self::FMETA_UHRZEIT, true ) ),
+			'ort'             => Flzibf_Logic::clean_text( (string) get_post_meta( $post_id, self::FMETA_ORT, true ) ),
+			'zielgruppe'      => Flzibf_Logic::clean_text( (string) get_post_meta( $post_id, self::FMETA_ZIELGRUPPE, true ) ),
+			'anmeldeschluss'  => Flzibf_Logic::normalize_date( (string) get_post_meta( $post_id, self::FMETA_ANMELDESCHLUSS, true ) ),
 			'kapazitaet'      => $kap,
 			'sichtbar'        => (bool) get_post_meta( $post_id, self::FMETA_SICHTBAR, true ),
-			'felder'          => Flz_Ibf_Logic::sanitize_feld_defs( (array) get_post_meta( $post_id, self::FMETA_FELDER, true ) ),
+			'felder'          => Flzibf_Logic::sanitize_feld_defs( (array) get_post_meta( $post_id, self::FMETA_FELDER, true ) ),
 			'fixiert'         => (string) get_post_meta( $post_id, self::FMETA_FIXIERT, true ),
 			'erinnerung_gesendet' => (string) get_post_meta( $post_id, self::FMETA_ERINNERUNG, true ),
-			'kategorie'       => Flz_Ibf_Logic::sanitize_kategorie( (string) get_post_meta( $post_id, self::FMETA_KATEGORIE, true ) ),
-			'farbe'           => Flz_Ibf_Logic::sanitize_farbe( (string) get_post_meta( $post_id, self::FMETA_FARBE, true ) ),
+			'kategorie'       => Flzibf_Logic::sanitize_kategorie( (string) get_post_meta( $post_id, self::FMETA_KATEGORIE, true ) ),
+			'farbe'           => Flzibf_Logic::sanitize_farbe( (string) get_post_meta( $post_id, self::FMETA_FARBE, true ) ),
 		);
 	}
 
@@ -115,6 +115,7 @@ final class Flz_Ibf_Store {
 				'post_type'      => self::CPT_FORTBILDUNG,
 				'post_status'    => 'publish',
 				'posts_per_page' => -1,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query auf indiziertem meta_key (kleine fachliche Tabellen).
 				'meta_query'     => array(
 					array( 'key' => self::FMETA_SICHTBAR, 'value' => '1' ),
 				),
@@ -147,8 +148,8 @@ final class Flz_Ibf_Store {
 	 */
 	public static function count_active_anmeldungen( int $fortbildung_id ): int {
 		$total = 0;
-		foreach ( Flz_Ibf_Logic::statuses() as $s ) {
-			if ( Flz_Ibf_Logic::is_active_status( $s ) ) {
+		foreach ( Flzibf_Logic::statuses() as $s ) {
+			if ( Flzibf_Logic::is_active_status( $s ) ) {
 				$total += self::count_status( $fortbildung_id, $s );
 			}
 		}
@@ -159,17 +160,17 @@ final class Flz_Ibf_Store {
 	 * Fortbildung-Meta aus validierten Rohdaten speichern.
 	 */
 	public static function save_fortbildung( int $post_id, array $data ): void {
-		update_post_meta( $post_id, self::FMETA_DATUM, Flz_Ibf_Logic::normalize_date( (string) ( $data['datum'] ?? '' ) ) );
-		update_post_meta( $post_id, self::FMETA_UHRZEIT, Flz_Ibf_Logic::clean_text( (string) ( $data['uhrzeit'] ?? '' ) ) );
-		update_post_meta( $post_id, self::FMETA_ORT, Flz_Ibf_Logic::clean_text( (string) ( $data['ort'] ?? '' ) ) );
-		update_post_meta( $post_id, self::FMETA_ZIELGRUPPE, Flz_Ibf_Logic::clean_text( (string) ( $data['zielgruppe'] ?? '' ) ) );
-		update_post_meta( $post_id, self::FMETA_ANMELDESCHLUSS, Flz_Ibf_Logic::normalize_date( (string) ( $data['anmeldeschluss'] ?? '' ) ) );
+		update_post_meta( $post_id, self::FMETA_DATUM, Flzibf_Logic::normalize_date( (string) ( $data['datum'] ?? '' ) ) );
+		update_post_meta( $post_id, self::FMETA_UHRZEIT, Flzibf_Logic::clean_text( (string) ( $data['uhrzeit'] ?? '' ) ) );
+		update_post_meta( $post_id, self::FMETA_ORT, Flzibf_Logic::clean_text( (string) ( $data['ort'] ?? '' ) ) );
+		update_post_meta( $post_id, self::FMETA_ZIELGRUPPE, Flzibf_Logic::clean_text( (string) ( $data['zielgruppe'] ?? '' ) ) );
+		update_post_meta( $post_id, self::FMETA_ANMELDESCHLUSS, Flzibf_Logic::normalize_date( (string) ( $data['anmeldeschluss'] ?? '' ) ) );
 		update_post_meta( $post_id, self::FMETA_KAPAZITAET, max( 0, (int) ( $data['kapazitaet'] ?? 0 ) ) );
 		update_post_meta( $post_id, self::FMETA_SICHTBAR, ! empty( $data['sichtbar'] ) ? 1 : 0 );
-		update_post_meta( $post_id, self::FMETA_FELDER, Flz_Ibf_Logic::sanitize_feld_defs( (array) ( $data['felder'] ?? array() ) ) );
+		update_post_meta( $post_id, self::FMETA_FELDER, Flzibf_Logic::sanitize_feld_defs( (array) ( $data['felder'] ?? array() ) ) );
 		// Kategorie/Farbe (Vertrag ibf-wp-sync-v1 §12 v1.2): sanitized persistieren.
-		update_post_meta( $post_id, self::FMETA_KATEGORIE, Flz_Ibf_Logic::sanitize_kategorie( (string) ( $data['kategorie'] ?? '' ) ) );
-		update_post_meta( $post_id, self::FMETA_FARBE, Flz_Ibf_Logic::sanitize_farbe( (string) ( $data['farbe'] ?? '' ) ) );
+		update_post_meta( $post_id, self::FMETA_KATEGORIE, Flzibf_Logic::sanitize_kategorie( (string) ( $data['kategorie'] ?? '' ) ) );
+		update_post_meta( $post_id, self::FMETA_FARBE, Flzibf_Logic::sanitize_farbe( (string) ( $data['farbe'] ?? '' ) ) );
 	}
 
 	/**
@@ -189,9 +190,9 @@ final class Flz_Ibf_Store {
 			return 0;
 		}
 		update_post_meta( $id, self::META_FORTBILDUNG_ID, $fortbildung_id );
-		update_post_meta( $id, self::META_NAME, Flz_Ibf_Logic::clean_text( $name ) );
-		update_post_meta( $id, self::META_EMAIL, Flz_Ibf_Logic::normalize_email( $email ) );
-		update_post_meta( $id, self::META_STATUS, Flz_Ibf_Logic::STATUS_ANGEMELDET );
+		update_post_meta( $id, self::META_NAME, Flzibf_Logic::clean_text( $name ) );
+		update_post_meta( $id, self::META_EMAIL, Flzibf_Logic::normalize_email( $email ) );
+		update_post_meta( $id, self::META_STATUS, Flzibf_Logic::STATUS_ANGEMELDET );
 		update_post_meta( $id, self::META_FELDER, $felder );
 		// Zusatzfeld-Werte zusätzlich als eigene Meta-Zeilen spiegeln, damit
 		// WP_Query serverseitig nach Zusatzfeldern filtern und sortieren kann.
@@ -249,6 +250,7 @@ final class Flz_Ibf_Store {
 				'post_status'    => 'publish',
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query auf indiziertem meta_key (kleine fachliche Tabellen).
 				'meta_query'     => array(
 					array( 'key' => self::META_NOTIZ, 'compare' => '!=', 'value' => '' ),
 				),
@@ -256,7 +258,7 @@ final class Flz_Ibf_Store {
 		);
 		$tags = array();
 		foreach ( $q->posts as $id ) {
-			foreach ( Flz_Ibf_Logic::notiz_tags( (string) get_post_meta( (int) $id, self::META_NOTIZ, true ) ) as $tag ) {
+			foreach ( Flzibf_Logic::notiz_tags( (string) get_post_meta( (int) $id, self::META_NOTIZ, true ) ) as $tag ) {
 				$tags[ mb_strtolower( $tag ) ] = $tag;
 			}
 		}
@@ -302,13 +304,14 @@ final class Flz_Ibf_Store {
 				'post_status'    => 'publish',
 				'posts_per_page' => 1,
 				'fields'         => 'ids',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query auf indiziertem meta_key (kleine fachliche Tabellen).
 				'meta_query'     => array(
 					array( 'key' => self::META_FORTBILDUNG_ID, 'value' => $fortbildung_id ),
-					array( 'key' => self::META_EMAIL, 'value' => Flz_Ibf_Logic::normalize_email( $email ) ),
+					array( 'key' => self::META_EMAIL, 'value' => Flzibf_Logic::normalize_email( $email ) ),
 					array(
 						'key'     => self::META_STATUS,
 						'compare' => 'NOT IN',
-						'value'   => array( Flz_Ibf_Logic::STATUS_ABGEMELDET, Flz_Ibf_Logic::STATUS_KRANK ),
+						'value'   => array( Flzibf_Logic::STATUS_ABGEMELDET, Flzibf_Logic::STATUS_KRANK ),
 					),
 				),
 			)
@@ -329,6 +332,7 @@ final class Flz_Ibf_Store {
 				'post_status'    => 'publish',
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query auf indiziertem meta_key (kleine fachliche Tabellen).
 				'meta_query'     => array(
 					array( 'key' => self::META_TOKEN, 'value' => $token ),
 				),
@@ -354,6 +358,7 @@ final class Flz_Ibf_Store {
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
 				'no_found_rows'  => true,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query auf indiziertem meta_key (kleine fachliche Tabellen).
 				'meta_query'     => array(
 					array( 'key' => self::META_FORTBILDUNG_ID, 'value' => $fortbildung_id ),
 					array( 'key' => self::META_STATUS, 'value' => $status ),
@@ -368,7 +373,7 @@ final class Flz_Ibf_Store {
 	 */
 	public static function counts( int $fortbildung_id ): array {
 		$out = array();
-		foreach ( Flz_Ibf_Logic::statuses() as $s ) {
+		foreach ( Flzibf_Logic::statuses() as $s ) {
 			$out[ $s ] = self::count_status( $fortbildung_id, $s );
 		}
 		return $out;
@@ -411,6 +416,7 @@ final class Flz_Ibf_Store {
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
 			'no_found_rows'  => true,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query auf indiziertem meta_key (kleine fachliche Tabellen).
 			'meta_query'     => $meta_query,
 			'orderby'        => 'date',
 			'order'          => 'ASC',
@@ -495,7 +501,7 @@ final class Flz_Ibf_Store {
 			array_filter(
 				$items,
 				static function ( $an ) {
-					return Flz_Ibf_Logic::STATUS_WARTELISTE === $an['status'];
+					return Flzibf_Logic::STATUS_WARTELISTE === $an['status'];
 				}
 			)
 		);
@@ -521,26 +527,11 @@ final class Flz_Ibf_Store {
 			array_filter(
 				self::get_anmeldungen( $fortbildung_id ),
 				static function ( $an ) {
-					return '' !== $an['nachrueck'] && Flz_Ibf_Logic::STATUS_WARTELISTE === $an['status'];
+					return '' !== $an['nachrueck'] && Flzibf_Logic::STATUS_WARTELISTE === $an['status'];
 				}
 			)
 		);
 	}
 }
 
-if ( ! function_exists( 'is_wp_error' ) ) {
-	function is_wp_error( $thing ): bool {
-		return $thing instanceof WP_Error;
-	}
-}
-
-if ( ! class_exists( 'WP_Error' ) ) {
-	class WP_Error {
-		public $errors = array();
-		public function __construct( $code = '', $message = '' ) {
-			if ( '' !== $code ) {
-				$this->errors[ $code ] = $message;
-			}
-		}
-	}
-}
+// is_wp_error()/WP_Error existieren immer — das Plugin laeuft nur innerhalb von WordPress (Core-Polyfills per function_exists/class_exists sind im Review unzulaessig; Test-Stubs liegen in tests/bootstrap-stubs.php).

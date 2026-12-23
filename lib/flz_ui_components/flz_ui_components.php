@@ -43,14 +43,14 @@ if (!function_exists( 'flzlib_ui' )) {
 function flzlib_ui_components_register_assets(): void
 {
 	wp_register_style(
-        'flz-ui-components',
+        'flz-ibf-anmeldung',
         FLZLIB_UI_COMPONENTS_URL . 'assets/css/flz-ui-components.css',
         array(),
         FLZLIB_UI_COMPONENTS_VERSION
     );
 
 	wp_register_script(
-        'flz-ui-components',
+        'flz-ibf-anmeldung',
         FLZLIB_UI_COMPONENTS_URL . 'assets/js/flz-ui-components.js',
         array(),
         FLZLIB_UI_COMPONENTS_VERSION,
@@ -70,8 +70,8 @@ function flzlib_ui_components_enqueue_assets(): void
 	}
 
 	flzlib_ui_components_register_assets();
-	wp_enqueue_style('flz-ui-components');
-	wp_enqueue_script('flz-ui-components');
+	wp_enqueue_style('flz-ibf-anmeldung');
+	wp_enqueue_script('flz-ibf-anmeldung');
 	$enqueued = true;
 }
 
