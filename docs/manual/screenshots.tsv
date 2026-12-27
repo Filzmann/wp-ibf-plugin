@@ -1,0 +1,5 @@
+id	kategorie	zielgruppe	datei	beschreibung	synthetische_daten
+anmeldung	hauptansicht	nutzer	screenshots/anmeldung.png	Anmeldeformular für interne Fortbildungen mit synthetischen Demo-Daten	ja
+admin-fortbildungen	bedienung	admin	screenshots/admin-fortbildungen.png	Admin-Übersicht der Fortbildungen mit synthetischen Demo-Daten	ja
+admin-anmeldungen	admin	admin	screenshots/admin-anmeldungen.png	Admin-Ansicht der Fortbildungs-Anmeldungen mit synthetischen Demo-Daten	ja
+admin-einstellungen	admin	admin	screenshots/admin-einstellungen.png	Admin-Einstellungen der Fortbildungs-Anmeldung mit synthetischen Demo-Daten	ja
