@@ -26,3 +26,10 @@ All data stays on your own server; emails are sent via WordPress' own mail funct
 2. Create training courses under "Training courses" and configure the registration fields.
 3. Insert the shortcode `[ibf_anmeldung]` or the block `flz-ibf/anmeldung` on a page.
 4. Configure the email sender under "IBF Settings".
+
+== Screenshots ==
+
+1. Training courses in the back office (screenshot-1.png)
+2. Registrations in the back office (screenshot-2.png)
+3. Settings (screenshot-3.png)
+4. Public registration form (screenshot-4.png)

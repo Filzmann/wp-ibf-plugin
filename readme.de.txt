@@ -26,3 +26,10 @@ Alle Daten bleiben auf dem eigenen Server; E-Mails werden über die WordPress-ei
 2. Unter „Fortbildungen“ Kurse anlegen und die Anmeldefelder konfigurieren.
 3. Shortcode `[ibf_anmeldung]` oder Block `flz-ibf/anmeldung` auf einer Seite einfügen.
 4. Den E-Mail-Absender unter „IBF-Einstellungen“ konfigurieren.
+
+== Screenshots ==
+
+1. Fortbildungen im Backoffice (screenshot-1.png)
+2. Anmeldungen im Backoffice (screenshot-2.png)
+3. Einstellungen (screenshot-3.png)
+4. Öffentliches Anmeldeformular (screenshot-4.png)
