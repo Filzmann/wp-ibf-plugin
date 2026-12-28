@@ -24,6 +24,7 @@ Echtdaten.
 | PHP-Syntax und Smoke-Tests | `./scripts/check-fast` | grün (php -l, 3 Smoke-Dateien, diff --check) |
 | PHP-Line-Coverage / Baseline / Ziel 85 % | noch nicht gemessen (Phase 0, baseline=pending) | |
 | Reproduzierbarkeit und Archivinhalt | noch nicht gebaut (release_gate=blocked) | |
+| Acceptance-Prüffälle (alle Fälle, automatisiert via DDEV) | `bash scripts/check-acceptance --only flz_ibf_anmeldung` aus dem Workspace tagore-plugins (DDEV: ../tagore-local) | alle Fälle bestanden; vollständige Falliste in `docs/acceptance-cases.md` |
 
 ### Automatisierter DDEV-Integrationsnachweis vom 08. Dezember 2026
 
