@@ -27,47 +27,16 @@ final class Flzibf_Plugin {
 		if ( (bool) get_option( 'flzibf_legacy_prefix_migrated', false ) ) {
 			return;
 		}
-		global $wpdb;
 		if ( empty( $GLOBALS['wpdb'] ) ) {
 			return; // Test-/CLI-Kontext ohne Datenbank.
 		}
+		global $wpdb;
 
-		// Optionen: flz_ibf_% -> flzibf_%
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Migration: LIKE auf option_name.
-		$old_options = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM " . $wpdb->options . " WHERE option_name LIKE %s", $wpdb->esc_like( 'flz_ibf_' ) . '%' ) );
-		if ( is_array( $old_options ) ) {
-			foreach ( $old_options as $old_name ) {
-				$new_name = 'flzibf_' . substr( $old_name, strlen( 'flz_ibf_' ) );
-				if ( null !== get_option( $new_name, null ) ) {
-					delete_option( $old_name );
-					continue;
-				}
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Migration: Autoload-Wert auslesen.
-				$autoload = $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM " . $wpdb->options . " WHERE option_name = %s", $old_name ) );
-				update_option( $new_name, get_option( $old_name ), (string) $autoload );
-				delete_option( $old_name );
-			}
-		}
-
-		// Cron-Hooks: flz_ibf_* -> flzibf_*
-		$crons = get_option( 'cron' );
-		if ( is_array( $crons ) ) {
-			$changed = false;
-			foreach ( $crons as $timestamp => $hooks ) {
-				if ( ! is_array( $hooks ) ) {
-					continue;
-				}
-				foreach ( array_keys( $hooks ) as $hook ) {
-					if ( str_starts_with( $hook, 'flz_ibf_' ) ) {
-						$crons[ $timestamp ][ 'flzibf_' . substr( $hook, strlen( 'flz_ibf_' ) ) ] = $hooks[ $hook ];
-						unset( $crons[ $timestamp ][ $hook ] );
-						$changed = true;
-					}
-				}
-			}
-			if ( $changed ) {
-				update_option( 'cron', $crons );
-			}
+		// Optionen und Cron-Hooks: flz_ibf_* -> flzibf_* (zentral in flz_db_objects).
+		if ( class_exists( 'FlzlibPrefixMigration' ) ) {
+			$migration = new FlzlibPrefixMigration( 'flz_ibf_', 'flzibf_', 'flzibf_legacy_prefix_migrated' );
+			$migration->migrate_options();
+			$migration->migrate_cron_hooks();
 		}
 
 		// Post-Types: ibf_fortbildung/ibf_anmeldung -> flzibf_* (wp_posts.post_type)
@@ -96,7 +65,7 @@ final class Flzibf_Plugin {
 			'[ibf_anmeldung]', '[flzibf_anmeldung]', '%[ibf_anmeldung]%'
 		) );
 
-		// Rolle und Capability: ibf_verwalter/ibf_verwaltung -> flzibf_*
+		// Rolle und Capability: ibf_verwalter/ibf_verwaltung -> flzibf_* (eigene Namen, nicht präfix-basiert).
 		$roles_option = $wpdb->prefix . 'user_roles';
 		$roles = get_option( $roles_option );
 		if ( is_array( $roles ) ) {

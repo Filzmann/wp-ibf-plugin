@@ -37,7 +37,7 @@ if ( array() === $felder ) {
 	</p>
 	<p>
 		<label for="flz-ibf-farbe"><?php esc_html_e( 'Farbe', 'flz-ibf-anmeldung' ); ?></label>
-		<input type="color" id="flz-ibf-farbe" name="flzibf_meta[farbe]" value="<?php echo esc_attr( $fortbildung['farbe'] ?? '' ? $fortbildung['farbe'] : '#cccccc' ); ?>" />
+		<input type="color" id="flz-ibf-farbe" name="flzibf_meta[farbe]" value="<?php echo esc_attr( ! empty( $fortbildung['farbe'] ) ? $fortbildung['farbe'] : '#cccccc' ); ?>" />
 		<span class="description"><?php esc_html_e( 'Kennfarbe für die Fortbildung (wird mit Nextcloud synchronisiert).', 'flz-ibf-anmeldung' ); ?></span>
 	</p>
 	<p>

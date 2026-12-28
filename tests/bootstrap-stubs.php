@@ -604,3 +604,42 @@ if ( ! function_exists( 'register_rest_route' ) ) {
 if ( ! function_exists( 'wp_parse_url' ) ) {
 	function wp_parse_url( $url, $component = -1 ) { return parse_url( (string) $url, $component ); }
 }
+
+if ( ! function_exists( 'flzlib_log_error' ) ) {
+	function flzlib_log_error( Throwable $e, string $slug, string $ctx ): void {}
+}
+if ( ! function_exists( 'flzlib_operation_error' ) ) {
+	function flzlib_operation_error( Throwable $e, string $op, string $slug ): Throwable { return $e; }
+}
+if ( ! function_exists( 'flzlib_dependencies_available' ) ) {
+	function flzlib_dependencies_available( string $min_db, string $min_ui ): bool {
+		return defined( 'FLZLIB_DB_OBJECTS_VERSION' )
+			&& version_compare( FLZLIB_DB_OBJECTS_VERSION, $min_db, '>=' )
+			&& class_exists( 'flzlib_db_objects\\FlzlibDbObject' )
+			&& defined( 'FLZLIB_UI_COMPONENTS_VERSION' )
+			&& version_compare( FLZLIB_UI_COMPONENTS_VERSION, $min_ui, '>=' )
+			&& function_exists( 'flzlib_ui' );
+	}
+}
+if ( ! function_exists( 'flzlib_clamp_int' ) ) {
+	function flzlib_clamp_int( int $v, int $min, int $max ): int { return max( $min, min( $max, $v ) ); }
+}
+if ( ! function_exists( 'flzlib_clamped_int_option' ) ) {
+	function flzlib_clamped_int_option( string $o, int $d, int $min, int $max ): int { return flzlib_clamp_int( absint( get_option( $o, $d ) ), $min, $max ); }
+}
+if ( ! function_exists( 'flzlib_ui_assert_admin_request' ) ) {
+	function flzlib_ui_assert_admin_request( string $cap, string $td, string $nonce ): void {
+		if ( ! current_user_can( $cap ) ) { wp_die( 'Keine Berechtigung.' ); }
+		$m = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		if ( 'post' === $m ) { check_admin_referer( $nonce ); }
+	}
+}
+if ( ! function_exists( 'flzlib_ui_assert_csv_export_request' ) ) {
+	function flzlib_ui_assert_csv_export_request( string $cap, string $td, string $nonce ): void {
+		if ( ! current_user_can( $cap ) ) { wp_die( 'Keine Berechtigung.' ); }
+		check_admin_referer( $nonce );
+	}
+}
+if ( ! function_exists( 'flzlib_ui_render_admin_error' ) ) {
+	function flzlib_ui_render_admin_error( Throwable $e, string $slug, string $ctx, string $td ): void {}
+}
