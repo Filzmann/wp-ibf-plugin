@@ -163,7 +163,7 @@ final class Flzibf_Sync_Rest {
 			'body'   => array(
 				'ok'       => true,
 				'contract' => 'ibf-wp-sync-v1',
-				'payload'  => Flzibf_Sync::full_payload(),
+				'payload'  => Flzibf_Sync_Core::full_payload(),
 			),
 		);
 	}
@@ -249,7 +249,7 @@ final class Flzibf_Sync_Rest {
 		switch ( $event ) {
 			case 'sync.ack':
 				$id = absint( $payload['wp_anmeldung_id'] ?? 0 );
-				if ( ! $id || ! Flzibf_Sync::ack_anmeldung( $id ) ) {
+				if ( ! $id || ! Flzibf_Sync_Core::ack_anmeldung( $id ) ) {
 					return self::fail( 404, 'unknown_reference' );
 				}
 				return null;
@@ -281,11 +281,11 @@ final class Flzibf_Sync_Rest {
 			case 'fortbildung.deleted':
 				$id = absint( $payload['wp_post_id'] ?? 0 );
 				if ( $id && Flzibf_Store::get_fortbildung( $id ) ) {
-					Flzibf_Sync::$suppress_dispatch = true;
+					Flzibf_Sync_Core::$suppress_dispatch = true;
 					try {
 						wp_delete_post( $id, true );
 					} finally {
-						Flzibf_Sync::$suppress_dispatch = false;
+						Flzibf_Sync_Core::$suppress_dispatch = false;
 					}
 				} elseif ( $id ) {
 					return self::fail( 404, 'unknown_reference' );
@@ -305,7 +305,7 @@ final class Flzibf_Sync_Rest {
 				// LWW: nur anwenden, wenn das Event neuer ist als der Datensatz.
 				$post = get_post( $id );
 				$updated_at = (string) ( $payload['updated_at'] ?? '' );
-				if ( '' !== $updated_at && strtotime( $updated_at ) <= Flzibf_Sync::post_modified_utc( $post ) ) {
+				if ( '' !== $updated_at && strtotime( $updated_at ) <= Flzibf_Sync_Core::post_modified_utc( $post ) ) {
 					return null; // älterer Stand — LWW verwirft das Feld (UTC-Vergleich via post_modified_gmt).
 				}
 				Flzibf_Store::set_status( $id, $status );
@@ -329,7 +329,7 @@ final class Flzibf_Sync_Rest {
 	 * WP-Post für eine NC-erzeugte Fortbildung anlegen (Echo-Dispatch unterdrückt).
 	 */
 	private static function insert_fortbildung_post( string $title, string $kurzbeschreibung ): int {
-		Flzibf_Sync::$suppress_dispatch = true;
+		Flzibf_Sync_Core::$suppress_dispatch = true;
 		try {
 			$new_id = wp_insert_post(
 				array(
@@ -341,7 +341,7 @@ final class Flzibf_Sync_Rest {
 				true
 			);
 		} finally {
-			Flzibf_Sync::$suppress_dispatch = false;
+			Flzibf_Sync_Core::$suppress_dispatch = false;
 		}
 		if ( is_wp_error( $new_id ) || ! $new_id ) {
 			return 0;
@@ -356,7 +356,7 @@ final class Flzibf_Sync_Rest {
 	private static function apply_fortbildung_payload( int $post_id, array $payload, bool $force = false ): void {
 		$post = get_post( $post_id );
 		$updated_at = (string) ( $payload['updated_at'] ?? '' );
-		if ( ! $force && '' !== $updated_at && $post && strtotime( $updated_at ) <= Flzibf_Sync::post_modified_utc( $post ) ) {
+		if ( ! $force && '' !== $updated_at && $post && strtotime( $updated_at ) <= Flzibf_Sync_Core::post_modified_utc( $post ) ) {
 			return; // älterer Stand — LWW (UTC-Vergleich via post_modified_gmt).
 		}
 		$update = array( 'ID' => $post_id );
@@ -369,11 +369,11 @@ final class Flzibf_Sync_Rest {
 			$update['post_content'] = function_exists( 'wp_kses_post' ) ? wp_kses_post( $content ) : $content;
 		}
 		if ( count( $update ) > 1 ) {
-			Flzibf_Sync::$suppress_dispatch = true;
+			Flzibf_Sync_Core::$suppress_dispatch = true;
 			try {
 				wp_update_post( $update );
 			} finally {
-				Flzibf_Sync::$suppress_dispatch = false;
+				Flzibf_Sync_Core::$suppress_dispatch = false;
 			}
 		}
 		Flzibf_Store::save_fortbildung(
@@ -420,7 +420,7 @@ final class Flzibf_Sync_Rest {
 	 * Event-Idempotenz: bereits verarbeitete event_id?
 	 */
 	public static function event_seen( string $event_id ): bool {
-		$seen = get_option( Flzibf_Sync::EVENTS_OPTION, array() );
+		$seen = get_option( Flzibf_Sync_Core::EVENTS_OPTION, array() );
 		return is_array( $seen ) && in_array( $event_id, $seen, true );
 	}
 
@@ -428,11 +428,11 @@ final class Flzibf_Sync_Rest {
 	 * event_id als verarbeitet markieren (max. 500 Einträge).
 	 */
 	public static function mark_event_seen( string $event_id ): void {
-		$seen   = get_option( Flzibf_Sync::EVENTS_OPTION, array() );
+		$seen   = get_option( Flzibf_Sync_Core::EVENTS_OPTION, array() );
 		$seen[] = $event_id;
 		if ( count( $seen ) > 500 ) {
 			$seen = array_slice( $seen, -500 );
 		}
-		update_option( Flzibf_Sync::EVENTS_OPTION, $seen );
+		update_option( Flzibf_Sync_Core::EVENTS_OPTION, $seen );
 	}
 }

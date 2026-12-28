@@ -66,7 +66,7 @@ twp_test( 'Frontend-Karte + List-Table + Mailer: Datums-Anzeige deutsch', functi
 } );
 
 twp_test( 'Sync-Admin: Testergebnis/Erstsync-Zeitstempel werden deutsch angezeigt', function () use ( $root ) {
-	$sync = implode( "\n", array_map( 'file_get_contents', array_merge( glob( $root . '/includes/class-flzibf-sync.php' ), (function () use ( $root ) { $f = array_merge( glob( $root . '/includes/trait-flzibf-sync-*.php' ), glob( $root . '/backend/trait-flzibf-sync-*.php' ), glob( $root . '/templates/admin-sync.php' ) ); usort( $f, static fn( $a, $b ) => basename( $a ) <=> basename( $b ) ); return $f; })() ) ) );
+	$sync = implode( "\n", array_map( 'file_get_contents', array_merge( glob( $root . '/includes/class-flzibf-sync.php' ), (function () use ( $root ) { $f = array_merge( array( $root . '/includes/class-flzibf-sync-core.php', $root . '/backend/class-flzibf-sync-admin.php' ), glob( $root . '/templates/admin-sync.php' ) ); usort( $f, static fn( $a, $b ) => basename( $a ) <=> basename( $b ) ); return $f; })() ) ) );
 	ok( ! preg_match( '/esc_html\(\s*\(string\)\s*\$test\[\'at\'\]\s*\)/', $sync ), 'sync: roher test[at] darf nicht mehr ausgegeben werden' );
 	ok( ! preg_match( '/esc_html\(\s*\(string\)\s*\$initial\[\'at\'\]\s*\)/', $sync ), 'sync: roher initial[at] darf nicht mehr ausgegeben werden' );
 	ok( substr_count( $sync, 'anzeige_datetime' ) >= 2, 'sync: anzeige_datetime muss für test[at] und initial[at] genutzt werden' );
@@ -76,7 +76,7 @@ twp_test( 'Sync-Admin: Testergebnis/Erstsync-Zeitstempel werden deutsch angezeig
 twp_test( 'Datums-Inputs haben Platzhalter tt.mm.jjjj (Wert bleibt ISO)', function () use ( $root ) {
 	$meta = (string) file_get_contents( $root . '/templates/admin-fortbildung-meta.php' );
 	eq( 2, substr_count( $meta, 'placeholder="tt.mm.jjjj"' ), 'admin-fortbildung-meta: Datum + Anmeldeschluss brauchen placeholder="tt.mm.jjjj"' );
-	$sync = implode( "\n", array_map( 'file_get_contents', array_merge( glob( $root . '/includes/class-flzibf-sync.php' ), (function () use ( $root ) { $f = array_merge( glob( $root . '/includes/trait-flzibf-sync-*.php' ), glob( $root . '/backend/trait-flzibf-sync-*.php' ), glob( $root . '/templates/admin-sync.php' ) ); usort( $f, static fn( $a, $b ) => basename( $a ) <=> basename( $b ) ); return $f; })() ) ) );
+	$sync = implode( "\n", array_map( 'file_get_contents', array_merge( glob( $root . '/includes/class-flzibf-sync.php' ), (function () use ( $root ) { $f = array_merge( array( $root . '/includes/class-flzibf-sync-core.php', $root . '/backend/class-flzibf-sync-admin.php' ), glob( $root . '/templates/admin-sync.php' ) ); usort( $f, static fn( $a, $b ) => basename( $a ) <=> basename( $b ) ); return $f; })() ) ) );
 	ok( str_contains( $sync, 'placeholder="tt.mm.jjjj"' ), 'render_termin_row: Termin-Datum braucht placeholder="tt.mm.jjjj"' );
 } );
 

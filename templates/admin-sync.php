@@ -2,7 +2,7 @@
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Template: Top-Level-Variablen landen per include() im Methoden-Scope des Aufrufs, nie im globalen Scope.
 /**
  * Sync-Adminseite: Nextcloud-Verbindung, Health-Status, Erstsync und Versandstatus.
- * Wird aus Flzibf_Sync::render_admin_page() inkludiert; self:: bezieht sich auf Flzibf_Sync.
+ * Wird aus Flzibf_Sync_Admin::render_admin_page() inkludiert; self:: bezieht sich auf Flzibf_Sync_Admin.
  *
  * @var int    $gekoppelt
  * @var string $nc_url
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 
 			<h2><?php echo esc_html__( 'Nextcloud-Verbindung', 'flz-ibf-anmeldung' ); ?></h2>
 			<form method="post" action="">
-				<?php wp_nonce_field( self::NONCE_SYNC, '_wpnonce_sync' ); ?>
+				<?php wp_nonce_field( Flzibf_Sync_Core::NONCE_SYNC, '_wpnonce_sync' ); ?>
 				<input type="hidden" name="flzibf_sync_save" value="1">
 				<table class="form-table" role="presentation">
 					<tr>
@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 					</tr>
 					<tr>
 						<th scope="row"><label for="flzibf_sync_retention_tage"><?php echo esc_html__( 'Pufferfrist PB-Daten in WP (Tage)', 'flz-ibf-anmeldung' ); ?></label></th>
-						<td><input type="number" min="1" max="90" id="flzibf_sync_retention_tage" name="<?php echo esc_attr( self::OPTION_RETENTION_TAGE ); ?>" value="<?php echo esc_attr( (string) $retention ); ?>"> <?php echo esc_html__( 'Bei NC-Ausfall; danach Löschung mit Log. Maximal 90 Tage.', 'flz-ibf-anmeldung' ); ?></td>
+						<td><input type="number" min="1" max="90" id="flzibf_sync_retention_tage" name="<?php echo esc_attr( Flzibf_Sync_Core::OPTION_RETENTION_TAGE ); ?>" value="<?php echo esc_attr( (string) $retention ); ?>"> <?php echo esc_html__( 'Bei NC-Ausfall; danach Löschung mit Log. Maximal 90 Tage.', 'flz-ibf-anmeldung' ); ?></td>
 					</tr>
 				</table>
 				<p class="submit">
@@ -56,7 +56,7 @@ defined( 'ABSPATH' ) || exit;
 				(<?php echo esc_html__( 'letzter Check:', 'flz-ibf-anmeldung' ); ?> <?php echo esc_html( $health_at ); ?>)
 			</p>
 			<form method="post" action="">
-				<?php wp_nonce_field( self::NONCE_TEST, '_wpnonce_test' ); ?>
+				<?php wp_nonce_field( Flzibf_Sync_Core::NONCE_TEST, '_wpnonce_test' ); ?>
 				<input type="hidden" name="flzibf_sync_test" value="1">
 				<p class="submit"><button type="submit" class="button"><?php echo esc_html__( 'Verbindung testen', 'flz-ibf-anmeldung' ); ?></button>
 				<?php if ( ! empty( $test['at'] ) ) : ?>
@@ -66,7 +66,7 @@ defined( 'ABSPATH' ) || exit;
 
 			<h2><?php echo esc_html__( 'Initialer Vollabgleich (Erstsync)', 'flz-ibf-anmeldung' ); ?></h2>
 			<form method="post" action="">
-				<?php wp_nonce_field( self::NONCE_INITIAL, '_wpnonce_initial' ); ?>
+				<?php wp_nonce_field( Flzibf_Sync_Core::NONCE_INITIAL, '_wpnonce_initial' ); ?>
 				<input type="hidden" name="flzibf_sync_initial" value="1">
 				<p class="submit"><button type="submit" class="button"><?php echo esc_html__( 'Initialen Vollabgleich an Nextcloud senden (sync.initial)', 'flz-ibf-anmeldung' ); ?></button></p>
 			</form>
@@ -90,6 +90,6 @@ defined( 'ABSPATH' ) || exit;
 			<ul>
 				<li><?php echo esc_html__( 'Healthcheck:', 'flz-ibf-anmeldung' ); ?> <?php echo ! empty( $health['ok'] ) ? esc_html__( 'bestanden', 'flz-ibf-anmeldung' ) : esc_html__( 'nicht bestanden', 'flz-ibf-anmeldung' ); ?> (<?php echo esc_html( $health_at ); ?>)</li>
 				<li><?php echo esc_html__( 'Letzter Versand:', 'flz-ibf-anmeldung' ); ?> <?php echo esc_html( (string) ( $last['code'] ?? '—' ) ); ?> (HTTP <?php echo esc_html( (string) ( $last['http'] ?? 0 ) ); ?>)</li>
-				<li><?php echo esc_html__( 'Formular:', 'flz-ibf-anmeldung' ); ?> <?php echo self::formular_offen() ? esc_html__( 'offen', 'flz-ibf-anmeldung' ) : esc_html__( 'geschlossen (NC nicht erreichbar)', 'flz-ibf-anmeldung' ); ?></li>
+				<li><?php echo esc_html__( 'Formular:', 'flz-ibf-anmeldung' ); ?> <?php echo Flzibf_Sync_Core::formular_offen() ? esc_html__( 'offen', 'flz-ibf-anmeldung' ) : esc_html__( 'geschlossen (NC nicht erreichbar)', 'flz-ibf-anmeldung' ); ?></li>
 			</ul>
 		</div>

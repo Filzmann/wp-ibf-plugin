@@ -2,10 +2,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-trait Flzibf_Sync_Backend_Trait
+final class Flzibf_Sync_Admin
 {
-	private static function maybe_closed( $output ) {
-		if ( self::formular_offen() ) {
+	public static function maybe_closed( $output ) {
+		if ( Flzibf_Sync_Core::formular_offen() ) {
 			return $output;
 		}
 		return '<p class="flz-ibf-notice flz-ibf-notice-closed">'
@@ -37,7 +37,7 @@ trait Flzibf_Sync_Backend_Trait
 	 */
 	public static function render_termine_meta_box( $post ): void {
 		$post_id = (int) ( is_object( $post ) ? $post->ID : $post );
-		wp_nonce_field( self::NONCE_TERMINE_META, '_wpnonce_termine' );
+		wp_nonce_field( Flzibf_Sync_Core::NONCE_TERMINE_META, '_wpnonce_termine' );
 		$termine = Flzibf_Termine::get( $post_id );
 		// Sichtbarer Tastatur-Fokus (WCAG 2.4.7) für alle Bedienelemente der Box.
 		echo '<style>.flz-ibf-termin-row input:focus-visible,.flz-ibf-termin-row button:focus-visible,#flz-ibf-termin-add:focus-visible{outline:3px solid #2271b1;outline-offset:2px;}</style>';
@@ -55,9 +55,9 @@ trait Flzibf_Sync_Backend_Trait
 		echo '</div>';
 		$prev = (string) get_post_meta( $post_id, Flzibf_Termine::META_TERMINE_PREV, true );
 		if ( '' !== $prev ) {
-			echo '<p><a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=flzibf_termine_undo&post_id=' . $post_id ), self::NONCE_TERMINE_UNDO ) ) . '">' . esc_html__( 'Änderung rückgängig machen', 'flz-ibf-anmeldung' ) . '</a></p>';
+			echo '<p><a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=flzibf_termine_undo&post_id=' . $post_id ), Flzibf_Sync_Core::NONCE_TERMINE_UNDO ) ) . '">' . esc_html__( 'Änderung rückgängig machen', 'flz-ibf-anmeldung' ) . '</a></p>';
 		}
-		echo '<p><a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=flzibf_termine_csv&post_id=' . $post_id ), self::NONCE_TERMINE_CSV ) ) . '">' . esc_html__( 'Terminblöcke als CSV exportieren', 'flz-ibf-anmeldung' ) . '</a></p>';
+		echo '<p><a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=flzibf_termine_csv&post_id=' . $post_id ), Flzibf_Sync_Core::NONCE_TERMINE_CSV ) ) . '">' . esc_html__( 'Terminblöcke als CSV exportieren', 'flz-ibf-anmeldung' ) . '</a></p>';
 	}
 
 	/**
@@ -96,7 +96,7 @@ trait Flzibf_Sync_Backend_Trait
 			return;
 		}
 		$nonce = isset( $_POST['_wpnonce_termine'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce_termine'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, self::NONCE_TERMINE_META ) ) {
+		if ( ! wp_verify_nonce( $nonce, Flzibf_Sync_Core::NONCE_TERMINE_META ) ) {
 			return;
 		}
 		if ( isset( $_POST['flzibf_termine_rows'] ) && is_array( $_POST['flzibf_termine_rows'] ) ) {
@@ -130,7 +130,7 @@ trait Flzibf_Sync_Backend_Trait
 	 */
 	public static function handle_termine_undo(): void {
 		$post_id = absint( wp_unslash( $_GET['post_id'] ?? 0 ) );
-		check_admin_referer( self::NONCE_TERMINE_UNDO );
+		check_admin_referer( Flzibf_Sync_Core::NONCE_TERMINE_UNDO );
 		if ( $post_id > 0 && current_user_can( Flzibf_Capabilities::CAP ) && Flzibf_Store::CPT_FORTBILDUNG === get_post_type( $post_id ) ) {
 			Flzibf_Termine::undo( $post_id );
 		}
@@ -168,7 +168,7 @@ trait Flzibf_Sync_Backend_Trait
 			__( 'WP↔NC Sync', 'flz-ibf-anmeldung' ),
 			__( 'WP↔NC Sync', 'flz-ibf-anmeldung' ),
 			Flzibf_Capabilities::CAP,
-			self::PAGE_SLUG,
+			Flzibf_Sync_Core::PAGE_SLUG,
 			array( __CLASS__, 'render_admin_page' )
 		);
 	}
@@ -181,7 +181,7 @@ trait Flzibf_Sync_Backend_Trait
 		// verifizieren die Nonce erneut vor jeder Schreibaktion.
 		if ( 'POST' === ( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) ) {
 			$nonce = isset( $_POST['_wpnonce_sync'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce_sync'] ) ) : '';
-			if ( ! wp_verify_nonce( $nonce, self::NONCE_SYNC ) ) {
+			if ( ! wp_verify_nonce( $nonce, Flzibf_Sync_Core::NONCE_SYNC ) ) {
 				return;
 			}
 		}
@@ -202,18 +202,18 @@ trait Flzibf_Sync_Backend_Trait
 	 * @param array{type: string, text: string} $notice
 	 */
 	public static function set_notice( array $notice ): void {
-		update_option( self::OPTION_NOTICE, $notice );
+		update_option( Flzibf_Sync_Core::OPTION_NOTICE, $notice );
 	}
 
 	/**
 	 * admin_notices: gespeicherte Sync-Notice einmalig ausgeben und entfernen.
 	 */
 	public static function render_admin_notices(): void {
-		$notice = get_option( self::OPTION_NOTICE, array() );
+		$notice = get_option( Flzibf_Sync_Core::OPTION_NOTICE, array() );
 		if ( ! is_array( $notice ) || empty( $notice['type'] ) || empty( $notice['text'] ) ) {
 			return;
 		}
-		delete_option( self::OPTION_NOTICE );
+		delete_option( Flzibf_Sync_Core::OPTION_NOTICE );
 		$map   = array( 'success' => 'notice-success', 'error' => 'notice-error' );
 		$class = $map[ $notice['type'] ] ?? 'notice-info';
 		printf(
@@ -231,7 +231,7 @@ trait Flzibf_Sync_Backend_Trait
 			return;
 		}
 		$nonce = isset( $_POST['_wpnonce_sync'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce_sync'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, self::NONCE_SYNC ) ) {
+		if ( ! wp_verify_nonce( $nonce, Flzibf_Sync_Core::NONCE_SYNC ) ) {
 			return;
 		}
 		update_option( Flzibf_Sync_Client::OPTION_GEKOPPELT, ! empty( $_POST['flzibf_sync_gekoppelt'] ) ? 1 : 0 );
@@ -251,8 +251,8 @@ trait Flzibf_Sync_Backend_Trait
 		if ( ! empty( $_POST['flzibf_sync_secret'] ) ) {
 			update_option( 'flzibf_sync_secret', sanitize_text_field( sanitize_text_field( wp_unslash( $_POST['flzibf_sync_secret'] ) ) ) );
 		}
-		$tage = isset( $_POST[ self::OPTION_RETENTION_TAGE ] ) ? absint( wp_unslash( $_POST[ self::OPTION_RETENTION_TAGE ] ) ) : self::DEFAULT_RETENTION;
-		update_option( self::OPTION_RETENTION_TAGE, max( 1, min( 90, $tage ) ) );
+		$tage = isset( $_POST[ Flzibf_Sync_Core::OPTION_RETENTION_TAGE ] ) ? absint( wp_unslash( $_POST[ Flzibf_Sync_Core::OPTION_RETENTION_TAGE ] ) ) : Flzibf_Sync_Core::DEFAULT_RETENTION;
+		update_option( Flzibf_Sync_Core::OPTION_RETENTION_TAGE, max( 1, min( 90, $tage ) ) );
 		// Nach Aktivierung Healthcheck sofort ausführen.
 		if ( Flzibf_Sync_Client::is_coupled() ) {
 			Flzibf_Sync_Client::healthcheck();
@@ -276,12 +276,12 @@ trait Flzibf_Sync_Backend_Trait
 			return;
 		}
 		$nonce = isset( $_POST['_wpnonce_initial'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce_initial'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, self::NONCE_INITIAL ) ) {
+		if ( ! wp_verify_nonce( $nonce, Flzibf_Sync_Core::NONCE_INITIAL ) ) {
 			return;
 		}
-		$result = self::push_initial();
+		$result = Flzibf_Sync_Core::push_initial();
 		update_option(
-			self::OPTION_INITIAL_RESULT,
+			Flzibf_Sync_Core::OPTION_INITIAL_RESULT,
 			array(
 				'ok'             => (bool) $result['ok'],
 				'code'           => (string) $result['code'],
@@ -328,12 +328,12 @@ trait Flzibf_Sync_Backend_Trait
 			return;
 		}
 		$nonce = isset( $_POST['_wpnonce_test'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce_test'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, self::NONCE_TEST ) ) {
+		if ( ! wp_verify_nonce( $nonce, Flzibf_Sync_Core::NONCE_TEST ) ) {
 			return;
 		}
 		$ok = Flzibf_Sync_Client::healthcheck();
 		update_option(
-			self::OPTION_TEST_RESULT,
+			Flzibf_Sync_Core::OPTION_TEST_RESULT,
 			array(
 				'ok' => $ok,
 				'at' => gmdate( 'c' ),
@@ -356,7 +356,7 @@ trait Flzibf_Sync_Backend_Trait
 		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
 			wp_die( esc_html__( 'Fehlende Berechtigung.', 'flz-ibf-anmeldung' ) );
 		}
-		check_admin_referer( self::NONCE_TERMINE_CSV );
+		check_admin_referer( Flzibf_Sync_Core::NONCE_TERMINE_CSV );
 		$post_id = absint( $_GET['post_id'] ?? 0 );
 		if ( ! $post_id || ! Flzibf_Store::get_fortbildung( $post_id ) ) {
 			wp_die( esc_html__( 'Unbekannte Fortbildung.', 'flz-ibf-anmeldung' ) );
@@ -382,9 +382,9 @@ trait Flzibf_Sync_Backend_Trait
 		$nc_url    = esc_attr( (string) get_option( Flzibf_Sync_Client::OPTION_NC_URL, '' ) );
 		$health    = get_option( Flzibf_Sync_Client::OPTION_HEALTH, array() );
 		$last      = get_option( Flzibf_Sync_Client::OPTION_LAST_RESULT, array() );
-		$initial   = get_option( self::OPTION_INITIAL_RESULT, array() );
-		$test      = get_option( self::OPTION_TEST_RESULT, array() );
-		$retention = self::retention_tage();
+		$initial   = get_option( Flzibf_Sync_Core::OPTION_INITIAL_RESULT, array() );
+		$test      = get_option( Flzibf_Sync_Core::OPTION_TEST_RESULT, array() );
+		$retention = Flzibf_Sync_Core::retention_tage();
 		$health_at = ! empty( $health['at'] ) ? gmdate( 'd.m.Y H:i:s', (int) $health['at'] ) . ' UTC' : '—';
 		include FLZIBF_ANMELDUNG_DIR . 'templates/admin-sync.php';
 	}

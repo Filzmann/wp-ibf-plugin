@@ -2,46 +2,34 @@
 
 defined( 'ABSPATH' ) || exit;
 
-trait Flzibf_Sync_Core_Trait
+final class Flzibf_Sync_Core
 {
+	const OPTION_RETENTION_TAGE = 'flzibf_sync_retention_tage';
+	const OPTION_PSEUDO_LOG     = 'flzibf_sync_pseudonymized_log';
+	const OPTION_PURGE_LOG      = 'flzibf_sync_purge_log';
+	const DEFAULT_RETENTION     = 30;
+	const NONCE_SYNC            = 'flzibf_sync_save';
+	const NONCE_INITIAL         = 'flzibf_sync_initial';
+	const NONCE_TEST            = 'flzibf_sync_test';
+	const NONCE_TERMINE_CSV     = 'flzibf_termine_csv';
+	const NONCE_TERMINE_META    = 'flzibf_termine_meta';
+	const HOOK_HEALTH           = 'flzibf_health_cron';
+	const SCHEDULE_HEALTH       = 'flzibf_health';
+	const LOCK_HEALTH           = 'flzibf_health_lock';
+	const NONCE_TERMINE_UNDO    = 'flzibf_termine_undo';
+	const PAGE_SLUG             = 'flzibf_sync';
+	const EVENTS_OPTION         = 'flzibf_sync_events_seen';
+	const OPTION_INITIAL_RESULT = 'flzibf_sync_initial_result';
+	const OPTION_TEST_RESULT    = 'flzibf_sync_test_result';
+	const OPTION_NOTICE         = 'flzibf_sync_notice';
+
+
 	/**
-	 * Hooks registrieren (läuft nach Flzibf_Plugin::boot).
+	 * Unterdrückt den Event-Versand (Echo-Schleife), während ein Event des
+	 * Rückkanals (NC→WP) lokal angewendet wird.
 	 */
-	public static function register(): void {
-		// Event-Versand WP→NC.
-		add_action( 'save_post', array( __CLASS__, 'on_save_post' ), 20, 1 );
-		add_action( 'delete_post', array( __CLASS__, 'on_delete_post' ), 20, 1 );
+	public static bool $suppress_dispatch = false;
 
-		// Rückkanal NC→WP (signierte REST-Endpunkte).
-		add_action( 'rest_api_init', array( 'Flzibf_Sync_Rest', 'register_routes' ) );
-
-		// Koppelungsmodus: Formular schließen/öffnen.
-		add_action( 'admin_post_' . Flzibf_Frontend::ACTION_SUBMIT, array( __CLASS__, 'guard_submit' ), 1 );
-		add_action( 'admin_post_nopriv_' . Flzibf_Frontend::ACTION_SUBMIT, array( __CLASS__, 'guard_submit' ), 1 );
-		add_filter( 'do_shortcode_tag', array( __CLASS__, 'filter_shortcode_output' ), 10, 4 );
-		add_filter( 'render_block_flz-ibf/anmeldung', array( __CLASS__, 'filter_block_output' ), 10, 1 );
-
-		// Healthcheck-Cron: eigenes 5-Minuten-Schedule + Event (Handler prüft
-		// selbst, ob gekoppelt ist; geplant wird bei Aktivierung und per
-		// admin_init-Fallback, falls das Event fehlt).
-		add_filter( 'cron_schedules', array( __CLASS__, 'filter_cron_schedules' ) );
-		add_action( self::HOOK_HEALTH, array( __CLASS__, 'cron_healthcheck' ) );
-
-		// Tägliche Wartung: Healthcheck + Pufferfrist (additiv zum bestehenden Cron-Hook).
-		add_action( 'flzibf_erinnerung_cron', array( __CLASS__, 'daily_maintenance' ) );
-
-		if ( is_admin() ) {
-			add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
-			add_action( 'admin_init', array( __CLASS__, 'handle_admin_requests' ) );
-			add_action( 'admin_notices', array( __CLASS__, 'render_admin_notices' ) );
-			add_action( 'admin_post_flzibf_termine_csv', array( __CLASS__, 'handle_termine_csv' ) );
-			add_action( 'admin_post_flzibf_termine_undo', array( __CLASS__, 'handle_termine_undo' ) );
-			add_action( 'add_meta_boxes', array( __CLASS__, 'add_termine_meta_box' ) );
-			add_action( 'save_post_' . Flzibf_Store::CPT_FORTBILDUNG, array( __CLASS__, 'save_termine_meta_box' ), 30, 1 );
-			add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_termine_admin_assets' ) );
-			add_action( 'admin_init', array( __CLASS__, 'ensure_health_cron' ) );
-		}
-	}
 
 	/**
 	 * Eigenes Cron-Schedule für den Healthcheck (alle 5 Minuten).
@@ -446,7 +434,7 @@ trait Flzibf_Sync_Core_Trait
 		if ( 'flzibf_anmeldung' !== $tag ) {
 			return $output;
 		}
-		return self::maybe_closed( $output );
+		return Flzibf_Sync_Admin::maybe_closed( $output );
 	}
 
 	/**
@@ -456,7 +444,7 @@ trait Flzibf_Sync_Core_Trait
 	 * @return mixed
 	 */
 	public static function filter_block_output( $block_content ) {
-		return self::maybe_closed( $block_content );
+		return Flzibf_Sync_Admin::maybe_closed( $block_content );
 	}
 
 	/**

@@ -1,52 +1,60 @@
 <?php
-/**
- * Orchestrierung des bidirektionalen IBF-WP-Syncs (Vertrag ibf-wp-sync-v1).
- *
- * - Event-Erzeugung + signierter Versand an NC bei save_post/delete_post von
- *   Fortbildungen und Anmeldungen inkl. Statusänderungen.
- * - Koppelungsmodus: öffentliches Formular schließt/öffnet sich automatisch
- *   anhand des NC-Healthchecks (Schwelle ca. 5 Minuten).
- * - Pseudonymisierung/Löschung der personenbezogenen Daten nach ACK sowie
- *   Pufferfrist (Default 30 Tage) bei NC-Ausfall.
- *
- * @package flz_ibf_anmeldung
- */
 
 defined( 'ABSPATH' ) || exit;
 
-require_once __DIR__ . '/trait-flzibf-sync-core.php';
-require_once dirname(__DIR__) . '/backend/trait-flzibf-sync-admin.php';
+require_once __DIR__ . '/class-flzibf-sync-core.php';
+require_once dirname(__DIR__) . '/backend/class-flzibf-sync-admin.php';
 
 /**
- * Koordinator des Syncs (Hooks, Koppelungsmodus, Pseudonymisierung).
+ * Schlanker Koordinator des Syncs: verdrahtet die fachlichen Klassen
+ * (Flzibf_Sync_Core, Flzibf_Sync_Admin) an die WordPress-Hooks.
  */
 final class Flzibf_Sync {
 
-	const OPTION_RETENTION_TAGE = 'flzibf_sync_retention_tage';
-	const OPTION_PSEUDO_LOG     = 'flzibf_sync_pseudonymized_log';
-	const OPTION_PURGE_LOG      = 'flzibf_sync_purge_log';
-	const DEFAULT_RETENTION     = 30;
-	const NONCE_SYNC            = 'flzibf_sync_save';
-	const NONCE_INITIAL         = 'flzibf_sync_initial';
-	const NONCE_TEST            = 'flzibf_sync_test';
-	const NONCE_TERMINE_CSV     = 'flzibf_termine_csv';
-	const NONCE_TERMINE_META    = 'flzibf_termine_meta';
-	const HOOK_HEALTH           = 'flzibf_health_cron';
-	const SCHEDULE_HEALTH       = 'flzibf_health';
-	const LOCK_HEALTH           = 'flzibf_health_lock';
-	const NONCE_TERMINE_UNDO    = 'flzibf_termine_undo';
-	const PAGE_SLUG             = 'flzibf_sync';
-	const EVENTS_OPTION         = 'flzibf_sync_events_seen';
-	const OPTION_INITIAL_RESULT = 'flzibf_sync_initial_result';
-	const OPTION_TEST_RESULT    = 'flzibf_sync_test_result';
-	const OPTION_NOTICE         = 'flzibf_sync_notice';
-
 	/**
-	 * Unterdrückt den Event-Versand (Echo-Schleife), während ein Event des
-	 * Rückkanals (NC→WP) lokal angewendet wird.
+	 * Hooks registrieren (läuft nach Flzibf_Plugin::boot).
 	 */
-	public static bool $suppress_dispatch = false;
+	public static function register(): void {
+		// Event-Versand WP→NC.
+		add_action( 'save_post', array( 'Flzibf_Sync_Core', 'on_save_post' ), 20, 1 );
+		add_action( 'delete_post', array( 'Flzibf_Sync_Core', 'on_delete_post' ), 20, 1 );
 
-	use Flzibf_Sync_Core_Trait;
-	use Flzibf_Sync_Backend_Trait;
+		// Rückkanal NC→WP (signierte REST-Endpunkte).
+		add_action( 'rest_api_init', array( 'Flzibf_Sync_Rest', 'register_routes' ) );
+
+		// Koppelungsmodus: Formular schließen/öffnen.
+		add_action( 'admin_post_' . Flzibf_Frontend::ACTION_SUBMIT, array( 'Flzibf_Sync_Core', 'guard_submit' ), 1 );
+		add_action( 'admin_post_nopriv_' . Flzibf_Frontend::ACTION_SUBMIT, array( 'Flzibf_Sync_Core', 'guard_submit' ), 1 );
+		add_filter( 'do_shortcode_tag', array( 'Flzibf_Sync_Core', 'filter_shortcode_output' ), 10, 4 );
+		add_filter( 'render_block_flz-ibf/anmeldung', array( 'Flzibf_Sync_Core', 'filter_block_output' ), 10, 1 );
+
+		// Healthcheck-Cron: eigenes 5-Minuten-Schedule + Event (Handler prüft
+		// selbst, ob gekoppelt ist; geplant wird bei Aktivierung und per
+		// admin_init-Fallback, falls das Event fehlt).
+		add_filter( 'cron_schedules', array( 'Flzibf_Sync_Core', 'filter_cron_schedules' ) );
+		add_action( Flzibf_Sync_Core::HOOK_HEALTH, array( 'Flzibf_Sync_Core', 'cron_healthcheck' ) );
+
+		// Tägliche Wartung: Healthcheck + Pufferfrist (additiv zum bestehenden Cron-Hook).
+		add_action( 'flzibf_erinnerung_cron', array( 'Flzibf_Sync_Core', 'daily_maintenance' ) );
+
+		if ( is_admin() ) {
+			add_action( 'admin_menu', array( 'Flzibf_Sync_Admin', 'add_menu' ) );
+			add_action( 'admin_init', array( 'Flzibf_Sync_Admin', 'handle_admin_requests' ) );
+			add_action( 'admin_notices', array( 'Flzibf_Sync_Admin', 'render_admin_notices' ) );
+			add_action( 'admin_post_flzibf_termine_csv', array( 'Flzibf_Sync_Admin', 'handle_termine_csv' ) );
+			add_action( 'admin_post_flzibf_termine_undo', array( 'Flzibf_Sync_Admin', 'handle_termine_undo' ) );
+			add_action( 'add_meta_boxes', array( 'Flzibf_Sync_Admin', 'add_termine_meta_box' ) );
+			add_action( 'save_post_' . Flzibf_Store::CPT_FORTBILDUNG, array( 'Flzibf_Sync_Admin', 'save_termine_meta_box' ), 30, 1 );
+			add_action( 'admin_enqueue_scripts', array( 'Flzibf_Sync_Admin', 'enqueue_termine_admin_assets' ) );
+			add_action( 'admin_init', array( 'Flzibf_Sync_Core', 'ensure_health_cron' ) );
+		}
+	}
+
+	public static function activate(): void {
+		Flzibf_Sync_Core::activate();
+	}
+
+	public static function deactivate(): void {
+		Flzibf_Sync_Core::deactivate();
+	}
 }
