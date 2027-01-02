@@ -154,5 +154,5 @@ jobs:
           coverage: none
       - name: Release-Artefakt bauen und verifizieren
         run: |
-          workspace/scripts/build-component-release flz_ibf_anmeldung flz_ibf_anmeldung dist
-          workspace/scripts/verify-component-release flz_ibf_anmeldung flz_ibf_anmeldung dist
+          workspace/scripts/build-component-release flz_ibf_anmeldung flz_ibf_anmeldung "$RUNNER_TEMP/release"
+          workspace/scripts/verify-component-release flz_ibf_anmeldung flz_ibf_anmeldung "$RUNNER_TEMP/release-verification"
