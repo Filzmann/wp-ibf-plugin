@@ -14,7 +14,7 @@ if ( ! function_exists( 'flzlib_ui_assert_admin_request' ) ) {
 	function flzlib_ui_assert_admin_request(string $capability, string $nonce_action): void
 	{
 		if (!current_user_can($capability)) {
-			wp_die(esc_html__('Keine Berechtigung.', 'flzibf-anmeldung'));
+			wp_die(esc_html__('Keine Berechtigung.', 'flz-ibf-anmeldung'));
 		}
 
 		$request_method = isset($_SERVER['REQUEST_METHOD'])
@@ -31,7 +31,7 @@ if ( ! function_exists( 'flzlib_ui_assert_admin_request' ) ) {
 	function flzlib_ui_assert_csv_export_request(string $capability, string $nonce_action): void
 	{
 		if (!current_user_can($capability)) {
-			wp_die(esc_html__('Keine Berechtigung.', 'flzibf-anmeldung'));
+			wp_die(esc_html__('Keine Berechtigung.', 'flz-ibf-anmeldung'));
 		}
 
 		check_admin_referer($nonce_action);
@@ -48,7 +48,7 @@ if ( ! function_exists( 'flzlib_ui_assert_admin_request' ) ) {
 			error_log($plugin_slug . ' :: ' . $context . ' :: ' . $error->getMessage());
 		}
 		echo '<div class="notice notice-error"><p>'
-			. esc_html__('Die Daten konnten nicht verarbeitet werden. Details stehen im Serverprotokoll.', 'flzibf-anmeldung')
+			. esc_html__('Die Daten konnten nicht verarbeitet werden. Details stehen im Serverprotokoll.', 'flz-ibf-anmeldung')
 			. '</p></div>';
 	}
 }
