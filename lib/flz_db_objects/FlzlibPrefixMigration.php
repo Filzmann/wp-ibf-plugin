@@ -74,8 +74,8 @@ final class FlzlibPrefixMigration {
 	 */
 	public function migrate_options(): void {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Migration: LIKE-Pattern per esc_like.
-		$like        = $wpdb->esc_like( $this->old_prefix ) . '%';
+		$like = $wpdb->esc_like( $this->old_prefix ) . '%';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Migration: LIKE-Pattern per esc_like, Wert per prepare.
 		$old_options = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM ' . $wpdb->options . ' WHERE option_name LIKE %s', $like ) );
 		if ( ! is_array( $old_options ) ) {
 			return;

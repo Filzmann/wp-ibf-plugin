@@ -113,7 +113,7 @@ class FlzlibDbObject {
 		global $wpdb;
 		$sql = $enable ? 'SET FOREIGN_KEY_CHECKS = 1' : 'SET FOREIGN_KEY_CHECKS = 0';
 		static::execute_database_call(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- Konstante ohne Variablen/Platzhalter; Fremdschlüsselumschaltung ist kein Datenzugriff.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Konstante ohne Variablen/Platzhalter; Fremdschlüsselumschaltung ist kein Datenzugriff.
 			static fn() => $wpdb->query( $sql ),
 			$enable ? 'Wiederherstellen der Fremdschlüsselprüfung' : 'Deaktivieren der Fremdschlüsselprüfung',
 			$table_name

@@ -45,6 +45,7 @@ if ( ! function_exists( 'flzlib_ui_assert_admin_request' ) ) {
 		if (function_exists('flzlib_log_error')) {
 			flzlib_log_error($error, $plugin_slug, $context);
 		} else {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Fallback nur wenn zentrales Logging (flzlib_log_error) nicht geladen ist.
 			error_log($plugin_slug . ' :: ' . $context . ' :: ' . $error->getMessage());
 		}
 		echo '<div class="notice notice-error"><p>'
