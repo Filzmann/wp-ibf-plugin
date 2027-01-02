@@ -1,6 +1,6 @@
 # Roadmap – flz_ibf_anmeldung
 
-## Aktueller Stand (Phase 5, release_gate=ready)
+## Aktueller Stand (Übernahmephase 5, release_gate=ready)
 
 - Fachlicher Stand: alle Spezifikationspunkte umgesetzt, inkl.
   Aufbewahrungsfrist mit automatischem DSGVO-Löschlauf (täglich über den
