@@ -34,18 +34,19 @@ Freigabe; nie `git add .` verwenden.
 
 ## Commit-, Coverage- und Release-Gates
 
-- Der aktuelle Übernahmestand ist Phase 1: Die Komponente ist registriert und
-  über den CI-Vertrag des Parent-Workspaces in die Komponenten-CI aufgenommen
-  (`ci_gate=configured`); Coverage-Baseline und Remote-Nachweise stehen noch
-  aus, Commit- und Release-Gate bleiben deshalb blockiert
-  (`config/quality-gates.tsv` im Parent-Workspace).
+- Der aktuelle Übernahmestand ist Phase 5: CI-, PHP- und JavaScript-Coverage
+  sind remote geprüft und `enforced` (PHP-Baseline 8,62 Prozent, JS-Baseline
+  94,82 Prozent); die manuelle Abnahme ist `accepted` und das Release-Gate
+  `ready` (`config/quality-gates.tsv` im Parent-Workspace). Tag, Push,
+  Publizieren und Deploy bleiben separate Freigaben.
 - Vor jedem normalen Commit sind Status, Diff-Statistik und vollständige
   Dateiliste zu zeigen; fokussierte Tests und `./scripts/check-fast` müssen grün
   sein. Dateien werden einzeln gestaged; `git add .` bleibt verboten.
-- PHP-Line-Coverage-Ziel für neuen Code: 85 Prozent; die Coverage-Baseline ist
-  noch `pending` und wird erst ab Übernahmephase 1 gemessen. Sicherheits-
-  invarianten (Capability, Nonce, Token, Dubletten, Kapazität) müssen
-  unabhängig von der Quote vollständig abgedeckt sein.
+- PHP-Line-Coverage-Ziel für neuen Code: 85 Prozent; die PHP-Baseline ist
+  gemessen (8,62 Prozent) und als No-Regression-Ratsche `enforced`, ebenso die
+  JS-Baseline (94,82 Prozent). Sicherheitsinvarianten (Capability, Nonce,
+  Token, Dubletten, Kapazität) müssen unabhängig von der Quote vollständig
+  abgedeckt sein.
 - `docs/manual-acceptance.md` ist das verbindliche Abnahmeprotokoll; ein
   Release braucht además ein reproduzierbares Ein-Wurzel-Archiv über
   `scripts/build-release` (kanonischer Workspace-Builder).
