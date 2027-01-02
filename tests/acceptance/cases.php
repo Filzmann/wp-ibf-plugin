@@ -1,6 +1,6 @@
 <?php
 /**
- * Acceptance-Prüffälle für flz_ibf_anmeldung.
+ * Acceptance-Prüffälle für flzibf_anmeldung.
  *
  * Alleinige Quelle der Wahrheit für:
  *  - die automatisierte DDEV-Prüfung (scripts/check-acceptance, Workspace tagore-plugins)
@@ -54,8 +54,8 @@ return array(
 		'schritte' => 'Plugin aktivieren, erneut aktivieren, Post-Typen prüfen.',
 		'erwartung' => 'Beide Aktivierungen laufen fehlerfrei; die CPTs flzibf_fortbildung und flzibf_anmeldung sind registriert.',
 		'pruefung' => static function (): void {
-			activate_plugin('flz_ibf_anmeldung/flz_ibf_anmeldung.php');
-			activate_plugin('flz_ibf_anmeldung/flz_ibf_anmeldung.php');
+			activate_plugin('flzibf_anmeldung/flz_ibf_anmeldung.php');
+			activate_plugin('flzibf_anmeldung/flz_ibf_anmeldung.php');
 			acc_assert(post_type_exists(Flzibf_Store::CPT_FORTBILDUNG), 'CPT Fortbildung fehlt.');
 			acc_assert(post_type_exists(Flzibf_Store::CPT_ANMELDUNG), 'CPT Anmeldung fehlt.');
 		},
@@ -68,8 +68,8 @@ return array(
 		'erwartung' => 'Fortbildung bleibt erhalten; uninstall.php trägt den WP_UNINSTALL_PLUGIN-Guard.',
 		'pruefung' => static function (): void {
 			$post_id = flzibf_acc_make_fortbildung();
-			deactivate_plugins('flz_ibf_anmeldung/flz_ibf_anmeldung.php');
-			activate_plugin('flz_ibf_anmeldung/flz_ibf_anmeldung.php');
+			deactivate_plugins('flzibf_anmeldung/flz_ibf_anmeldung.php');
+			activate_plugin('flzibf_anmeldung/flz_ibf_anmeldung.php');
 			acc_assert(get_post($post_id) instanceof WP_Post, 'Fortbildung ging verloren.');
 			$uninstall = dirname(__DIR__, 2) . '/uninstall.php';
 			acc_assert(is_file($uninstall), 'uninstall.php fehlt.');
@@ -177,7 +177,7 @@ return array(
 				'_wpnonce' => acc_nonce(Flzibf_Frontend::NONCE_SUBMIT),
 				'fortbildung_id' => (string) $fortbildung_id,
 				'name' => 'Synth Teilnehmer',
-				'email' => 'synth-ibf-' . substr(wp_generate_password(8, false, false), 0, 8) . '@example.test',
+				'email' => 'synth-flzibf-' . substr(wp_generate_password(8, false, false), 0, 8) . '@example.test',
 				'felder' => array(),
 			);
 			$_REQUEST = $_POST;
@@ -229,7 +229,7 @@ return array(
 				if (str_starts_with($path, '/flz/v1/')) { $count++; }
 			}
 			acc_assert($count >= 3, 'Zu wenige flz/v1-Routen registriert: ' . $count);
-			$request = new WP_REST_Request('POST', '/flz/v1/ibf/sync');
+			$request = new WP_REST_Request('POST', '/flz/v1/flzibf/sync');
 			$allowed = Flzibf_Sync_Rest::hmac_permission($request);
 			acc_assert($allowed === false || is_wp_error($allowed), 'HMAC-Permission ohne Signatur wurde nicht verweigert.');
 		},
@@ -272,7 +272,7 @@ return array(
 		'erwartung' => 'Exporter liefert Daten; Eraser löscht die Anmeldung und meldet done.',
 		'pruefung' => static function (): void {
 			$fortbildung_id = flzibf_acc_make_fortbildung();
-			$email = 'synth-ibf-privacy-' . substr(wp_generate_password(8, false, false), 0, 8) . '@example.test';
+			$email = 'synth-flzibf-privacy-' . substr(wp_generate_password(8, false, false), 0, 8) . '@example.test';
 			flzibf_acc_reset_throttle();
 			$_POST = array(
 				'_wpnonce' => acc_nonce(Flzibf_Frontend::NONCE_SUBMIT),

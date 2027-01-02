@@ -5,7 +5,7 @@
  * nur weil der gespeicherte Health-Status älter als 5 Minuten ist, obwohl NC
  * erreichbar ist.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 require __DIR__ . '/bootstrap-stubs.php';

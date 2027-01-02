@@ -2,7 +2,7 @@
 /**
  * Bootstrap-Koordinator: verdrahtet alle Komponenten.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,29 +18,36 @@ final class Flzibf_Plugin {
 
 	/**
 	 * Benennt einmalig und idempotent alle persistenten Legacy-Identifier
-	 * (flz_ibf_* / ibf_* / _flz_ibf_*) auf das neue Präfix flzibf_* um:
+	 * (flzibf_* / flzibf_* / _flzibf_*) auf das neue Präfix flzibf_* um:
 	 * Optionen, Cron-Hooks, Post-Types, Meta-Keys und den Shortcode im
 	 * Beitrags-Content. Über ein Flag genau ein Lauf; durch Existenzprüfungen
 	 * ist ein abgebrochener Lauf schadfrei wiederholbar.
 	 */
 	public static function migrate_legacy_prefix(): void {
-		if ( (bool) get_option( 'flzibf_legacy_prefix_migrated', false ) ) {
-			return;
-		}
 		if ( empty( $GLOBALS['wpdb'] ) ) {
 			return; // Test-/CLI-Kontext ohne Datenbank.
 		}
 		global $wpdb;
 
-		// Optionen und Cron-Hooks: flz_ibf_* -> flzibf_* (zentral in flz_db_objects).
+		// Optionen, Cron-Hooks, Rollen/Capabilities: flz_ibf_* und ibf_* -> flzibf_*
+		// (zentral in flz_db_objects). Ohne aktives Shared-Plugin bleiben die Flags
+			// aus und der Lauf wiederholt sich schadfrei beim naechsten Laden.
 		if ( class_exists( 'FlzlibPrefixMigration' ) ) {
-			$migration = new FlzlibPrefixMigration( 'flz_ibf_', 'flzibf_', 'flzibf_legacy_prefix_migrated' );
-			$migration->migrate_options();
-			$migration->migrate_cron_hooks();
+			foreach ( array(
+				array( 'flz_ibf_', 'flzibf_legacy_flz_ibf_migrated' ),
+				array( 'ibf_', 'flzibf_legacy_ibf_migrated' ),
+			) as $pair ) {
+				( new FlzlibPrefixMigration( $pair[0], 'flzibf_', $pair[1] ) )
+					->run( array( FlzlibPrefixMigration::SECTION_OPTIONS, FlzlibPrefixMigration::SECTION_CRON, FlzlibPrefixMigration::SECTION_ROLES ) );
+			}
 		}
 
-		// Post-Types: ibf_fortbildung/ibf_anmeldung -> flzibf_* (wp_posts.post_type)
-		foreach ( array( 'ibf_fortbildung' => 'flzibf_fortbildung', 'ibf_anmeldung' => 'flzibf_anmeldung' ) as $old_cpt => $new_cpt ) {
+		if ( (bool) get_option( 'flzibf_legacy_data_migrated', false ) ) {
+			return;
+		}
+
+		// Post-Types: flz_ibf_fortbildung/flz_ibf_anmeldung -> flzibf_* (wp_posts.post_type)
+		foreach ( array( 'flz_ibf_fortbildung' => 'flzibf_fortbildung', 'flz_ibf_anmeldung' => 'flzibf_anmeldung' ) as $old_cpt => $new_cpt ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Migration: post_type-Werte sind interne Konstanten.
 			$wpdb->update( $wpdb->posts, array( 'post_type' => $new_cpt ), array( 'post_type' => $old_cpt ) );
 		}
@@ -58,53 +65,14 @@ final class Flzibf_Plugin {
 			}
 		}
 
-		// Shortcode im Beitrags-Content: [ibf_anmeldung] -> [flzibf_anmeldung]
+		// Shortcode im Beitrags-Content: [flz_ibf_anmeldung] -> [flzibf_anmeldung]
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Migration: REPLACE auf post_content mit vorbereiteten Konstanten.
 		$wpdb->query( $wpdb->prepare(
 			"UPDATE " . $wpdb->posts . " SET post_content = REPLACE(post_content, %s, %s) WHERE post_content LIKE %s",
-			'[ibf_anmeldung]', '[flzibf_anmeldung]', '%[ibf_anmeldung]%'
+			'[flz_ibf_anmeldung]', '[flzibf_anmeldung]', '%[flz_ibf_anmeldung]%'
 		) );
 
-		// Rolle und Capability: ibf_verwalter/ibf_verwaltung -> flzibf_* (eigene Namen, nicht präfix-basiert).
-		$roles_option = $wpdb->prefix . 'user_roles';
-		$roles = get_option( $roles_option );
-		if ( is_array( $roles ) ) {
-			$changed = false;
-			$renamed = array();
-			foreach ( $roles as $role_slug => $role ) {
-				$new_slug = 'ibf_verwalter' === $role_slug ? 'flzibf_verwalter' : $role_slug;
-				if ( is_array( $role ) && isset( $role['capabilities'] ) && is_array( $role['capabilities'] )
-					&& array_key_exists( 'ibf_verwaltung', $role['capabilities'] ) ) {
-					$role['capabilities']['flzibf_verwaltung'] = $role['capabilities']['ibf_verwaltung'];
-					unset( $role['capabilities']['ibf_verwaltung'] );
-				}
-				if ( $new_slug !== $role_slug ) {
-					$changed = true;
-				}
-				$renamed[ $new_slug ] = $role;
-			}
-			if ( $changed ) {
-				update_option( $roles_option, $renamed );
-			}
-		}
-
-		// User-Meta: Rolle ibf_verwalter in {prefix}capabilities umbenennen.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Migration: meta_key ist ein validierter konstanter Name.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT umeta_id, meta_value FROM " . $wpdb->usermeta . " WHERE meta_key = %s", $wpdb->prefix . 'capabilities' ) );
-		if ( is_array( $rows ) ) {
-			foreach ( $rows as $row ) {
-				$caps = maybe_unserialize( $row->meta_value );
-				if ( ! is_array( $caps ) || ! array_key_exists( 'ibf_verwalter', $caps ) ) {
-					continue;
-				}
-				$caps['flzibf_verwalter'] = $caps['ibf_verwalter'];
-				unset( $caps['ibf_verwalter'] );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- einmalige Migration: Update auf umeta_id, meta_value ist der serialisierte Capabilities-Wert.
-				$wpdb->update( $wpdb->usermeta, array( 'meta_value' => maybe_serialize( $caps ) ), array( 'umeta_id' => (int) $row->umeta_id ) );
-			}
-		}
-
-		update_option( 'flzibf_legacy_prefix_migrated', true, false );
+		update_option( 'flzibf_legacy_data_migrated', true, false );
 	}
 
 	public static function boot(): void {

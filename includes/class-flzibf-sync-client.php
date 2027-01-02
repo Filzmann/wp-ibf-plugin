@@ -1,9 +1,9 @@
 <?php
 /**
  * HTTP-Client für den WP→NC-Sync: signierter Versand (wp_remote_post) und
- * Healthcheck. Vertrag: ibf-wp-sync-v1 (kanonisch in flzibf/docs/, v1.4).
+ * Healthcheck. Vertrag: flzibf-wp-sync-v1 (kanonisch in flzibf/docs/, v1.4).
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -39,14 +39,14 @@ final class Flzibf_Sync_Client {
 	 * Webhook-Endpunkt der NC-App (kanonisch ab Vertrag v1.4: App flzibf).
 	 */
 	public static function webhook_url(): string {
-		return self::nc_url() . '/index.php/apps/flzibf/api/ibf-sync/webhook';
+		return self::nc_url() . '/index.php/apps/flzibf/api/flzibf-sync/webhook';
 	}
 
 	/**
 	 * Healthcheck-Endpunkt der NC-App (kanonisch ab Vertrag v1.4: App flzibf).
 	 */
 	public static function health_url(): string {
-		return self::nc_url() . '/index.php/apps/flzibf/api/ibf-sync/health';
+		return self::nc_url() . '/index.php/apps/flzibf/api/flzibf-sync/health';
 	}
 
 	/**
@@ -56,7 +56,7 @@ final class Flzibf_Sync_Client {
 	 */
 	public static function envelope( string $event, array $payload ): array {
 		return array(
-			'contract'    => 'ibf-wp-sync-v1',
+			'contract'    => 'flzibf-wp-sync-v1',
 			'event'       => $event,
 			'event_id'    => self::uuid(),
 			'occurred_at' => gmdate( 'c' ),

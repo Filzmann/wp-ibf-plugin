@@ -3,7 +3,7 @@
  * Smoke-Tests für Service-Flows: Anmeldung, Dubletten, Stichtag, Kapazität,
  * Statusübergänge, Nachrücker, Token-Abmeldung, CSV und Sicherheitsgrenzen.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 require __DIR__ . '/bootstrap-stubs.php';

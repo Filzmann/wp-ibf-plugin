@@ -1,11 +1,11 @@
 <?php
 /**
- * HMAC-Signatur für den IBF-WP-Sync (Vertrag ibf-wp-sync-v1, §3).
+ * HMAC-Signatur für den IBF-WP-Sync (Vertrag flzibf-wp-sync-v1, §3).
  *
  * Kanonische Quelle des Vertrags:
- * br-nextcloud-apps/flzbqplanung/docs/ibf-wp-sync-v1.md
+ * br-nextcloud-apps/flzbqplanung/docs/flzibf-wp-sync-v1.md
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;

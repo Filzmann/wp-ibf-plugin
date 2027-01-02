@@ -3,7 +3,7 @@
  * Mailversand über wp_mail() mit konfigurierbarem Absender und
  * konfigurierbaren Templates (Betreff + Text mit Platzhaltern) pro Mailtyp.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;

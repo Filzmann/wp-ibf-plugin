@@ -1,18 +1,18 @@
-# Roadmap – flz_ibf_anmeldung
+# Roadmap – flzibf_anmeldung
 
 ## Aktueller Stand (Übernahmephase 5, release_gate=ready)
 
 - Fachlicher Stand: alle Spezifikationspunkte umgesetzt, inkl.
   Aufbewahrungsfrist mit automatischem DSGVO-Löschlauf (täglich über den
-  gemeinsamen Cron-Hook `flz_ibf_erinnerung_cron` →
-  `Flz_Ibf_Service::daily_maintenance()`; Protokoll ohne Personendaten auf
+  gemeinsamen Cron-Hook `flzibf_erinnerung_cron` →
+  `FlzibfService::daily_maintenance()`; Protokoll ohne Personendaten auf
   der Anmeldeseite). Plugin-Header auf Zielbetrieb angepasst (Name
   „IBF-Anmeldung“, Author „ambulante dienste e.V.“, keine Fremdbezüge).
 - Quality-Rollout abgeschlossen: `adoption_phase=5`, `commit_gate`,
   `ci_gate`, `php_gate`, `js_gate` = `enforced`; PHP-Baseline 8,62 %,
   JS-Baseline 94,82 % (c8). Remote-Nachweise: PR #1 und `main`-Run
   `53296065607` (Merge-Commit `71241a4`) grün.
-- Acceptance: `check-acceptance --only flz_ibf_anmeldung` 11/11 OK in DDEV
+- Acceptance: `check-acceptance --only flzibf_anmeldung` 11/11 OK in DDEV
   (IBF-01…IBF-11); `acceptance=accepted`.
 - Release-Artefakt: bytegleicher Bau + SHA-256 (`cdf3e883…`) via
   `scripts/build-release`/`verify-component-release`; Installation,

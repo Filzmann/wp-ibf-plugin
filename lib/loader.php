@@ -1,6 +1,6 @@
 <?php
 /**
- * Vendored Shared-Libraries dieses Fachplugins (flz_ibf_anmeldung).
+ * Vendored Shared-Libraries dieses Fachplugins (flzibf_anmeldung).
  *
  * Lädt flz_db_objects und flz_ui_components aus lib/, sofern nicht bereits eine
  * andere Kopie aktiv ist (Standalone-Plugin oder anderes Fachplugin). Die

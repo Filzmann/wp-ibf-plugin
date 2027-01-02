@@ -8,9 +8,9 @@
  * Author: ambulante dienste e.V.
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: flz-ibf-anmeldung
+ * Text Domain: flz_ibf_anmeldung
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -35,7 +35,7 @@ function flzibf_dependencies_available(): bool {
  */
 function flzibf_dependency_notice(): void {
 	echo '<div class="notice notice-error"><p>'
-		. esc_html__( 'IBF-Anmeldung benötigt aktuelle, aktive Versionen von flzlib_db_objects und flzlib_ui_components. Das Plugin wurde nicht gestartet.', 'flz-ibf-anmeldung' )
+		. esc_html__( 'IBF-Anmeldung benötigt aktuelle, aktive Versionen von flzlib_db_objects und flzlib_ui_components. Das Plugin wurde nicht gestartet.', 'flzibf-anmeldung' )
 		. '</p></div>';
 }
 
@@ -64,7 +64,7 @@ register_deactivation_hook( __FILE__, array( 'Flzibf_Cron', 'deactivate' ) );
 
 add_action( 'plugins_loaded', array( 'Flzibf_Plugin', 'boot' ) );
 
-// IBF-WP-Sync (Vertrag ibf-wp-sync-v1, kanonisch in flzbqplanung/docs/ibf-wp-sync-v1.md):
+// IBF-WP-Sync (Vertrag flzibf-wp-sync-v1, kanonisch in flzbqplanung/docs/flzibf-wp-sync-v1.md):
 // eigene, additive Erweiterung — keine bestehenden Hooks verändert.
 require_once FLZIBF_ANMELDUNG_DIR . 'includes/class-flzibf-sync-signing.php';
 require_once FLZIBF_ANMELDUNG_DIR . 'includes/class-flzibf-termine.php';

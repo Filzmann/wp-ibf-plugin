@@ -5,7 +5,7 @@
  * Templates, Admin, Listen oder Mails. Datums-Inputs bekommen den
  * Platzhalter "tt.mm.jjjj" (Wert bleibt ISO für input[type=date]).
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 require __DIR__ . '/bootstrap-stubs.php';

@@ -26,7 +26,7 @@ final class Flzibf_Sync {
 		add_action( 'admin_post_' . Flzibf_Frontend::ACTION_SUBMIT, array( 'Flzibf_Sync_Core', 'guard_submit' ), 1 );
 		add_action( 'admin_post_nopriv_' . Flzibf_Frontend::ACTION_SUBMIT, array( 'Flzibf_Sync_Core', 'guard_submit' ), 1 );
 		add_filter( 'do_shortcode_tag', array( 'Flzibf_Sync_Core', 'filter_shortcode_output' ), 10, 4 );
-		add_filter( 'render_block_flz-ibf/anmeldung', array( 'Flzibf_Sync_Core', 'filter_block_output' ), 10, 1 );
+		add_filter( 'render_block_flzibf/anmeldung', array( 'Flzibf_Sync_Core', 'filter_block_output' ), 10, 1 );
 
 		// Healthcheck-Cron: eigenes 5-Minuten-Schedule + Event (Handler prüft
 		// selbst, ob gekoppelt ist; geplant wird bei Aktivierung und per

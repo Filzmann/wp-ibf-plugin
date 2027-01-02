@@ -201,7 +201,7 @@ trait Flzlib_Ui_Components_Layout_Rendering
         }
 
         if (!empty($args['format'])) {
-            $html .= '<p class="flz-ui-csv-panel__format"><strong>' . esc_html__('Format:', 'flz-ibf-anmeldung') . '</strong> <code>' . esc_html((string) $args['format']) . '</code></p>';
+            $html .= '<p class="flz-ui-csv-panel__format"><strong>' . esc_html__('Format:', 'flzibf-anmeldung') . '</strong> <code>' . esc_html((string) $args['format']) . '</code></p>';
         }
         if (!empty($args['format_description'])) {
             $html .= '<p class="flz-ui-csv-panel__format-description">' . wp_kses_post((string) $args['format_description']) . '</p>';

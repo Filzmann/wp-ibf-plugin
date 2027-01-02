@@ -6,26 +6,26 @@
  * @var string $action_url
  * @var string $nonce_action
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<div class="flz-ibf-formular" data-fortbildung="<?php echo esc_attr( (string) $fortbildung['id'] ); ?>">
-	<h3 class="flz-ibf-titel"><?php echo esc_html( $fortbildung['title'] ); ?></h3>
-	<p class="flz-ibf-details">
+<div class="flzibf-formular" data-fortbildung="<?php echo esc_attr( (string) $fortbildung['id'] ); ?>">
+	<h3 class="flzibf-titel"><?php echo esc_html( $fortbildung['title'] ); ?></h3>
+	<p class="flzibf-details">
 		<?php if ( '' !== $fortbildung['datum'] ) : ?>
-			<span class="flz-ibf-datum"><?php echo esc_html( Flzibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ) ); ?><?php echo '' !== $fortbildung['uhrzeit'] ? ' ' . esc_html( $fortbildung['uhrzeit'] ) . ' ' . esc_html__( 'Uhr', 'flz-ibf-anmeldung' ) : ''; ?></span>
+			<span class="flzibf-datum"><?php echo esc_html( Flzibf_Logic::anzeige_datum( (string) $fortbildung['datum'] ) ); ?><?php echo '' !== $fortbildung['uhrzeit'] ? ' ' . esc_html( $fortbildung['uhrzeit'] ) . ' ' . esc_html__( 'Uhr', 'flzibf-anmeldung' ) : ''; ?></span>
 		<?php endif; ?>
 		<?php if ( '' !== $fortbildung['ort'] ) : ?>
-			<span class="flz-ibf-ort"><?php echo esc_html( $fortbildung['ort'] ); ?></span>
+			<span class="flzibf-ort"><?php echo esc_html( $fortbildung['ort'] ); ?></span>
 		<?php endif; ?>
 		<?php if ( '' !== $fortbildung['zielgruppe'] ) : ?>
-			<span class="flz-ibf-zielgruppe"><?php echo esc_html( $fortbildung['zielgruppe'] ); ?></span>
+			<span class="flzibf-zielgruppe"><?php echo esc_html( $fortbildung['zielgruppe'] ); ?></span>
 		<?php endif; ?>
 	</p>
 	<?php if ( '' !== $fortbildung['anmeldeschluss'] ) : ?>
-		<p class="flz-ibffrist"><strong><?php esc_html_e( 'Anmeldeschluss:', 'flz-ibf-anmeldung' ); ?></strong>
+		<p class="flz-ibffrist"><strong><?php esc_html_e( 'Anmeldeschluss:', 'flzibf-anmeldung' ); ?></strong>
 			<?php echo esc_html( Flzibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] ) ); ?></p>
 	<?php endif; ?>
 

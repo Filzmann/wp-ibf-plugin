@@ -71,9 +71,9 @@ function runModule(relPath, sandbox) {
 {
 	const container = makeEl('tbody');
 	container._qsa = () => container.children;
-	container.querySelectorAll = (sel) => (sel === '.flz-ibf-feld-row' ? container.children : []);
+	container.querySelectorAll = (sel) => (sel === '.flzibf-feld-row' ? container.children : []);
 	const addBtn = makeEl('button');
-	const doc = makeDocument({ids: {'flz-ibf-felder-rows': container, 'flz-ibf-feld-add': addBtn}});
+	const doc = makeDocument({ids: {'flzibf-felder-rows': container, 'flzibf-feld-add': addBtn}});
 
 	// Vorhandene Row mit Typ-Select und Options-Textarea
 	const select = makeEl('select');
@@ -81,9 +81,9 @@ function runModule(relPath, sandbox) {
 	const options = makeEl('textarea');
 	options.style.display = 'none';
 	const row = makeEl('tr');
-	row._qs = (sel) => (sel === '.flz-ibf-feld-type' ? select : sel === '.flz-ibf-feld-options' ? options : null);
+	row._qs = (sel) => (sel === '.flzibf-feld-type' ? select : sel === '.flzibf-feld-options' ? options : null);
 	row._closest = () => row;
-	row.querySelector = (sel) => (sel.includes('[label]') ? {name: 'flz_ibf_meta[felder][3][label]'} : row._qs(sel));
+	row.querySelector = (sel) => (sel.includes('[label]') ? {name: 'flzibf_meta[felder][3][label]'} : row._qs(sel));
 	container.appendChild(row);
 
 	runModule('assets/js/admin-fields.js', {document: doc, window: {}});
@@ -92,7 +92,7 @@ function runModule(relPath, sandbox) {
 	// Toggle bei bestehender Row: text -> Optionen versteckt
 	assert.equal(options.style.display, 'none');
 	select.value = 'select';
-	select.classList.add('flz-ibf-feld-type');
+	select.classList.add('flzibf-feld-type');
 	select._closest = () => row;
 	container.dispatch('change', {target: select});
 	assert.equal(options.style.display, '', 'Optionen sichtbar bei Typ select');
@@ -104,7 +104,7 @@ function runModule(relPath, sandbox) {
 
 	// Entfernen: letzte Zeile (>1 vorhanden) wird entfernt
 	const removeBtn = makeEl('button');
-	removeBtn.classList.add('flz-ibf-feld-remove');
+	removeBtn.classList.add('flzibf-feld-remove');
 	const lastRow = container.children[container.children.length - 1];
 	lastRow._closest = () => lastRow;
 	removeBtn._closest = () => lastRow;
@@ -122,8 +122,8 @@ function runModule(relPath, sandbox) {
 	const krank = makeEl('a');
 	krank.setAttribute('href', 'admin.php?action=krank&id=5');
 	const doc = makeDocument({
-		ids: {'flz-ibf-notiz-datalist': datalist},
-		querySelectorAll: {'.flz-ibf-aktion-krank': [krank], '.flz-ibf-notiz-input': [input]}
+		ids: {'flzibf-notiz-datalist': datalist},
+		querySelectorAll: {'.flzibf-aktion-krank': [krank], '.flzibf-notiz-input': [input]}
 	});
 	let promptResult = 'Grippe';
 	const sandbox = {
@@ -139,7 +139,7 @@ function runModule(relPath, sandbox) {
 
 	// Krank-Link mit Hinweis -> URL mit Parameter
 	krank.dispatch('click', {});
-	assert.match(sandbox.window.location.href, /flz_ibf_hinweis=Grippe/);
+	assert.match(sandbox.window.location.href, /flzibf_hinweis=Grippe/);
 
 	// Abbruch (prompt null) -> keine Navigation
 	promptResult = null;
@@ -185,11 +185,11 @@ function runModule(relPath, sandbox) {
 	};
 	runModule('assets/js/block.js', {window: {wp}});
 
-	assert.ok(registered['flz-ibf/anmeldung'], 'Block registriert');
+	assert.ok(registered['flzibf/anmeldung'], 'Block registriert');
 	const setAttrs = [];
-	const tree = registered['flz-ibf/anmeldung'].edit({attributes: {fortbildungId: 7}, setAttributes: (a) => setAttrs.push(a)});
+	const tree = registered['flzibf/anmeldung'].edit({attributes: {fortbildungId: 7}, setAttributes: (a) => setAttrs.push(a)});
 	assert.ok(tree, 'edit() liefert Elementbaum');
-	assert.equal(registered['flz-ibf/anmeldung'].save(), null, 'save() ist null (dynamisch)');
+	assert.equal(registered['flzibf/anmeldung'].save(), null, 'save() ist null (dynamisch)');
 	// onChange der TextControl parst int
 	const textControl = tree.children[0].children[0].children[0];
 	textControl.props.onChange('42');
@@ -200,15 +200,15 @@ function runModule(relPath, sandbox) {
 // --- termine-admin.js: Zeilen aus Template hinzufuegen, entfernen, renumber ---
 {
 	const list = makeEl('div');
-	list.querySelectorAll = (sel) => (sel === '.flz-ibf-termin-row' ? list.children : []);
+	list.querySelectorAll = (sel) => (sel === '.flzibf-termin-row' ? list.children : []);
 	const addBtn = makeEl('button');
 	const template = makeEl('template');
-	template.innerHTML = '<div class="flz-ibf-termin-row"><input name="flz_ibf_termine_rows[__INDEX__][start]" /><button class="flz-ibf-termin-remove">x</button></div>';
+	template.innerHTML = '<div class="flzibf-termin-row"><input name="flzibf_termine_rows[__INDEX__][start]" /><button class="flzibf-termin-remove">x</button></div>';
 	const doc = makeDocument({
 		ids: {
-			'flz-ibf-termin-list': list,
-			'flz-ibf-termin-add': addBtn,
-			'flz-ibf-termin-template': template
+			'flzibf-termin-list': list,
+			'flzibf-termin-add': addBtn,
+			'flzibf-termin-template': template
 		}
 	});
 	// createElement('div') mit innerHTML -> holder.querySelector liefert Row-Stub
@@ -220,13 +220,13 @@ function runModule(relPath, sandbox) {
 				set(html) {
 					el._html = html;
 					const row = makeEl('div');
-					row.classList.add('flz-ibf-termin-row');
+					row.classList.add('flzibf-termin-row');
 					const inputEl = makeEl('input');
 					inputEl.setAttribute('name', (html.match(/name="([^"]+)"/) || [])[1] || '');
 					const btn = makeEl('button');
-					btn.classList.add('flz-ibf-termin-remove');
+					btn.classList.add('flzibf-termin-remove');
 					row._qsa = () => [inputEl];
-					row.querySelector = (sel) => (sel === 'input' ? inputEl : sel === '.flz-ibf-termin-remove' ? btn : null);
+					row.querySelector = (sel) => (sel === 'input' ? inputEl : sel === '.flzibf-termin-remove' ? btn : null);
 					row.querySelectorAll = (sel) => (sel === 'input' ? [inputEl] : []);
 					btn._closest = () => row;
 					row._closest = () => row;
@@ -244,17 +244,17 @@ function runModule(relPath, sandbox) {
 	assert.equal(list.children.length, 1, 'Termin-Zeile hinzugefuegt');
 	const row = list.children[0];
 	assert.equal(row.attributes['aria-label'], 'Terminblock 1', 'renumber setzt aria-label');
-	assert.match(row.querySelector('input').getAttribute('name'), /flz_ibf_termine_rows\[0\]\[start\]/, 'Index renummeriert');
+	assert.match(row.querySelector('input').getAttribute('name'), /flzibf_termine_rows\[0\]\[start\]/, 'Index renummeriert');
 
 	addBtn.dispatch('click');
 	assert.equal(list.children.length, 2);
 	assert.equal(list.children[1].attributes['aria-label'], 'Terminblock 2');
 
 	// Entfernen der ersten Zeile -> Renummerierung
-	const removeBtn = list.children[0].querySelector('.flz-ibf-termin-remove');
+	const removeBtn = list.children[0].querySelector('.flzibf-termin-remove');
 	list.dispatch('click', {target: removeBtn});
 	assert.equal(list.children.length, 1, 'Zeile entfernt');
 	assert.equal(list.children[0].attributes['aria-label'], 'Terminblock 1', 'neu nummeriert nach Entfernen');
 }
 
-console.log('OK: flz_ibf_anmeldung JavaScript coverage smokes');
+console.log('OK: flzibf_anmeldung JavaScript coverage smokes');

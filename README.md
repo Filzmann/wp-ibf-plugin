@@ -7,11 +7,11 @@ Composer-Abhängigkeiten; alle Daten bleiben auf dem eigenen Server.
 
 ## Funktionsumfang
 
-- Custom Post Type `ibf_fortbildung` mit Datum/Uhrzeit, Ort, Zielgruppe,
+- Custom Post Type `flzibf_fortbildung` mit Datum/Uhrzeit, Ort, Zielgruppe,
   Anmeldeschluss, Kapazität, Sichtbarkeit und frei konfigurierbaren
   Anmeldefeldern (Text, Auswahl, Checkbox).
-- Öffentliches Anmeldeformular als Shortcode `[ibf_anmeldung]` und
-  Gutenberg-Block `flz-ibf/anmeldung` (jeweils mit optionaler `id` /
+- Öffentliches Anmeldeformular als Shortcode `[flzibf_anmeldung]` und
+  Gutenberg-Block `flzibf/anmeldung` (jeweils mit optionaler `id` /
   `fortbildungId`). Auf der Fortbildungs-Einzelansicht wird das Formular
   zusätzlich automatisch angehängt, sofern der Inhalt nicht bereits
   Shortcode oder Block enthält. Kein Platzlimit beim Anmelden; das
@@ -20,7 +20,7 @@ Composer-Abhängigkeiten; alle Daten bleiben auf dem eigenen Server.
   Eingangsbestätigung per E-Mail mit Hinweis, dass die Zusage erst nach dem
   Anmeldeschluss erfolgt; Abmeldung über einen token-gesicherten Link.
 - Statusmodell je Anmeldung: `angemeldet`, `bestaetigt`, `warteliste`,
-  `abgemeldet`; Verwaltungs-Rolle/Capability `ibf_verwaltung`.
+  `abgemeldet`; Verwaltungs-Rolle/Capability `flzibf_verwaltung`.
 - Admin-Tabelle je Fortbildung mit Sortierung, Filtern (auch nach
   Zusatzfeldern), Bulk-Aktionen (bestätigen, Warteliste, abmelden),
   Kapazitätsanzeige, Auswahlmodus nach dem Anmeldeschluss (weitere

@@ -2,7 +2,7 @@
 /**
  * Rolle und Capability für die IBF-Verwaltung.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;

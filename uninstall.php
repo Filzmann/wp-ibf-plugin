@@ -4,7 +4,7 @@
  * Fortbildungen und Anmeldungen (Inhalte) bleiben erhalten; das Löschen von
  * Inhalten ist eine separate, ausdrücklich zu autorisierende Produktentscheidung.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) || ! defined( 'ABSPATH' ) ) {
@@ -17,7 +17,7 @@ delete_option( 'flzibf_erinnerung_tage' );
 delete_option( 'flzibf_aufbewahrung_monate' );
 delete_option( 'flzibf_loeschlauf' );
 
-// Sync-Kopplung (Vertrag ibf-wp-sync-v1): ALLE Sync- und Health-Optionen
+// Sync-Kopplung (Vertrag flzibf-wp-sync-v1): ALLE Sync- und Health-Optionen
 // restlos entfernen, inkl. Shared Secret, Health-Status, Event-Dedup,
 // Logs, Test-/Initial-Ergebnisse, Notice, NC-URL, Retention und Flags.
 delete_option( 'flzibf_sync_gekoppelt' );

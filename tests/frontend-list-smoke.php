@@ -4,7 +4,7 @@
  * normalen Seite die Übersicht aller sichtbaren Fortbildungen (AG-ähnliche
  * Karten mit einklappbarem Anmeldeformular). Einzelansicht bleibt erhalten.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 require __DIR__ . '/bootstrap-stubs.php';
@@ -69,7 +69,7 @@ twp_test( 'Block ohne ID auf normaler Seite rendert Fortbildungs-Liste mit Karte
 	$c = flzlib_list_test_fortbildung( array( 'title' => 'Versteckt Gamma', 'sichtbar' => false ) );
 
 	$html = Flzibf_Frontend::render_block( array( 'fortbildungId' => 0 ) );
-	ok( false !== strpos( $html, 'flz-ibf-liste' ), 'Listen-Wrapper wird gerendert' );
+	ok( false !== strpos( $html, 'flzibf-liste' ), 'Listen-Wrapper wird gerendert' );
 	ok( false !== strpos( $html, 'Offen Alpha' ), 'sichtbare offene Fortbildung erscheint' );
 	ok( false !== strpos( $html, 'Geschlossen Beta' ), 'sichtbare geschlossene Fortbildung erscheint' );
 	ok( false === strpos( $html, 'Versteckt Gamma' ), 'versteckte Fortbildung erscheint nicht' );
@@ -80,10 +80,10 @@ twp_test( 'Block ohne ID auf normaler Seite rendert Fortbildungs-Liste mit Karte
 	ok( false !== strpos( $html, 'geschlossen' ), 'Hinweis auf geschlossene Anmeldung' );
 	ok( false !== strpos( $html, 'Plätze' ), 'Kapazitätsanzeige in der Karte' );
 	// eindeutige Feld-IDs je Formular
-	ok( 1 === substr_count( $html, 'id="flz-ibf-' . $a . '-name"' ), 'eindeutige Feld-ID je Karte' );
+	ok( 1 === substr_count( $html, 'id="flzibf-' . $a . '-name"' ), 'eindeutige Feld-ID je Karte' );
 	// Shortcode ohne ID verhält sich identisch
 	$html_sc = Flzibf_Frontend::render_shortcode( array() );
-	ok( false !== strpos( $html_sc, 'flz-ibf-liste' ), 'Shortcode ohne ID rendert ebenfalls die Liste' );
+	ok( false !== strpos( $html_sc, 'flzibf-liste' ), 'Shortcode ohne ID rendert ebenfalls die Liste' );
 } );
 
 twp_test( 'Block mit ID oder auf Fortbildungs-Einzelansicht rendert weiter das Einzelformular', function () {
@@ -94,13 +94,13 @@ twp_test( 'Block mit ID oder auf Fortbildungs-Einzelansicht rendert weiter das E
 	$a = flzlib_list_test_fortbildung( array( 'title' => 'Einzeln Delta', 'anmeldeschluss' => '2026-12-20' ) );
 
 	$html = Flzibf_Frontend::render_block( array( 'fortbildungId' => $a ) );
-	ok( false === strpos( $html, 'flz-ibf-liste' ), 'mit ID keine Liste' );
+	ok( false === strpos( $html, 'flzibf-liste' ), 'mit ID keine Liste' );
 	ok( false !== strpos( $html, '<form' ) && false !== strpos( $html, 'Einzeln Delta' ), 'mit ID Einzelformular' );
 
 	$GLOBALS['twp']['singular'] = 'flzibf_fortbildung';
 	$GLOBALS['twp']['queried']  = $a;
 	$html2 = Flzibf_Frontend::render_block( array( 'fortbildungId' => 0 ) );
-	ok( false === strpos( $html2, 'flz-ibf-liste' ), 'auf Einzelansicht keine Liste' );
+	ok( false === strpos( $html2, 'flzibf-liste' ), 'auf Einzelansicht keine Liste' );
 	ok( false !== strpos( $html2, '<form' ), 'auf Einzelansicht Einzelformular' );
 } );
 
@@ -109,7 +109,7 @@ twp_test( 'Liste ohne sichtbare Fortbildungen zeigt leeren Hinweis statt leerer 
 	$GLOBALS['twp']['singular'] = null;
 	flzlib_list_test_fortbildung( array( 'title' => 'Versteckt', 'sichtbar' => false ) );
 	$html = Flzibf_Frontend::render_block( array( 'fortbildungId' => 0 ) );
-	ok( false !== strpos( $html, 'flz-ibf-liste' ), 'Wrapper wird gerendert' );
-	ok( false !== strpos( $html, 'flz-ibf-leer' ), 'Hinweis bei leerer Liste' );
+	ok( false !== strpos( $html, 'flzibf-liste' ), 'Wrapper wird gerendert' );
+	ok( false !== strpos( $html, 'flzibf-leer' ), 'Hinweis bei leerer Liste' );
 	ok( false === strpos( $html, '<form' ), 'kein Formular bei leerer Liste' );
 } );

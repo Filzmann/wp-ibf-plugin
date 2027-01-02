@@ -8,7 +8,7 @@ define( 'FLZIBF_TESTS', true );
  * Capabilities/Rollen, Transients und einen WP_Query-Mini-Engine für genau
  * die Abfrageformen, die Flzibf_Store verwendet.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 error_reporting( E_ALL );
@@ -159,7 +159,7 @@ function selected( $a, $b = true, $echo = true ) { $r = $a == $b ? ' selected="s
 /* ----- Paths / URLs ----- */
 function plugin_dir_path( $f ) { return dirname( $f ) . '/'; }
 function plugin_basename( $f ) { return basename( dirname( $f ) ) . '/' . basename( $f ); }
-function plugins_url( $p = '', $f = '' ) { return 'https://example.test/wp-content/plugins/flz_ibf_anmeldung' . $p; }
+function plugins_url( $p = '', $f = '' ) { return 'https://example.test/wp-content/plugins/flzibf_anmeldung' . $p; }
 function home_url( $p = '' ) { return 'https://example.test' . $p; }
 function admin_url( $p = '' ) { return 'https://example.test/wp-admin/' . $p; }
 function add_query_arg( $k, $v = null, $url = null ) {
@@ -569,7 +569,7 @@ if ( ! function_exists( 'flzibf_dependency_notice' ) ) {
 	function flzibf_dependency_notice(): void {}
 }
 
-/* ----- Guarded Stubs für den IBF-WP-Sync (ibf-wp-sync-v1) ----- */
+/* ----- Guarded Stubs für den IBF-WP-Sync (flzibf-wp-sync-v1) ----- */
 if ( ! function_exists( 'wp_json_encode' ) ) {
 	function wp_json_encode( $data, $options = 0, $depth = 512 ) { return json_encode( $data, $options, $depth ); }
 }

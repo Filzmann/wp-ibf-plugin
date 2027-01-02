@@ -2,7 +2,7 @@
 /**
  * Backend: Menü, Meta-Box, Anmeldetabelle, Bulk-/Row-Aktionen, CSV, Notices.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -14,7 +14,7 @@ require_once FLZIBF_ANMELDUNG_DIR . 'includes/class-flzibf-list-table.php';
  */
 final class Flzibf_Admin {
 
-	const PAGE        = 'flz_ibf_anmeldungen';
+	const PAGE        = 'flzibf_anmeldungen';
 	const NONCE_ADMIN = 'flzibf_admin';
 	const NONCE_CSV   = 'flzibf_csv_export';
 	const NONCE_META  = 'flzibf_meta_box';
@@ -41,8 +41,8 @@ final class Flzibf_Admin {
 	public static function add_menu(): void {
 		add_submenu_page(
 			'edit.php?post_type=' . Flzibf_Store::CPT_FORTBILDUNG,
-			__( 'Anmeldungen', 'flz-ibf-anmeldung' ),
-			__( 'Anmeldungen', 'flz-ibf-anmeldung' ),
+			__( 'Anmeldungen', 'flzibf-anmeldung' ),
+			__( 'Anmeldungen', 'flzibf-anmeldung' ),
 			Flzibf_Capabilities::CAP,
 			self::PAGE,
 			array( __CLASS__, 'render_page' )
@@ -55,7 +55,7 @@ final class Flzibf_Admin {
 	public static function add_meta_boxes(): void {
 		add_meta_box(
 			'flzibf_fortbildung_meta',
-			__( 'Fortbildungsdetails', 'flz-ibf-anmeldung' ),
+			__( 'Fortbildungsdetails', 'flzibf-anmeldung' ),
 			array( __CLASS__, 'render_meta_box' ),
 			Flzibf_Store::CPT_FORTBILDUNG,
 			'normal',
@@ -100,7 +100,7 @@ final class Flzibf_Admin {
 	 */
 	public static function render_page(): void {
 		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'flz-ibf-anmeldung' ) );
+			wp_die( esc_html__( 'Keine Berechtigung.', 'flzibf-anmeldung' ) );
 		}
 		$fortbildung_id = absint( $_GET['fortbildung'] ?? 0 );
 		if ( ! $fortbildung_id || ! Flzibf_Store::get_fortbildung( $fortbildung_id ) ) {
@@ -345,19 +345,19 @@ final class Flzibf_Admin {
 	 */
 	public static function handle_csv_export(): void {
 		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'flz-ibf-anmeldung' ) );
+			wp_die( esc_html__( 'Keine Berechtigung.', 'flzibf-anmeldung' ) );
 		}
 		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 		if ( ! wp_verify_nonce( $nonce, self::NONCE_CSV ) ) {
-			wp_die( esc_html__( 'Ungültiger Nonce.', 'flz-ibf-anmeldung' ) );
+			wp_die( esc_html__( 'Ungültiger Nonce.', 'flzibf-anmeldung' ) );
 		}
 		$fortbildung_id = absint( $_GET['fortbildung'] ?? 0 );
 		$fortbildung    = Flzibf_Store::get_fortbildung( $fortbildung_id );
 		if ( ! $fortbildung ) {
-			wp_die( esc_html__( 'Fortbildung nicht gefunden.', 'flz-ibf-anmeldung' ) );
+			wp_die( esc_html__( 'Fortbildung nicht gefunden.', 'flzibf-anmeldung' ) );
 		}
 		$csv = Flzibf_Csv::export( $fortbildung_id );
-		$filename = 'ibf-anmeldungen-' . $fortbildung_id . '-' . gmdate( 'Y-m-d' ) . '.csv';
+		$filename = 'flzibf-anmeldungen-' . $fortbildung_id . '-' . gmdate( 'Y-m-d' ) . '.csv';
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
 		echo $csv; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- serverseitig erzeugte CSV-Datei als Download (kein HTML-Kontext).
@@ -370,15 +370,15 @@ final class Flzibf_Admin {
 	 */
 	public static function handle_teilnehmerliste(): void {
 		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'flz-ibf-anmeldung' ) );
+			wp_die( esc_html__( 'Keine Berechtigung.', 'flzibf-anmeldung' ) );
 		}
 		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 		if ( ! wp_verify_nonce( $nonce, self::NONCE_LISTE ) ) {
-			wp_die( esc_html__( 'Ungültiger Nonce.', 'flz-ibf-anmeldung' ) );
+			wp_die( esc_html__( 'Ungültiger Nonce.', 'flzibf-anmeldung' ) );
 		}
 		$fortbildung_id = absint( $_GET['fortbildung'] ?? 0 );
 		if ( ! Flzibf_Store::get_fortbildung( $fortbildung_id ) ) {
-			wp_die( esc_html__( 'Fortbildung nicht gefunden.', 'flz-ibf-anmeldung' ) );
+			wp_die( esc_html__( 'Fortbildung nicht gefunden.', 'flzibf-anmeldung' ) );
 		}
 		if ( ! headers_sent() ) {
 			header( 'Content-Type: text/html; charset=utf-8' );
@@ -448,20 +448,20 @@ final class Flzibf_Admin {
 		$changed  = absint( $_GET['changed'] ?? 0 );
 		$rejected = absint( $_GET['rejected'] ?? 0 );
 		$map = array(
-			'ok'                   => array( 'updated', __( 'Aktion ausgeführt.', 'flz-ibf-anmeldung' ) ),
-			'kapazitaet_erreicht'  => array( 'error', __( 'Kapazität erreicht: Weitere Bestätigungen wurden abgelehnt.', 'flz-ibf-anmeldung' ) ),
-			'forbidden'            => array( 'error', __( 'Keine Berechtigung für diese Aktion.', 'flz-ibf-anmeldung' ) ),
-			'bad_nonce'            => array( 'error', __( 'Sicherheitsprüfung fehlgeschlagen (Nonce).', 'flz-ibf-anmeldung' ) ),
-			'invalid_action'       => array( 'error', __( 'Unbekannte Aktion.', 'flz-ibf-anmeldung' ) ),
-			'not_found'            => array( 'error', __( 'Anmeldung nicht gefunden.', 'flz-ibf-anmeldung' ) ),
-			'nachruecker_vorgeschlagen' => array( 'updated', __( 'Abmeldung erfasst. Ein Nachrücker wurde vorgeschlagen und per E-Mail informiert.', 'flz-ibf-anmeldung' ) ),
-			'liste_fixiert'          => array( 'updated', __( 'Teilnehmerliste fixiert. Die bestätigten Teilnehmer wurden per E-Mail informiert.', 'flz-ibf-anmeldung' ) ),
+			'ok'                   => array( 'updated', __( 'Aktion ausgeführt.', 'flzibf-anmeldung' ) ),
+			'kapazitaet_erreicht'  => array( 'error', __( 'Kapazität erreicht: Weitere Bestätigungen wurden abgelehnt.', 'flzibf-anmeldung' ) ),
+			'forbidden'            => array( 'error', __( 'Keine Berechtigung für diese Aktion.', 'flzibf-anmeldung' ) ),
+			'bad_nonce'            => array( 'error', __( 'Sicherheitsprüfung fehlgeschlagen (Nonce).', 'flzibf-anmeldung' ) ),
+			'invalid_action'       => array( 'error', __( 'Unbekannte Aktion.', 'flzibf-anmeldung' ) ),
+			'not_found'            => array( 'error', __( 'Anmeldung nicht gefunden.', 'flzibf-anmeldung' ) ),
+			'nachruecker_vorgeschlagen' => array( 'updated', __( 'Abmeldung erfasst. Ein Nachrücker wurde vorgeschlagen und per E-Mail informiert.', 'flzibf-anmeldung' ) ),
+			'liste_fixiert'          => array( 'updated', __( 'Teilnehmerliste fixiert. Die bestätigten Teilnehmer wurden per E-Mail informiert.', 'flzibf-anmeldung' ) ),
 		);
-		list( $class, $text ) = $map[ $code ] ?? array( 'updated', __( 'Aktion ausgeführt.', 'flz-ibf-anmeldung' ) );
+		list( $class, $text ) = $map[ $code ] ?? array( 'updated', __( 'Aktion ausgeführt.', 'flzibf-anmeldung' ) );
 		if ( $changed > 0 || $rejected > 0 ) {
 			$text .= ' ' . sprintf(
 				/* translators: 1: Anzahl geändert, 2: Anzahl abgelehnt. */
-				__( '(%1$d geändert, %2$d abgelehnt)', 'flz-ibf-anmeldung' ),
+				__( '(%1$d geändert, %2$d abgelehnt)', 'flzibf-anmeldung' ),
 				$changed,
 				$rejected
 			);
@@ -482,14 +482,14 @@ final class Flzibf_Admin {
 				return;
 			}
 			wp_enqueue_script(
-				'flz-ibf-admin-fields',
+				'flzibf-admin-fields',
 				plugins_url( 'assets/js/admin-fields.js', FLZIBF_ANMELDUNG_FILE ),
 				array(),
 				FLZIBF_ANMELDUNG_VERSION,
 				true
 			);
 			wp_enqueue_style(
-				'flz-ibf-admin',
+				'flzibf-admin',
 				plugins_url( 'assets/css/admin.css', FLZIBF_ANMELDUNG_FILE ),
 				array(),
 				FLZIBF_ANMELDUNG_VERSION
@@ -498,13 +498,13 @@ final class Flzibf_Admin {
 		}
 		if ( false !== strpos( (string) $hook, self::PAGE ) ) {
 			wp_enqueue_style(
-				'flz-ibf-admin',
+				'flzibf-admin',
 				plugins_url( 'assets/css/admin.css', FLZIBF_ANMELDUNG_FILE ),
 				array(),
 				FLZIBF_ANMELDUNG_VERSION
 			);
 			wp_enqueue_script(
-				'flz-ibf-admin-list',
+				'flzibf-admin-list',
 				plugins_url( 'assets/js/admin-list.js', FLZIBF_ANMELDUNG_FILE ),
 				array(),
 				FLZIBF_ANMELDUNG_VERSION,

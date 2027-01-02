@@ -2,7 +2,7 @@
 /**
  * PHPUnit-Bootstrap: lädt die reinen Fachlogik-Klassen ohne WordPress.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 error_reporting( E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED );

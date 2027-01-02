@@ -4,19 +4,19 @@
  *
  * @var array $fortbildung
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<div class="flz-ibf-geschlossen">
-	<h3 class="flz-ibf-titel"><?php echo esc_html( $fortbildung['title'] ); ?></h3>
-	<p class="flz-ibf-notice flz-ibf-notice-info" role="status">
+<div class="flzibf-geschlossen">
+	<h3 class="flzibf-titel"><?php echo esc_html( $fortbildung['title'] ); ?></h3>
+	<p class="flzibf-notice flzibf-notice-info" role="status">
 		<?php
 		echo esc_html(
 			sprintf(
 				/* translators: %s: Anmeldeschluss-Datum. */
-				__( 'Die Anmeldung für diese Fortbildung ist geschlossen (Anmeldeschluss: %s).', 'flz-ibf-anmeldung' ),
+				__( 'Die Anmeldung für diese Fortbildung ist geschlossen (Anmeldeschluss: %s).', 'flzibf-anmeldung' ),
 				Flzibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] )
 			)
 		);

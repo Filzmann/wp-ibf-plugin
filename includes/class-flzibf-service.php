@@ -2,7 +2,7 @@
 /**
  * Orchestrierung: Anmeldung, Statusübergänge, Nachrücker, CSV.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -336,6 +336,6 @@ final class Flzibf_Service {
 	 */
 	private static function log_loeschlauf_error( int $anmeldung_id, string $message ): void {
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Datensparsame Fehlerdiagnose (nur Post-ID, keine personenbezogenen Daten).
-		error_log( '[flz_ibf_anmeldung] Löschlauf: Anmeldung ' . $anmeldung_id . ' nicht gelöscht: ' . $message );
+		error_log( '[flzibf_anmeldung] Löschlauf: Anmeldung ' . $anmeldung_id . ' nicht gelöscht: ' . $message );
 	}
 }

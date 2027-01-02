@@ -9,21 +9,21 @@
  * @var string $action_url
  * @var string $nonce_action
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
 
 $ui   = flzlib_ui();
 $kses = flzlib_ui_components_kses_allowed_html();
-$uid  = 'flz-ibf-' . (int) $fortbildung['id'];
+$uid  = 'flzibf-' . (int) $fortbildung['id'];
 
 echo wp_kses(
 	$ui->form_start(
 		array(
 			'method'     => 'post',
 			'action'     => $action_url,
-			'class'      => 'flz-ibf-form',
+			'class'      => 'flzibf-form',
 			'nonce'      => $nonce_action,
 			'nonce_name' => '_wpnonce',
 			'hidden'     => array( 'fortbildung_id' => (string) $fortbildung['id'] ),
@@ -33,8 +33,8 @@ echo wp_kses(
 	$kses
 );
 ?>
-<p class="flz-ibf-honeypot" aria-hidden="true">
-	<label><?php esc_html_e( 'Bitte dieses Feld leer lassen', 'flz-ibf-anmeldung' ); ?>
+<p class="flzibf-honeypot" aria-hidden="true">
+	<label><?php esc_html_e( 'Bitte dieses Feld leer lassen', 'flzibf-anmeldung' ); ?>
 		<input type="text" name="homepage" value="" tabindex="-1" autocomplete="off" />
 	</label>
 </p>
@@ -45,7 +45,7 @@ echo wp_kses(
 		array(
 			'name'     => 'name',
 			'id'       => $uid . '-name',
-			'label'    => __( 'Name', 'flz-ibf-anmeldung' ),
+			'label'    => __( 'Name', 'flzibf-anmeldung' ),
 			'required' => true,
 			'attrs'    => array( 'maxlength' => '200', 'autocomplete' => 'name' ),
 		)
@@ -58,7 +58,7 @@ echo wp_kses(
 		array(
 			'name'     => 'email',
 			'id'       => $uid . '-email',
-			'label'    => __( 'E-Mail', 'flz-ibf-anmeldung' ),
+			'label'    => __( 'E-Mail', 'flzibf-anmeldung' ),
 			'required' => true,
 			'attrs'    => array( 'maxlength' => '254', 'autocomplete' => 'email' ),
 		)
@@ -77,7 +77,7 @@ foreach ( $fortbildung['felder'] as $feld ) :
 	if ( 'select' === $feld['type'] ) {
 		$options                = array_combine( $feld['options'], $feld['options'] );
 		$feld_args['options']  = is_array( $options ) ? $options : array();
-		$feld_args['placeholder'] = __( 'Bitte wählen …', 'flz-ibf-anmeldung' );
+		$feld_args['placeholder'] = __( 'Bitte wählen …', 'flzibf-anmeldung' );
 	} elseif ( 'checkbox' === $feld['type'] ) {
 		$feld_args['value'] = '1';
 	} else {
@@ -90,16 +90,16 @@ echo wp_kses(
 	$ui->button(
 		array(
 			'type'     => 'submit',
-			'label'    => __( 'Anmelden', 'flz-ibf-anmeldung' ),
+			'label'    => __( 'Anmelden', 'flzibf-anmeldung' ),
 			'variant'  => 'primary',
 			'icon'     => 'check',
-			'icon_alt' => __( 'Anmelden', 'flz-ibf-anmeldung' ),
-			'class'    => 'flz-ibf-submit',
+			'icon_alt' => __( 'Anmelden', 'flzibf-anmeldung' ),
+			'class'    => 'flzibf-submit',
 		)
 	),
 	$kses
 );
 ?>
-<p class="flz-ibf-hinweis"><?php esc_html_e( 'Hinweis: Die Zusage erfolgt erst nach dem Anmeldeschluss durch die Verwaltung.', 'flz-ibf-anmeldung' ); ?></p>
+<p class="flzibf-hinweis"><?php esc_html_e( 'Hinweis: Die Zusage erfolgt erst nach dem Anmeldeschluss durch die Verwaltung.', 'flzibf-anmeldung' ); ?></p>
 <?php
 echo wp_kses( $ui->form_end(), $kses );

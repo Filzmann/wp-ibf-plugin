@@ -6,7 +6,7 @@
  * Umlauts, Tastaturbedienung, sichtbarer Fokus) und bedingtes Enqueue des
  * Admin-JS. Kanonisches Speicherformat bleibt die Meta `_flzibf_termine`.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 require __DIR__ . '/bootstrap-stubs.php';
@@ -166,18 +166,18 @@ twp_test( 'Admin-Assets: termine-admin.js nur auf Fortbildungs-Bearbeitungsseite
 	$id = termine_ui_fortbildung();
 	$_GET['post'] = (string) $id;
 	Flzibf_Sync_Admin::enqueue_termine_admin_assets( 'post.php' );
-	ok( in_array( 'flz-ibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'Script auf post.php der Fortbildung enqueued' );
+	ok( in_array( 'flzibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'Script auf post.php der Fortbildung enqueued' );
 	$GLOBALS['twp']['enqueued'] = array();
 	Flzibf_Sync_Admin::enqueue_termine_admin_assets( 'edit.php' );
-	ok( ! in_array( 'flz-ibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'kein Enqueue auf Listenansicht' );
+	ok( ! in_array( 'flzibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'kein Enqueue auf Listenansicht' );
 	$GLOBALS['twp']['enqueued'] = array();
 	$_GET['post'] = (string) wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Artikel' ) );
 	Flzibf_Sync_Admin::enqueue_termine_admin_assets( 'post.php' );
-	ok( ! in_array( 'flz-ibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'kein Enqueue für andere Post-Types' );
+	ok( ! in_array( 'flzibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'kein Enqueue für andere Post-Types' );
 	unset( $_GET['post'] );
 	$GLOBALS['twp']['enqueued'] = array();
 	Flzibf_Sync_Admin::enqueue_termine_admin_assets( 'post-new.php' );
-	ok( in_array( 'flz-ibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'Enqueue auf post-new.php (neue Fortbildung)' );
+	ok( in_array( 'flzibf-termine-admin', $GLOBALS['twp']['enqueued'], true ), 'Enqueue auf post-new.php (neue Fortbildung)' );
 } );
 
 /* ---------- 6. ID-Vertrag Meta-Box <-> termine-admin.js (Regression-Guard) ---------- */
@@ -189,16 +189,16 @@ twp_test( 'Terminblock-UI: Meta-Box-IDs matchen termine-admin.js (Liste/Add/Temp
 	Flzibf_Sync_Admin::render_termine_meta_box( $post );
 	$html = (string) ob_get_clean();
 	$js = (string) file_get_contents( dirname( __DIR__ ) . '/assets/js/termine-admin.js' );
-	foreach ( array( 'flz-ibf-termin-list', 'flz-ibf-termin-add', 'flz-ibf-termin-template' ) as $needle ) {
+	foreach ( array( 'flzibf-termin-list', 'flzibf-termin-add', 'flzibf-termin-template' ) as $needle ) {
 		ok( str_contains( $html, 'id="' . $needle . '"' ), "Meta-Box enthält id=$needle" );
 		ok( str_contains( $js, $needle ), "termine-admin.js referenziert $needle" );
 	}
 	ok( str_contains( $html, '__INDEX__' ), 'Template nutzt __INDEX__-Platzhalter' );
-	ok( str_contains( $html, 'flz-ibf-termin-row' ), 'Template enthält .flz-ibf-termin-row' );
-	ok( str_contains( $js, 'flz-ibf-termin-row' ), 'JS kennt .flz-ibf-termin-row' );
+	ok( str_contains( $html, 'flzibf-termin-row' ), 'Template enthält .flzibf-termin-row' );
+	ok( str_contains( $js, 'flzibf-termin-row' ), 'JS kennt .flzibf-termin-row' );
 	ok( str_contains( $js, 'DOMContentLoaded' ), 'JS bindet Listener nach DOMContentLoaded' );
 	ok( str_contains( $js, "addEventListener( 'click'" ), 'JS hat Klick-Handler für Add/Remove' );
-	ok( preg_match( '/id="flz-ibf-termin-add"[^>]*type="button"|type="button"[^>]*id="flz-ibf-termin-add"/', $html ) === 1, 'Add-Button ist type=button (kein Form-Submit)' );
+	ok( preg_match( '/id="flzibf-termin-add"[^>]*type="button"|type="button"[^>]*id="flzibf-termin-add"/', $html ) === 1, 'Add-Button ist type=button (kein Form-Submit)' );
 	ok( str_contains( $html, 'type="date"' ) && str_contains( $html, 'type="time"' ), 'Zeilen enthalten date/time-Inputs' );
 } );
 
@@ -216,7 +216,7 @@ function term_ui2_headers( string $body ): array {
 function term_ui2_body( string $event, array $payload, string $event_id ): string {
 	return (string) wp_json_encode(
 		array(
-			'contract'    => 'ibf-wp-sync-v1',
+			'contract'    => 'flzibf-wp-sync-v1',
 			'event'       => $event,
 			'event_id'    => $event_id,
 			'occurred_at' => gmdate( 'c' ),

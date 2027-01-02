@@ -2,7 +2,7 @@
 /**
  * Reine Fachlogik ohne WordPress-Abhängigkeiten (unit-testbar).
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -345,7 +345,7 @@ final class Flzibf_Logic {
 	}
 
 	/**
-	 * Kategorie sanitizen (Vertrag ibf-wp-sync-v1 §12 v1.2): ohne HTML, max. 128 Zeichen.
+	 * Kategorie sanitizen (Vertrag flzibf-wp-sync-v1 §12 v1.2): ohne HTML, max. 128 Zeichen.
 	 */
 	public static function sanitize_kategorie( string $value ): string {
 		// script/style-Blöcke samt Inhalt entfernen, dann Tags strippen.
@@ -358,7 +358,7 @@ final class Flzibf_Logic {
 	}
 
 	/**
-	 * Farbe sanitizen (Vertrag ibf-wp-sync-v1 §12 v1.2): nur #RRGGBB (Großbuchstaben) oder ''.
+	 * Farbe sanitizen (Vertrag flzibf-wp-sync-v1 §12 v1.2): nur #RRGGBB (Großbuchstaben) oder ''.
 	 */
 	public static function sanitize_farbe( string $value ): string {
 		$value = trim( $value );
@@ -438,11 +438,11 @@ final class Flzibf_Logic {
 	 */
 	public static function status_labels(): array {
 		return array(
-			self::STATUS_ANGEMELDET => __( 'angemeldet', 'flz-ibf-anmeldung' ),
-			self::STATUS_BESTAETIGT => __( 'bestätigt', 'flz-ibf-anmeldung' ),
-			self::STATUS_WARTELISTE => __( 'warteliste', 'flz-ibf-anmeldung' ),
-			self::STATUS_KRANK      => __( 'krank', 'flz-ibf-anmeldung' ),
-			self::STATUS_ABGEMELDET => __( 'abgemeldet', 'flz-ibf-anmeldung' ),
+			self::STATUS_ANGEMELDET => __( 'angemeldet', 'flzibf-anmeldung' ),
+			self::STATUS_BESTAETIGT => __( 'bestätigt', 'flzibf-anmeldung' ),
+			self::STATUS_WARTELISTE => __( 'warteliste', 'flzibf-anmeldung' ),
+			self::STATUS_KRANK      => __( 'krank', 'flzibf-anmeldung' ),
+			self::STATUS_ABGEMELDET => __( 'abgemeldet', 'flzibf-anmeldung' ),
 		);
 	}
 
@@ -473,8 +473,8 @@ final class Flzibf_Logic {
 	 */
 	public static function feld_display_value( $value ): string {
 		if ( is_bool( $value ) ) {
-			$ja   = function_exists( '__' ) ? __( 'ja', 'flz-ibf-anmeldung' ) : 'ja';
-			$nein = function_exists( '__' ) ? __( 'nein', 'flz-ibf-anmeldung' ) : 'nein';
+			$ja   = function_exists( '__' ) ? __( 'ja', 'flzibf-anmeldung' ) : 'ja';
+			$nein = function_exists( '__' ) ? __( 'nein', 'flzibf-anmeldung' ) : 'nein';
 			return $value ? $ja : $nein;
 		}
 		return (string) $value;

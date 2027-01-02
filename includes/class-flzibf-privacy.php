@@ -3,7 +3,7 @@
  * WordPress-Privacy: Exporter und Eraser für Anmeldedaten (personenbezogene
  * Daten: Name, E-Mail, Zusatzangaben je Anmeldung).
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -13,8 +13,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Flzibf_Privacy {
 
-	const EXPORTER_ID = 'flz-ibf-anmeldung';
-	const ERASER_ID   = 'flz-ibf-anmeldung';
+	const EXPORTER_ID = 'flzibf-anmeldung';
+	const ERASER_ID   = 'flzibf-anmeldung';
 
 	/**
 	 * Hooks registrieren.
@@ -26,7 +26,7 @@ final class Flzibf_Privacy {
 
 	public static function register_exporter( array $exporters ): array {
 		$exporters[ self::EXPORTER_ID ] = array(
-			'exporter_friendly_name' => __( 'FLZ IBF-Anmeldungen', 'flz-ibf-anmeldung' ),
+			'exporter_friendly_name' => __( 'FLZ IBF-Anmeldungen', 'flzibf-anmeldung' ),
 			'callback'               => array( __CLASS__, 'export' ),
 		);
 		return $exporters;
@@ -34,7 +34,7 @@ final class Flzibf_Privacy {
 
 	public static function register_eraser( array $erasers ): array {
 		$erasers[ self::ERASER_ID ] = array(
-			'eraser_friendly_name' => __( 'FLZ IBF-Anmeldungen', 'flz-ibf-anmeldung' ),
+			'eraser_friendly_name' => __( 'FLZ IBF-Anmeldungen', 'flzibf-anmeldung' ),
 			'callback'             => array( __CLASS__, 'erase' ),
 		);
 		return $erasers;
@@ -82,9 +82,9 @@ final class Flzibf_Privacy {
 				);
 			}
 			$data[] = array(
-				'group_id'    => 'flz_ibf_anmeldungen',
-				'group_label' => __( 'IBF-Anmeldungen', 'flz-ibf-anmeldung' ),
-				'item_id'     => 'flz-ibf-anmeldung-' . $an['id'],
+				'group_id'    => 'flzibf_anmeldungen',
+				'group_label' => __( 'IBF-Anmeldungen', 'flzibf-anmeldung' ),
+				'item_id'     => 'flzibf-anmeldung-' . $an['id'],
 				'data'        => $props,
 			);
 		}
@@ -104,7 +104,7 @@ final class Flzibf_Privacy {
 		$export = self::export( $email, $page );
 		$removed = false;
 		foreach ( $export['data'] as $item ) {
-			$id = (int) str_replace( 'flz-ibf-anmeldung-', '', $item['item_id'] );
+			$id = (int) str_replace( 'flzibf-anmeldung-', '', $item['item_id'] );
 			if ( $id && Flzibf_Store::get_anmeldung( $id ) ) {
 				wp_delete_post( $id, true );
 				$removed = true;

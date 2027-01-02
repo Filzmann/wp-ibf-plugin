@@ -14,7 +14,7 @@ function flzlib_ui_components_register_admin_demo_page(): void
         'FLZ UI Components',
         'FLZ UI Components',
         'manage_options',
-        'flz-ibf-anmeldung',
+        'flzibf-anmeldung',
         'flzlib_ui_components_render_admin_demo_page',
         'dashicons-layout',
         29
@@ -27,7 +27,7 @@ function flzlib_ui_components_register_admin_demo_page(): void
 function flzlib_ui_components_render_admin_demo_page(): void
 {
     if (!current_user_can('manage_options')) {
-        wp_die(esc_html__('Du hast keine Berechtigung, diese Seite aufzurufen.', 'flz-ibf-anmeldung'));
+        wp_die(esc_html__('Du hast keine Berechtigung, diese Seite aufzurufen.', 'flzibf-anmeldung'));
     }
 
     $renderer = flzlib_ui();
@@ -45,8 +45,8 @@ function flzlib_ui_components_render_admin_demo_page(): void
     }
 
     echo '<div class="wrap flz-ui-demo">';
-    echo wp_kses('<h1>' . esc_html__('FLZ UI Components', 'flz-ibf-anmeldung') . '</h1>', flzlib_ui_components_kses_allowed_html());
-    echo wp_kses('<p class="flz-ui-demo__intro">' . esc_html__('Gemeinsame, zentral änderbare UI-Bausteine für WordPress-Plugins. Die Seite dient als lebende Referenz für Templates und Scripts.', 'flz-ibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<h1>' . esc_html__('FLZ UI Components', 'flzibf-anmeldung') . '</h1>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p class="flz-ui-demo__intro">' . esc_html__('Gemeinsame, zentral änderbare UI-Bausteine für WordPress-Plugins. Die Seite dient als lebende Referenz für Templates und Scripts.', 'flzibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
 
     if ($submitted && $result instanceof Flzlib_Ui_Components_Validation_Result) {
         if ($result->is_valid()) {
@@ -192,8 +192,8 @@ function flzlib_ui_components_demo_schema(): array
 function flzlib_ui_components_demo_render_buttons(Flzlib_Ui_Components_Renderer $renderer): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo wp_kses('<h2>' . esc_html__('Buttons und Icon-Buttons', 'flz-ibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
-    echo wp_kses('<p>' . esc_html__('Icon-Buttons sind standardmäßig icon-only. Der funktionale Alt-Text beschreibt die Aktion; der Titel wird nur beim Hover sichtbar.', 'flz-ibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<h2>' . esc_html__('Buttons und Icon-Buttons', 'flzibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Icon-Buttons sind standardmäßig icon-only. Der funktionale Alt-Text beschreibt die Aktion; der Titel wird nur beim Hover sichtbar.', 'flzibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
     echo '<div class="flz-ui-demo__row">';
     echo wp_kses($renderer->button_new(array('label' => 'Neu anlegen')), flzlib_ui_components_kses_allowed_html());
     echo wp_kses($renderer->button_save(array('label' => 'Speichern')), flzlib_ui_components_kses_allowed_html());
@@ -215,7 +215,7 @@ function flzlib_ui_components_demo_render_buttons(Flzlib_Ui_Components_Renderer 
 function flzlib_ui_components_demo_render_notices(Flzlib_Ui_Components_Renderer $renderer): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo wp_kses('<h2>' . esc_html__('Notices', 'flz-ibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<h2>' . esc_html__('Notices', 'flzibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
     echo wp_kses($renderer->notice('Info-Hinweis: ruhig, sichtbar, ohne Alarmismus.', 'info'), flzlib_ui_components_kses_allowed_html());
     echo wp_kses($renderer->notice('Erfolg: Die Aktion wurde verarbeitet.', 'success'), flzlib_ui_components_kses_allowed_html());
     echo wp_kses($renderer->notice('Fehler: Diese Meldung kann direkt aus der Validierung kommen.', 'error'), flzlib_ui_components_kses_allowed_html());
@@ -228,8 +228,8 @@ function flzlib_ui_components_demo_render_notices(Flzlib_Ui_Components_Renderer 
 function flzlib_ui_components_demo_render_composed_components(Flzlib_Ui_Components_Renderer $renderer): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo wp_kses('<h2>' . esc_html__('Verbundkomponenten', 'flz-ibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
-    echo wp_kses('<p>' . esc_html__('CSV-Panel, Aktionsformular, Floating-Panel, Feld-Matrix und Karten setzen sich aus den bestehenden Feldern und Buttons zusammen.', 'flz-ibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<h2>' . esc_html__('Verbundkomponenten', 'flzibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('CSV-Panel, Aktionsformular, Floating-Panel, Feld-Matrix und Karten setzen sich aus den bestehenden Feldern und Buttons zusammen.', 'flzibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
 
     echo '<div class="flz-ui-demo__row">';
     echo wp_kses($renderer->action_form_button(
@@ -249,7 +249,7 @@ function flzlib_ui_components_demo_render_composed_components(Flzlib_Ui_Componen
             'title'        => 'Floating-Panel',
             'description'  => 'Demo für lange Frontend-Seiten: Der Button bleibt erreichbar und öffnet ein ruhiges Panel.',
             'button_label' => 'Demo-Panel öffnen',
-            'content'      => '<p>' . esc_html__('Hier könnte ein Formular stehen. Auf Mobilgeräten wird daraus ein Bottom-Sheet.', 'flz-ibf-anmeldung') . '</p>',
+            'content'      => '<p>' . esc_html__('Hier könnte ein Formular stehen. Auf Mobilgeräten wird daraus ein Bottom-Sheet.', 'flzibf-anmeldung') . '</p>',
         )
     ), flzlib_ui_components_kses_allowed_html());
 
@@ -272,8 +272,8 @@ function flzlib_ui_components_demo_render_composed_components(Flzlib_Ui_Componen
         )
     ), flzlib_ui_components_kses_allowed_html());
 
-    echo wp_kses('<h3>' . esc_html__('Field Matrix', 'flz-ibf-anmeldung') . '</h3>', flzlib_ui_components_kses_allowed_html());
-    echo wp_kses('<p>' . esc_html__('Die Matrix rendert eine erste Zeile und ergänzt per Plus-Button weitere leere Zeilen.', 'flz-ibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<h3>' . esc_html__('Field Matrix', 'flzibf-anmeldung') . '</h3>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Die Matrix rendert eine erste Zeile und ergänzt per Plus-Button weitere leere Zeilen.', 'flzibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
     echo wp_kses($renderer->field_matrix(
         array(
             'id'        => 'flz-ui-demo-matrix',
@@ -291,8 +291,8 @@ function flzlib_ui_components_demo_render_composed_components(Flzlib_Ui_Componen
         )
     ), flzlib_ui_components_kses_allowed_html());
 
-    echo wp_kses('<h3>' . esc_html__('Cards', 'flz-ibf-anmeldung') . '</h3>', flzlib_ui_components_kses_allowed_html());
-    echo wp_kses('<p>' . esc_html__('Die Karten orientieren sich an den ruhigen News-Kacheln der Website: Bild, Titel, Kurztext, Metadaten und klare Aktionen.', 'flz-ibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<h3>' . esc_html__('Cards', 'flzibf-anmeldung') . '</h3>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Die Karten orientieren sich an den ruhigen News-Kacheln der Website: Bild, Titel, Kurztext, Metadaten und klare Aktionen.', 'flzibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
     echo '<div class="flz-ui-card-grid">';
     echo wp_kses($renderer->card(
         array(
@@ -395,13 +395,13 @@ function flzlib_ui_components_demo_render_editable_rows(Flzlib_Ui_Components_Ren
     );
 
     echo '<section class="flz-ui-demo__section">';
-    echo wp_kses('<h2>' . esc_html__('Editable Rows', 'flz-ibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
-    echo wp_kses('<p>' . esc_html__('Der Edit-Button macht Tabellenzellen direkt bearbeitbar. Zusätzliche Detailfelder können in einer zweiten Zeile erscheinen; der Neu-Button blendet eine leere Einfügezeile ein.', 'flz-ibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<h2>' . esc_html__('Editable Rows', 'flzibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Der Edit-Button macht Tabellenzellen direkt bearbeitbar. Zusätzliche Detailfelder können in einer zweiten Zeile erscheinen; der Neu-Button blendet eine leere Einfügezeile ein.', 'flzibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
     echo '<p>';
     echo wp_kses($renderer->button_new(array('label' => 'Neue Demo-Zeile anlegen', 'attrs' => array('data-flz-ui-show-new-row' => 'flz-ui-demo-editable-new'))), flzlib_ui_components_kses_allowed_html());
     echo '</p>';
     echo '<table class="widefat striped">';
-    echo wp_kses('<thead><tr><th>' . esc_html__('Titel', 'flz-ibf-anmeldung') . '</th><th>' . esc_html__('Datum', 'flz-ibf-anmeldung') . '</th><th>' . esc_html__('Status', 'flz-ibf-anmeldung') . '</th><th>' . esc_html__('Aktionen', 'flz-ibf-anmeldung') . '</th></tr></thead>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<thead><tr><th>' . esc_html__('Titel', 'flzibf-anmeldung') . '</th><th>' . esc_html__('Datum', 'flzibf-anmeldung') . '</th><th>' . esc_html__('Status', 'flzibf-anmeldung') . '</th><th>' . esc_html__('Aktionen', 'flzibf-anmeldung') . '</th></tr></thead>', flzlib_ui_components_kses_allowed_html());
     echo '<tbody>';
     echo wp_kses($demo_new_row, flzlib_ui_components_kses_allowed_html());
     echo wp_kses($demo_existing_row, flzlib_ui_components_kses_allowed_html());
@@ -417,12 +417,12 @@ function flzlib_ui_components_demo_render_editable_rows(Flzlib_Ui_Components_Ren
  */
 function flzlib_ui_components_demo_render_form(Flzlib_Ui_Components_Renderer $renderer, array $values, ?Flzlib_Ui_Components_Validation_Result $result): void
 {
-    $action_url = esc_url(menu_page_url('flz-ibf-anmeldung', false));
+    $action_url = esc_url(menu_page_url('flzibf-anmeldung', false));
 
     echo '<section class="flz-ui-demo__section">';
-    echo wp_kses('<h2>' . esc_html__('Formularfelder und Validierung', 'flz-ibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
-    echo wp_kses('<p>' . esc_html__('Die Demo validiert serverseitig. Einfach ein Pflichtfeld leeren oder eine falsche E-Mail testen. Sichtbare Datumswerte werden im Projekt einheitlich als TT.MM.JJ ausgegeben.', 'flz-ibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
-    echo wp_kses('<p><strong>' . esc_html__('Heute formatiert:', 'flz-ibf-anmeldung') . '</strong> ' . esc_html(flzlib_ui_format_date(time())) . '</p>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<h2>' . esc_html__('Formularfelder und Validierung', 'flzibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Die Demo validiert serverseitig. Einfach ein Pflichtfeld leeren oder eine falsche E-Mail testen. Sichtbare Datumswerte werden im Projekt einheitlich als TT.MM.JJ ausgegeben.', 'flzibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p><strong>' . esc_html__('Heute formatiert:', 'flzibf-anmeldung') . '</strong> ' . esc_html(flzlib_ui_format_date(time())) . '</p>', flzlib_ui_components_kses_allowed_html());
 
     $form_start = $renderer->form_start(
         array(
@@ -469,8 +469,8 @@ function flzlib_ui_components_demo_render_form(Flzlib_Ui_Components_Renderer $re
 function flzlib_ui_components_demo_render_script_reference(): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo wp_kses('<h2>' . esc_html__('Script-API', 'flz-ibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
-    echo wp_kses('<p>' . esc_html__('Auch in JavaScript müssen grafische Icons einen Alternativtext erhalten.', 'flz-ibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<h2>' . esc_html__('Script-API', 'flzibf-anmeldung') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Auch in JavaScript müssen grafische Icons einen Alternativtext erhalten.', 'flzibf-anmeldung') . '</p>', flzlib_ui_components_kses_allowed_html());
     echo '<pre class="flz-ui-demo__code"><code>';
     echo esc_html(
         "const button = window.flzUi.createButton({\n"

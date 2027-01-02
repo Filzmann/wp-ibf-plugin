@@ -1,6 +1,6 @@
-# Regeln für flz_ibf_anmeldung
+# Regeln für flzibf_anmeldung
 
-Dieses Repository enthält ausschließlich das Plugin `flz_ibf_anmeldung`
+Dieses Repository enthält ausschließlich das Plugin `flzibf_anmeldung`
 (IBF-Anmeldung: Verwaltung innerbetrieblicher Fortbildungen mit öffentlicher
 Anmeldung, Warteliste und Auswahlmodus). Quellcode wird hier bearbeitet und in
 WordPress nur per Symlink bereitgestellt. Core, fremde Erweiterungen, Uploads,
@@ -20,7 +20,7 @@ Alle Daten bleiben auf dem eigenen Server. Anmeldungen sind personenbezogene
 Daten (Name, E-Mail, Zusatzangaben); sie werden minimiert, zweckgebunden und
 über die WordPress-Privacy-APIs (Exporter/Eraser) mit Löschpfad verarbeitet.
 
-Schreibende Requests brauchen Capability-Prüfung (`ibf_verwaltung`) und Nonce;
+Schreibende Requests brauchen Capability-Prüfung (`flzibf_verwaltung`) und Nonce;
 das öffentliche Anmeldeformular arbeitet mit Nonce, Honeypot, Throttling und
 serverseitiger Validierung. Ausgaben werden kontextbezogen escaped, SQL läuft
 über `$wpdb->prepare()` beziehungsweise WP_Query-Meta-Abfragen. Secrets

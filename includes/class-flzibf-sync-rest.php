@@ -1,13 +1,13 @@
 <?php
 /**
- * REST-Rückkanal NC→WP (Vertrag ibf-wp-sync-v1, §6.2).
+ * REST-Rückkanal NC→WP (Vertrag flzibf-wp-sync-v1, §6.2).
  *
  * Alle Routen verlangen eine gültige HMAC-Signatur (permission_callback).
  * Nonce-Alternative: Maschinen-Clients ohne Session können keine Nonce halten;
  * der Schutz erfolgt stattdessen über HMAC-SHA256 + Replay-Fenster (dokumentiert
  * im Vertrag §3).
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Flzibf_Sync_Rest {
 
-	const NAMESPACE = 'flz-ibf/v1';
+	const NAMESPACE = 'flzibf/v1';
 	const KNOWN_EVENTS = array(
 		'fortbildung.created',
 		'fortbildung.updated',
@@ -162,7 +162,7 @@ final class Flzibf_Sync_Rest {
 			'status' => 200,
 			'body'   => array(
 				'ok'       => true,
-				'contract' => 'ibf-wp-sync-v1',
+				'contract' => 'flzibf-wp-sync-v1',
 				'payload'  => Flzibf_Sync_Core::full_payload(),
 			),
 		);
@@ -203,7 +203,7 @@ final class Flzibf_Sync_Rest {
 		if ( ! is_array( $envelope ) ) {
 			return self::fail( 400, 'invalid_payload' );
 		}
-		if ( (string) ( $envelope['contract'] ?? '' ) !== 'ibf-wp-sync-v1' ) {
+		if ( (string) ( $envelope['contract'] ?? '' ) !== 'flzibf-wp-sync-v1' ) {
 			return self::fail( 400, 'invalid_contract' );
 		}
 		$event = (string) ( $envelope['event'] ?? '' );

@@ -2,7 +2,7 @@
 /**
  * Smoke-Tests für die reine Fachlogik (Flzibf_Logic).
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 require __DIR__ . '/bootstrap-stubs.php';

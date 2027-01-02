@@ -2,9 +2,9 @@
 /**
  * Smoke-Tests für WP-Sync-Einstellungen (Abschnitt "Nextcloud-Verbindung"),
  * "Verbindung testen"-Button, Erstsync-Button mit sichtbarem Ergebnis sowie
- * den Rückkanal für NC-erzeugte Fortbildungen (Vertrag ibf-wp-sync-v1).
+ * den Rückkanal für NC-erzeugte Fortbildungen (Vertrag flzibf-wp-sync-v1).
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 require __DIR__ . '/bootstrap-stubs.php';
@@ -16,7 +16,7 @@ foreach ( array( 'class-flzibf-logic.php', 'class-flzibf-store.php', 'class-flzi
 use function twp_assert as ok;
 use function twp_assert_eq as eq;
 
-const SETTINGS_SECRET = 'test-secret-settings-ibf-wp-sync-v1';
+const SETTINGS_SECRET = 'test-secret-settings-flzibf-wp-sync-v1';
 
 function settings_headers( string $body, ?int $ts = null ): array {
 	$ts = $ts ?? time();
@@ -29,7 +29,7 @@ function settings_headers( string $body, ?int $ts = null ): array {
 function settings_nc_body( string $event, array $payload, string $event_id = 'evt-settings-1' ): string {
 	return (string) wp_json_encode(
 		array(
-			'contract'    => 'ibf-wp-sync-v1',
+			'contract'    => 'flzibf-wp-sync-v1',
 			'event'       => $event,
 			'event_id'    => $event_id,
 			'occurred_at' => gmdate( 'c' ),
@@ -112,7 +112,7 @@ twp_test( 'Verbindung testen: signierter Health-Ping an NC, Ergebnis sichtbar ge
 	);
 	Flzibf_Sync_Admin::handle_test_request();
 	$urls = array_column( $GLOBALS['twp']['http_requests'] ?? array(), 'url' );
-	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzibf/api/ibf-sync/health', $urls, true ), 'Healthcheck-Endpunkt (kanonisch flzibf) wurde signiert aufgerufen' );
+	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzibf/api/flzibf-sync/health', $urls, true ), 'Healthcheck-Endpunkt (kanonisch flzibf) wurde signiert aufgerufen' );
 	$test = get_option( 'flzibf_sync_test_result', array() );
 	ok( ! empty( $test['ok'] ), 'Testergebnis ok gespeichert' );
 	ok( ! empty( $test['at'] ), 'Testergebnis mit Zeitstempel' );
@@ -150,8 +150,8 @@ twp_test( 'Erstsync: Ergebnis mit Anzahlen + Notice wird gespeichert', function 
 	$notice = get_option( 'flzibf_sync_notice', array() );
 	ok( ! empty( $notice['type'] ) && 'success' === $notice['type'], 'Erfolgs-Notice nach Erstsync' );
 	$urls = array_column( $GLOBALS['twp']['http_requests'] ?? array(), 'url' );
-	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzibf/api/ibf-sync/webhook', $urls, true ), 'sync.initial wurde an den kanonischen NC-Webhook (flzibf) gesendet' );
-	ok( ! in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzbqplanung/api/ibf-sync/webhook', $urls, true ), 'kein Legacy-Versand mehr an flzbqplanung (Cutover abgeschlossen)' );
+	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzibf/api/flzibf-sync/webhook', $urls, true ), 'sync.initial wurde an den kanonischen NC-Webhook (flzibf) gesendet' );
+	ok( ! in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzbqplanung/api/flzibf-sync/webhook', $urls, true ), 'kein Legacy-Versand mehr an flzbqplanung (Cutover abgeschlossen)' );
 
 	// Nicht gekoppelt: sichtbarer Fehler statt "nichts passiert".
 	twp_reset();

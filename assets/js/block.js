@@ -1,4 +1,4 @@
-/* Gutenberg-Block flz-ibf/anmeldung: dynamische Vorschau via ServerSideRender,
+/* Gutenberg-Block flzibf/anmeldung: dynamische Vorschau via ServerSideRender,
    ID der Fortbildung in der Seitenleiste einstellbar. Kein Build-Schritt. */
 (function (wp) {
   'use strict';
@@ -11,7 +11,7 @@
   var TextControl = wp.components.TextControl;
   var __ = wp.i18n.__;
 
-  registerBlockType('flz-ibf/anmeldung', {
+  registerBlockType('flzibf/anmeldung', {
     title: __('IBF-Anmeldung', 'flz_ibf_anmeldung'),
     description: __('Anmeldeformular für eine Fortbildung; ohne ID Übersicht aller sichtbaren Fortbildungen (jeweils mit Anmeldung bis Anmeldeschluss).', 'flz_ibf_anmeldung'),
     icon: 'forms',
@@ -40,7 +40,7 @@
             })
           )
         ),
-        el(ServerSideRender, { block: 'flz-ibf/anmeldung', attributes: attrs })
+        el(ServerSideRender, { block: 'flzibf/anmeldung', attributes: attrs })
       );
     },
     save: function () {

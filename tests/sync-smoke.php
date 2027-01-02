@@ -1,10 +1,10 @@
 <?php
 /**
- * Smoke-Tests für den IBF-WP-Sync (Vertrag ibf-wp-sync-v1):
+ * Smoke-Tests für den IBF-WP-Sync (Vertrag flzibf-wp-sync-v1):
  * Signatur (inkl. Negativfälle), Terminblöcke, Koppelungsmodus/Healthcheck,
  * REST-Rückkanal (manipuliert/abgelaufen/doppelt), Pseudonymisierung nach ACK.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 require __DIR__ . '/bootstrap-stubs.php';
@@ -16,7 +16,7 @@ foreach ( array( 'class-flzibf-logic.php', 'class-flzibf-store.php', 'class-flzi
 use function twp_assert as ok;
 use function twp_assert_eq as eq;
 
-const SYNC_SECRET = 'test-secret-ibf-wp-sync-v1';
+const SYNC_SECRET = 'test-secret-flzibf-wp-sync-v1';
 
 function sync_headers( string $body, ?int $ts = null, ?string $secret = SYNC_SECRET ): array {
 	$ts = $ts ?? time();
@@ -29,7 +29,7 @@ function sync_headers( string $body, ?int $ts = null, ?string $secret = SYNC_SEC
 function nc_envelope_body( string $event, array $payload, string $event_id = 'evt-1' ): string {
 	return (string) wp_json_encode(
 		array(
-			'contract'    => 'ibf-wp-sync-v1',
+			'contract'    => 'flzibf-wp-sync-v1',
 			'event'       => $event,
 			'event_id'    => $event_id,
 			'occurred_at' => gmdate( 'c' ),
@@ -171,11 +171,11 @@ twp_test( 'Event-Versand: signierter POST an NC-Webhook, nur im Koppelungsmodus'
 	eq( 1, count( $reqs ), 'nur kanonischer Versand an flzibf (Cutover v1.5 abgeschlossen)' );
 	$r = $reqs[0] ?? null;
 	ok( null !== $r, 'gekoppelt wird ein Request versendet' );
-	eq( 'https://nextcloud-dev.ddev.site/index.php/apps/flzibf/api/ibf-sync/webhook', $r['url'], 'Webhook-URL (kanonisch flzibf)' );
+	eq( 'https://nextcloud-dev.ddev.site/index.php/apps/flzibf/api/flzibf-sync/webhook', $r['url'], 'Webhook-URL (kanonisch flzibf)' );
 	$headers = $r['args']['headers'];
 	ok( isset( $headers['X-FLZ-Sync-Timestamp'], $headers['X-FLZ-Sync-Signature'] ), 'Signatur-Header gesetzt' );
 	$envelope = json_decode( (string) $r['args']['body'], true );
-	eq( 'ibf-wp-sync-v1', $envelope['contract'], 'Envelope-Vertrag' );
+	eq( 'flzibf-wp-sync-v1', $envelope['contract'], 'Envelope-Vertrag' );
 	eq( 'fortbildung.created', $envelope['event'], 'Event-Typ created beim ersten Speichern' );
 	eq( 'wp', $envelope['source'], 'Envelope-Source wp' );
 	eq( 1, count( $envelope['payload']['termine'] ), 'Terminblöcke im Payload' );
@@ -208,7 +208,7 @@ twp_test( 'REST: ACK pseudonymisiert PB-Daten, Duplikat idempotent, Negativfäll
 	eq( 'signature_expired', $res['body']['error'], 'Fehlercode signature_expired' );
 
 	// Falscher Vertrag / unbekanntes Event / falsche Quelle.
-	$bad_contract = (string) wp_json_encode( array( 'contract' => 'ibf-wp-sync-v9', 'event' => 'sync.ack', 'event_id' => 'e1', 'source' => 'nc', 'payload' => array() ) );
+	$bad_contract = (string) wp_json_encode( array( 'contract' => 'flzibf-wp-sync-v9', 'event' => 'sync.ack', 'event_id' => 'e1', 'source' => 'nc', 'payload' => array() ) );
 	eq( 400, Flzibf_Sync_Rest::handle_event( sync_headers( $bad_contract ), $bad_contract )['status'], 'falscher Vertrag -> 400' );
 	$unknown = nc_envelope_body( 'sync.unknown', array(), 'e2' );
 	eq( 'unknown_event', Flzibf_Sync_Rest::handle_event( sync_headers( $unknown ), $unknown )['body']['error'], 'unbekanntes Event -> unknown_event' );
@@ -306,7 +306,7 @@ twp_test( 'REST: Vollabzug und Health sind signiert geschützt', function () {
 	};
 	$res = Flzibf_Sync_Rest::handle_full_request( $req );
 	eq( 200, $res['status'], 'signierter Vollabzug -> 200' );
-	eq( 'ibf-wp-sync-v1', $res['body']['contract'], 'Vollabzug trägt den Vertrag' );
+	eq( 'flzibf-wp-sync-v1', $res['body']['contract'], 'Vollabzug trägt den Vertrag' );
 	eq( 1, count( $res['body']['payload']['fortbildungen'] ), 'Vollabzug enthält die Fortbildung' );
 	eq( 1, count( $res['body']['payload']['fortbildungen'][0]['termine'] ), 'Vollabzug enthält Terminblöcke' );
 } );
@@ -328,7 +328,7 @@ twp_test( 'Pufferfrist: PB-Daten älter als Retention werden gelöscht (mit Log)
 	eq( 1, $log[0]['anzahl'] ?? 0, 'Löschung wird mit Anzahl geloggt' );
 } );
 
-/* ---------- 7. Kategorie/Farbe (Vertrag ibf-wp-sync-v1 §12 v1.2) ---------- */
+/* ---------- 7. Kategorie/Farbe (Vertrag flzibf-wp-sync-v1 §12 v1.2) ---------- */
 twp_test( 'Kategorie/Farbe: Payload + Persistenz sanitized, apply_event (NC→WP) sanitized', function () {
 	twp_reset();
 	couple();

@@ -2,7 +2,7 @@
 /**
  * CSV-Export der Anmeldeliste (nur serverseitig nach Capability-Prüfung).
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;

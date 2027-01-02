@@ -7,7 +7,7 @@
  * Negativtest: sammelt alle Option-Namen aus dem Plugin-Code und prüft, dass
  * uninstall.php für jeden davon delete_option() aufruft.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 require __DIR__ . '/bootstrap-stubs.php';

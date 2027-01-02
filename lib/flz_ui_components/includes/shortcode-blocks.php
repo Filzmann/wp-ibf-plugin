@@ -69,7 +69,7 @@ function flzlib_ui_components_register_block_category(array $categories): array
 
     $categories[] = array(
         'slug'  => 'flz-tagore',
-        'title' => __('FLZ', 'flz-ibf-anmeldung'),
+        'title' => __('FLZ', 'flzibf-anmeldung'),
         'icon'  => null,
     );
 

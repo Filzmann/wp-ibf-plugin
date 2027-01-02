@@ -2,7 +2,7 @@
 /**
  * WP-Cron für die Erinnerungs-Mail n Tage vor der Veranstaltung.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;

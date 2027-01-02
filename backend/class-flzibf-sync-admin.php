@@ -8,8 +8,8 @@ final class Flzibf_Sync_Admin
 		if ( Flzibf_Sync_Core::formular_offen() ) {
 			return $output;
 		}
-		return '<p class="flz-ibf-notice flz-ibf-notice-closed">'
-			. esc_html__( 'Anmeldung vorübergehend geschlossen: Die zentrale Verarbeitung (Nextcloud) ist derzeit nicht erreichbar.', 'flz-ibf-anmeldung' )
+		return '<p class="flzibf-notice flzibf-notice-closed">'
+			. esc_html__( 'Anmeldung vorübergehend geschlossen: Die zentrale Verarbeitung (Nextcloud) ist derzeit nicht erreichbar.', 'flzibf-anmeldung' )
 			. '</p>';
 	}
 
@@ -20,7 +20,7 @@ final class Flzibf_Sync_Admin
 	public static function add_termine_meta_box(): void {
 		add_meta_box(
 			'flzibf_termine',
-			__( 'Terminblöcke (mehrtägig)', 'flz-ibf-anmeldung' ),
+			__( 'Terminblöcke (mehrtägig)', 'flzibf-anmeldung' ),
 			array( __CLASS__, 'render_termine_meta_box' ),
 			Flzibf_Store::CPT_FORTBILDUNG,
 			'normal',
@@ -40,24 +40,24 @@ final class Flzibf_Sync_Admin
 		wp_nonce_field( Flzibf_Sync_Core::NONCE_TERMINE_META, '_wpnonce_termine' );
 		$termine = Flzibf_Termine::get( $post_id );
 		// Sichtbarer Tastatur-Fokus (WCAG 2.4.7) für alle Bedienelemente der Box.
-		echo '<style>.flz-ibf-termin-row input:focus-visible,.flz-ibf-termin-row button:focus-visible,#flz-ibf-termin-add:focus-visible{outline:3px solid #2271b1;outline-offset:2px;}</style>';
-		echo '<div id="flz-ibf-termine-box" role="group" aria-label="' . esc_attr__( 'Terminblöcke der Fortbildung', 'flz-ibf-anmeldung' ) . '">';
-		echo '<div id="flz-ibf-termin-list">';
+		echo '<style>.flzibf-termin-row input:focus-visible,.flzibf-termin-row button:focus-visible,#flzibf-termin-add:focus-visible{outline:3px solid #2271b1;outline-offset:2px;}</style>';
+		echo '<div id="flzibf-termine-box" role="group" aria-label="' . esc_attr__( 'Terminblöcke der Fortbildung', 'flzibf-anmeldung' ) . '">';
+		echo '<div id="flzibf-termin-list">';
 		foreach ( $termine as $i => $t ) {
 			self::render_termin_row( (int) $i, $t, false );
 		}
 		echo '</div>';
 		// Vorlage für per JS hinzugefügte Zeilen (Platzhalter __INDEX__).
-		echo '<template id="flz-ibf-termin-template">';
+		echo '<template id="flzibf-termin-template">';
 		self::render_termin_row( '__INDEX__', array( 'datum' => '', 'beginn' => '', 'ende' => '' ), true );
 		echo '</template>';
-		echo '<p><button type="button" id="flz-ibf-termin-add" class="button">' . esc_html__( 'Terminblock hinzufügen', 'flz-ibf-anmeldung' ) . '</button></p>';
+		echo '<p><button type="button" id="flzibf-termin-add" class="button">' . esc_html__( 'Terminblock hinzufügen', 'flzibf-anmeldung' ) . '</button></p>';
 		echo '</div>';
 		$prev = (string) get_post_meta( $post_id, Flzibf_Termine::META_TERMINE_PREV, true );
 		if ( '' !== $prev ) {
-			echo '<p><a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=flzibf_termine_undo&post_id=' . $post_id ), Flzibf_Sync_Core::NONCE_TERMINE_UNDO ) ) . '">' . esc_html__( 'Änderung rückgängig machen', 'flz-ibf-anmeldung' ) . '</a></p>';
+			echo '<p><a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=flzibf_termine_undo&post_id=' . $post_id ), Flzibf_Sync_Core::NONCE_TERMINE_UNDO ) ) . '">' . esc_html__( 'Änderung rückgängig machen', 'flzibf-anmeldung' ) . '</a></p>';
 		}
-		echo '<p><a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=flzibf_termine_csv&post_id=' . $post_id ), Flzibf_Sync_Core::NONCE_TERMINE_CSV ) ) . '">' . esc_html__( 'Terminblöcke als CSV exportieren', 'flz-ibf-anmeldung' ) . '</a></p>';
+		echo '<p><a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=flzibf_termine_csv&post_id=' . $post_id ), Flzibf_Sync_Core::NONCE_TERMINE_CSV ) ) . '">' . esc_html__( 'Terminblöcke als CSV exportieren', 'flzibf-anmeldung' ) . '</a></p>';
 	}
 
 	/**
@@ -71,15 +71,15 @@ final class Flzibf_Sync_Admin
 		$base  = 'flzibf_termine_rows[' . $index . ']';
 		$label = sprintf(
 			/* translators: %s = Nummer des Terminblocks, 1-basiert. */
-			esc_html__( 'Terminblock %s', 'flz-ibf-anmeldung' ),
+			esc_html__( 'Terminblock %s', 'flzibf-anmeldung' ),
 			is_int( $index ) ? (string) ( $index + 1 ) : '#'
 		);
-		echo '<fieldset class="flz-ibf-termin-row" aria-label="' . esc_attr( $label ) . '"' . ( $in_template ? ' data-template="1"' : '' ) . ' style="display:flex;gap:.5em;align-items:flex-end;flex-wrap:wrap;margin:0 0 .5em;">';
-		echo '<span><label>' . esc_html__( 'Datum', 'flz-ibf-anmeldung' ) . '<br><input type="date" name="' . esc_attr( $base . '[datum]' ) . '" placeholder="tt.mm.jjjj" value="' . esc_attr( $t['datum'] ) . '" required></label></span>';
-		echo '<span><label>' . esc_html__( 'Beginn', 'flz-ibf-anmeldung' ) . '<br><input type="time" name="' . esc_attr( $base . '[beginn]' ) . '" value="' . esc_attr( $t['beginn'] ) . '" required></label></span>';
-		echo '<span><label>' . esc_html__( 'Ende', 'flz-ibf-anmeldung' ) . '<br><input type="time" name="' . esc_attr( $base . '[ende]' ) . '" value="' . esc_attr( $t['ende'] ) . '" required></label></span>';
+		echo '<fieldset class="flzibf-termin-row" aria-label="' . esc_attr( $label ) . '"' . ( $in_template ? ' data-template="1"' : '' ) . ' style="display:flex;gap:.5em;align-items:flex-end;flex-wrap:wrap;margin:0 0 .5em;">';
+		echo '<span><label>' . esc_html__( 'Datum', 'flzibf-anmeldung' ) . '<br><input type="date" name="' . esc_attr( $base . '[datum]' ) . '" placeholder="tt.mm.jjjj" value="' . esc_attr( $t['datum'] ) . '" required></label></span>';
+		echo '<span><label>' . esc_html__( 'Beginn', 'flzibf-anmeldung' ) . '<br><input type="time" name="' . esc_attr( $base . '[beginn]' ) . '" value="' . esc_attr( $t['beginn'] ) . '" required></label></span>';
+		echo '<span><label>' . esc_html__( 'Ende', 'flzibf-anmeldung' ) . '<br><input type="time" name="' . esc_attr( $base . '[ende]' ) . '" value="' . esc_attr( $t['ende'] ) . '" required></label></span>';
 		// translators: %s: fortlaufende Nummer des Terminblocks (1-basiert) bzw. # für die Vorlage.
-		echo '<span><button type="button" class="button flz-ibf-termin-remove" aria-label="' . esc_attr( sprintf( esc_html__( 'Terminblock %s entfernen', 'flz-ibf-anmeldung' ), is_int( $index ) ? (string) ( $index + 1 ) : '#' ) ) . '">' . esc_html__( 'Entfernen', 'flz-ibf-anmeldung' ) . '</button></span>';
+		echo '<span><button type="button" class="button flzibf-termin-remove" aria-label="' . esc_attr( sprintf( esc_html__( 'Terminblock %s entfernen', 'flzibf-anmeldung' ), is_int( $index ) ? (string) ( $index + 1 ) : '#' ) ) . '">' . esc_html__( 'Entfernen', 'flzibf-anmeldung' ) . '</button></span>';
 		echo '</fieldset>';
 	}
 
@@ -156,7 +156,7 @@ final class Flzibf_Sync_Admin
 		if ( ! $relevant ) {
 			return;
 		}
-		wp_enqueue_script( 'flz-ibf-termine-admin', plugins_url( '/assets/js/termine-admin.js', FLZIBF_ANMELDUNG_FILE ), array(), FLZIBF_ANMELDUNG_VERSION, true );
+		wp_enqueue_script( 'flzibf-termine-admin', plugins_url( '/assets/js/termine-admin.js', FLZIBF_ANMELDUNG_FILE ), array(), FLZIBF_ANMELDUNG_VERSION, true );
 	}
 
 	/**
@@ -165,8 +165,8 @@ final class Flzibf_Sync_Admin
 	public static function add_menu(): void {
 		add_submenu_page(
 			'edit.php?post_type=' . Flzibf_Store::CPT_FORTBILDUNG,
-			__( 'WP↔NC Sync', 'flz-ibf-anmeldung' ),
-			__( 'WP↔NC Sync', 'flz-ibf-anmeldung' ),
+			__( 'WP↔NC Sync', 'flzibf-anmeldung' ),
+			__( 'WP↔NC Sync', 'flzibf-anmeldung' ),
 			Flzibf_Capabilities::CAP,
 			Flzibf_Sync_Core::PAGE_SLUG,
 			array( __CLASS__, 'render_admin_page' )
@@ -241,7 +241,7 @@ final class Flzibf_Sync_Admin
 			self::set_notice(
 				array(
 					'type' => 'error',
-					'text' => __( 'Die Nextcloud-Basis-URL muss mit https:// beginnen — nicht gespeichert.', 'flz-ibf-anmeldung' ),
+					'text' => __( 'Die Nextcloud-Basis-URL muss mit https:// beginnen — nicht gespeichert.', 'flzibf-anmeldung' ),
 				)
 			);
 		} else {
@@ -261,7 +261,7 @@ final class Flzibf_Sync_Admin
 			self::set_notice(
 				array(
 					'type' => 'success',
-					'text' => __( 'Sync-Einstellungen gespeichert.', 'flz-ibf-anmeldung' ),
+					'text' => __( 'Sync-Einstellungen gespeichert.', 'flzibf-anmeldung' ),
 				)
 			);
 		}
@@ -297,7 +297,7 @@ final class Flzibf_Sync_Admin
 					'type' => 'success',
 					'text' => sprintf(
 						/* translators: 1: Anzahl Fortbildungen, 2: Anzahl Anmeldungen. */
-						__( 'Initialer Vollabgleich an Nextcloud gesendet: %1$d Fortbildungen, %2$d Anmeldungen (HTTP %3$d).', 'flz-ibf-anmeldung' ),
+						__( 'Initialer Vollabgleich an Nextcloud gesendet: %1$d Fortbildungen, %2$d Anmeldungen (HTTP %3$d).', 'flzibf-anmeldung' ),
 						(int) ( $result['fortbildungen'] ?? 0 ),
 						(int) ( $result['anmeldungen'] ?? 0 ),
 						(int) $result['http']
@@ -310,7 +310,7 @@ final class Flzibf_Sync_Admin
 					'type' => 'error',
 					'text' => sprintf(
 						/* translators: 1: Fehlercode, 2: HTTP-Status. */
-						__( 'Initialer Vollabgleich fehlgeschlagen (%1$s, HTTP %2$d). Nextcloud erreichbar und Kopplung aktiv?', 'flz-ibf-anmeldung' ),
+						__( 'Initialer Vollabgleich fehlgeschlagen (%1$s, HTTP %2$d). Nextcloud erreichbar und Kopplung aktiv?', 'flzibf-anmeldung' ),
 						(string) $result['code'],
 						(int) $result['http']
 					),
@@ -343,8 +343,8 @@ final class Flzibf_Sync_Admin
 			array(
 				'type' => $ok ? 'success' : 'error',
 				'text' => $ok
-					? __( 'Verbindung zu Nextcloud bestanden (signierter Healthcheck erfolgreich).', 'flz-ibf-anmeldung' )
-					: __( 'Verbindung zu Nextcloud fehlgeschlagen — Healthcheck nicht bestanden.', 'flz-ibf-anmeldung' ),
+					? __( 'Verbindung zu Nextcloud bestanden (signierter Healthcheck erfolgreich).', 'flzibf-anmeldung' )
+					: __( 'Verbindung zu Nextcloud fehlgeschlagen — Healthcheck nicht bestanden.', 'flzibf-anmeldung' ),
 			)
 		);
 	}
@@ -354,12 +354,12 @@ final class Flzibf_Sync_Admin
 	 */
 	public static function handle_termine_csv(): void {
 		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
-			wp_die( esc_html__( 'Fehlende Berechtigung.', 'flz-ibf-anmeldung' ) );
+			wp_die( esc_html__( 'Fehlende Berechtigung.', 'flzibf-anmeldung' ) );
 		}
 		check_admin_referer( Flzibf_Sync_Core::NONCE_TERMINE_CSV );
 		$post_id = absint( $_GET['post_id'] ?? 0 );
 		if ( ! $post_id || ! Flzibf_Store::get_fortbildung( $post_id ) ) {
-			wp_die( esc_html__( 'Unbekannte Fortbildung.', 'flz-ibf-anmeldung' ) );
+			wp_die( esc_html__( 'Unbekannte Fortbildung.', 'flzibf-anmeldung' ) );
 		}
 		$rows = Flzibf_Termine::to_csv_rows( Flzibf_Termine::get( $post_id ) );
 		header( 'Content-Type: text/csv; charset=utf-8' );

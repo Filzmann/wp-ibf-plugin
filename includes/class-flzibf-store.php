@@ -3,7 +3,7 @@
  * Datenzugriff (WordPress-CPT/Post-Meta). Alle Schreibzugriffe sanitizen,
  * Lesezugriffe laufen über WP_Query-Meta-Abfragen.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -168,7 +168,7 @@ final class Flzibf_Store {
 		update_post_meta( $post_id, self::FMETA_KAPAZITAET, max( 0, (int) ( $data['kapazitaet'] ?? 0 ) ) );
 		update_post_meta( $post_id, self::FMETA_SICHTBAR, ! empty( $data['sichtbar'] ) ? 1 : 0 );
 		update_post_meta( $post_id, self::FMETA_FELDER, Flzibf_Logic::sanitize_feld_defs( (array) ( $data['felder'] ?? array() ) ) );
-		// Kategorie/Farbe (Vertrag ibf-wp-sync-v1 §12 v1.2): sanitized persistieren.
+		// Kategorie/Farbe (Vertrag flzibf-wp-sync-v1 §12 v1.2): sanitized persistieren.
 		update_post_meta( $post_id, self::FMETA_KATEGORIE, Flzibf_Logic::sanitize_kategorie( (string) ( $data['kategorie'] ?? '' ) ) );
 		update_post_meta( $post_id, self::FMETA_FARBE, Flzibf_Logic::sanitize_farbe( (string) ( $data['farbe'] ?? '' ) ) );
 	}

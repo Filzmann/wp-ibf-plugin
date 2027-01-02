@@ -1,13 +1,13 @@
 <?php
 /**
- * Terminblöcke mehrtägiger Fortbildungen (Vertrag ibf-wp-sync-v1, §4.1).
+ * Terminblöcke mehrtägiger Fortbildungen (Vertrag flzibf-wp-sync-v1, §4.1).
  *
  * Diskrete Blöcke (Datum + Beginn + Ende, pro Block eigene Länge) als
  * sanitiziertes JSON-Array in der Post-Meta `_flzibf_termine`. Bestehende
  * Einzeltermine (_flzibf_datum + _flzibf_uhrzeit) werden additiv/idempotent
  * in einen Terminblock migriert.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;

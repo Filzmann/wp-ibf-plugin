@@ -25,7 +25,7 @@
   }
 
   function datalistValues() {
-    var list = document.getElementById('flz-ibf-notiz-datalist');
+    var list = document.getElementById('flzibf-notiz-datalist');
     var values = [];
     if (list) {
       Array.prototype.forEach.call(list.options, function (option) {
@@ -49,7 +49,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     // "Als krank entfernen": optionaler Hinweis wird als Notiz-Tag angehängt.
-    document.querySelectorAll('.flz-ibf-aktion-krank').forEach(function (link) {
+    document.querySelectorAll('.flzibf-aktion-krank').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var hinweis = window.prompt('Hinweis zur Krankmeldung (optional, z. B. "Grippe"):', '');
         if (hinweis === null) {
@@ -58,7 +58,7 @@
         event.preventDefault();
         var url = link.getAttribute('href');
         if (hinweis.trim() !== '') {
-          url += '&flz_ibf_hinweis=' + encodeURIComponent(hinweis.trim());
+          url += '&flzibf_hinweis=' + encodeURIComponent(hinweis.trim());
         }
         window.location.href = url;
       });
@@ -66,7 +66,7 @@
 
     var suggestions = collectSuggestions();
     var popup = document.createElement('div');
-    popup.className = 'flz-ibf-notiz-badges';
+    popup.className = 'flzibf-notiz-badges';
     popup.setAttribute('role', 'listbox');
     popup.setAttribute('aria-label', 'Notiz-Tags');
     popup.style.display = 'none';
@@ -74,7 +74,7 @@
     suggestions.forEach(function (tag) {
       var badge = document.createElement('button');
       badge.type = 'button';
-      badge.className = 'flz-ibf-notiz-badge';
+      badge.className = 'flzibf-notiz-badge';
       badge.setAttribute('role', 'option');
       badge.textContent = tag;
       badge.addEventListener('mousedown', function (event) {
@@ -84,7 +84,7 @@
       popup.appendChild(badge);
     });
 
-    document.querySelectorAll('.flz-ibf-notiz-input').forEach(function (input) {
+    document.querySelectorAll('.flzibf-notiz-input').forEach(function (input) {
       input.addEventListener('focus', function () {
         popup._target = input;
         if (input.parentNode) {

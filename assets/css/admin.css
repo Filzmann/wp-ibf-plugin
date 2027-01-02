@@ -1,32 +1,32 @@
-.flz-ibf-kapazitaet {
+.flzibf-kapazitaet {
   background: #f0f0f1;
   padding: 0.5rem 0.75rem;
   border-left: 4px solid #2271b1;
 }
 
-.flz-ibf-status {
+.flzibf-status {
   display: inline-block;
   padding: 0.1rem 0.5rem;
   border-radius: 3px;
   background: #f0f0f1;
 }
 
-.flz-ibf-status-bestaetigt {
+.flzibf-status-bestaetigt {
   background: #d8f0dc;
   color: #1a5d1a;
 }
 
-.flz-ibf-status-warteliste {
+.flzibf-status-warteliste {
   background: #fcf3d8;
   color: #7a5b00;
 }
 
-.flz-ibf-status-abgemeldet {
+.flzibf-status-abgemeldet {
   background: #f6d5d5;
   color: #7a1f1f;
 }
 
-.flz-ibf-badge {
+.flzibf-badge {
   display: inline-block;
   margin-left: 0.5rem;
   padding: 0 0.4rem;
@@ -36,18 +36,18 @@
   font-size: 0.85em;
 }
 
-.flz-ibf-priority-form {
+.flzibf-priority-form {
   display: flex;
   gap: 0.25rem;
   align-items: center;
 }
 
-.flz-ibf-notiz-input {
+.flzibf-notiz-input {
   width: 100%;
   min-width: 12rem;
 }
 
-.flz-ibf-notiz-badges {
+.flzibf-notiz-badges {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
@@ -61,7 +61,7 @@
   z-index: 10;
 }
 
-.flz-ibf-notiz-badge {
+.flzibf-notiz-badge {
   cursor: pointer;
   border: 1px solid #2271b1;
   background: #f0f6fb;
@@ -71,14 +71,14 @@
   font-size: 0.85em;
 }
 
-.flz-ibf-notiz-badge:hover,
-.flz-ibf-notiz-badge:focus {
+.flzibf-notiz-badge:hover,
+.flzibf-notiz-badge:focus {
   background: #2271b1;
   color: #fff;
   outline: 2px solid #135e96;
   outline-offset: 1px;
 }
 
-.flz-ibf-felder-table th {
+.flzibf-felder-table th {
   text-align: left;
 }

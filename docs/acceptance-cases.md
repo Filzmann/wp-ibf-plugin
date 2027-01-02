@@ -1,4 +1,4 @@
-# Automatisierte Prüffälle – flz_ibf_anmeldung
+# Automatisierte Prüffälle – flzibf_anmeldung
 
 Generiert aus `tests/acceptance/cases.php` (alleinige Quelle der Wahrheit).
 Nicht manuell editieren; regenerieren mit `php scripts/acceptance/generate-docs.php`
@@ -7,7 +7,7 @@ aus dem Workspace `tagore-plugins`.
 Automatisierte Ausführung in der lokalen DDEV-Instanz `tagore-local`:
 
 ```bash
-cd ../tagore-local && bash ../tagore-plugins/scripts/check-acceptance --only flz_ibf_anmeldung
+cd ../tagore-local && bash ../tagore-plugins/scripts/check-acceptance --only flzibf_anmeldung
 ```
 
 Alle Fälle verwenden ausschließlich synthetische Daten und räumen ihre

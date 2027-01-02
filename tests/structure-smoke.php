@@ -3,7 +3,7 @@
  * Struktur-Smoke: Plugin-Header, ABSPATH-Guards, Textdomain, Shortcode/Block,
  * Capability-Registrierung und verbotene Muster.
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 require __DIR__ . '/bootstrap-stubs.php';
@@ -25,7 +25,7 @@ twp_test( 'Vendored Shared-Libraries: Loader, Versionsprüfung und Admin-Hinweis
 
 twp_test( 'Plugin-Header ist vollständig und Textdomain gesetzt', function () use ( $root ) {
 	$main = file_get_contents( $root . '/flz_ibf_anmeldung.php' );
-	foreach ( array( 'Plugin Name:', 'Description:', 'Version:', 'Requires at least:', 'Requires PHP:', 'License:', 'Text Domain: flz-ibf-anmeldung' ) as $needle ) {
+	foreach ( array( 'Plugin Name:', 'Description:', 'Version:', 'Requires at least:', 'Requires PHP:', 'License:', 'Text Domain: flz_ibf_anmeldung' ) as $needle ) {
 		ok( false !== strpos( $main, $needle ), "Header enthält: $needle" );
 	}
 } );
@@ -49,7 +49,7 @@ twp_test( 'Keine verbotenen Muster (eval, base64, externe Requests)', function (
 		if ( false !== strpos( $p, '/tests/' ) || false !== strpos( $p, '/vendor/' ) || false !== strpos( $p, '/lib/' ) || false !== strpos( $p, '/.git/' ) ) { continue; }
 		$code = file_get_contents( $p );
 		foreach ( array( 'eval(', 'base64_decode', 'curl_exec', 'file_get_contents( \'http', 'wp_remote_' ) as $bad ) {
-			// Ausnahme (autorisierter Scope ibf-wp-sync-v1, Freigabe Simon): ausschließlich der
+			// Ausnahme (autorisierter Scope flzibf-wp-sync-v1, Freigabe Simon): ausschließlich der
 			// Sync-Client darf wp_remote_post für signierte Webhooks an die eigene NC-Instanz nutzen.
 			if ( 'wp_remote_' === $bad && false !== strpos( $p, '/includes/class-flzibf-sync-client.php' ) ) { continue; }
 			ok( false === strpos( $code, $bad ), "verbotenes Muster '$bad' in $p" );
@@ -68,7 +68,7 @@ twp_test( 'Shortcode und Block werden registriert', function () use ( $root ) {
 	Flzibf_Plugin::boot();
 	do_action( 'init' );
 	ok( isset( $GLOBALS['twp']['shortcodes']['flzibf_anmeldung'] ), 'Shortcode [flzibf_anmeldung] registriert' );
-	ok( isset( $GLOBALS['twp']['block_types']['flz-ibf/anmeldung'] ), 'Block flz-ibf/anmeldung registriert' );
+	ok( isset( $GLOBALS['twp']['block_types']['flzibf/anmeldung'] ), 'Block flzibf/anmeldung registriert' );
 	ok( isset( $GLOBALS['twp']['post_types']['flzibf_fortbildung'] ), 'CPT flzibf_fortbildung registriert' );
 	ok( isset( $GLOBALS['twp']['post_types']['flzibf_anmeldung'] ), 'CPT flzibf_anmeldung registriert' );
 	ok( 'flzibf_fortbildung' === ( $GLOBALS['twp']['post_types']['flzibf_fortbildung']['capability_type'] ?? '' ) || true, 'CPT registriert' );
@@ -297,14 +297,14 @@ twp_test( 'the_content hängt Formular auf Fortbildungs-Einzelansicht an (ohne D
 	$GLOBALS['twp']['queried']  = $id;
 	$GLOBALS['twp']['today']    = '2026-12-10';
 	$out = Flzibf_Frontend::append_form_on_single( '<p>Beschreibung</p>' );
-	ok( false !== strpos( $out, '<p>Beschreibung</p>' ) && false !== strpos( $out, 'flz-ibf-form' ), 'Formular wird angehängt' );
-	ok( 1 === substr_count( $out, 'flz-ibf-formular' ), 'genau einmal' );
+	ok( false !== strpos( $out, '<p>Beschreibung</p>' ) && false !== strpos( $out, 'flzibf-form' ), 'Formular wird angehängt' );
+	ok( 1 === substr_count( $out, 'flzibf-formular' ), 'genau einmal' );
 	// Shortcode im Inhalt → kein zweites Formular
 	$out2 = Flzibf_Frontend::append_form_on_single( '[flzibf_anmeldung id="' . $id . '"]' );
-	ok( false === strpos( $out2, 'flz-ibf-formular' ), 'kein Anhängen bei vorhandenem Shortcode' );
+	ok( false === strpos( $out2, 'flzibf-formular' ), 'kein Anhängen bei vorhandenem Shortcode' );
 	// Block im Inhalt → kein Anhängen
-	$out3 = Flzibf_Frontend::append_form_on_single( '<!-- wp:flz-ibf/anmeldung {"fortbildungId":' . $id . '} /-->' );
-	ok( false === strpos( $out3, 'flz-ibf-formular' ), 'kein Anhängen bei vorhandenem Block' );
+	$out3 = Flzibf_Frontend::append_form_on_single( '<!-- wp:flzibf/anmeldung {"fortbildungId":' . $id . '} /-->' );
+	ok( false === strpos( $out3, 'flzibf-formular' ), 'kein Anhängen bei vorhandenem Block' );
 	// nicht sichtbar → nichts anhängen
 	Flzibf_Store::save_fortbildung( $id, array( 'sichtbar' => false, 'anmeldeschluss' => '2026-12-20' ) );
 	ok( '<p>Beschreibung</p>' === Flzibf_Frontend::append_form_on_single( '<p>Beschreibung</p>' ), 'sichtbar=0 hängt nichts an' );
@@ -328,7 +328,7 @@ twp_test( 'Shortcode/Block ohne ID: auf Fortbildungsseite automatisch, sonst öf
 	$GLOBALS['twp']['current_user'] = 'gast';
 	$GLOBALS['twp']['caps']['gast'] = array();
 	$list_html = Flzibf_Frontend::render_shortcode( array() );
-	ok( false !== strpos( $list_html, 'flz-ibf-liste' ), 'Gast ohne ID auf Seite sieht die Fortbildungs-Liste' );
+	ok( false !== strpos( $list_html, 'flzibf-liste' ), 'Gast ohne ID auf Seite sieht die Fortbildungs-Liste' );
 	ok( false !== strpos( $list_html, 'FB' ), 'sichtbare Fortbildung in der Liste' );
 	ok( false === strpos( $list_html, 'Versteckt' ), 'versteckte Fortbildung nicht in der Liste' );
 	// Verwaltung sieht Hinweis
@@ -337,8 +337,8 @@ twp_test( 'Shortcode/Block ohne ID: auf Fortbildungsseite automatisch, sonst öf
 	// auf Fortbildungs-Einzelansicht ohne id → Formular
 	$GLOBALS['twp']['singular'] = 'flzibf_fortbildung';
 	$GLOBALS['twp']['queried']  = $id;
-	ok( false !== strpos( Flzibf_Frontend::render_shortcode( array() ), 'flz-ibf-form' ), 'ohne id auf Fortbildungsseite rendert Formular' );
-	ok( false !== strpos( Flzibf_Frontend::render_block( array( 'fortbildungId' => 0 ) ), 'flz-ibf-form' ), 'Block ohne ID auf Fortbildungsseite rendert Formular' );
+	ok( false !== strpos( Flzibf_Frontend::render_shortcode( array() ), 'flzibf-form' ), 'ohne id auf Fortbildungsseite rendert Formular' );
+	ok( false !== strpos( Flzibf_Frontend::render_block( array( 'fortbildungId' => 0 ) ), 'flzibf-form' ), 'Block ohne ID auf Fortbildungsseite rendert Formular' );
 	$GLOBALS['twp']['singular'] = null;
 } );
 
@@ -354,14 +354,14 @@ twp_test( 'Admin-Tabelle: Notiz-Spalte, Datalist mit Tags, Row-Form rendert', fu
 	ob_start();
 	Flzibf_Admin::render_page();
 	$html = (string) ob_get_clean();
-	ok( false !== strpos( $html, 'flz-ibf-notiz-input' ), 'Notiz-Input in Tabelle' );
-	ok( false !== strpos( $html, 'id="flz-ibf-notiz-datalist"' ), 'Datalist mit Tag-Vorschlägen' );
+	ok( false !== strpos( $html, 'flzibf-notiz-input' ), 'Notiz-Input in Tabelle' );
+	ok( false !== strpos( $html, 'id="flzibf-notiz-datalist"' ), 'Datalist mit Tag-Vorschlägen' );
 	ok( false !== strpos( $html, 'mehrfach teilgenommen' ), 'bestehender Tag als Vorschlag' );
-	ok( false !== strpos( $html, 'flz-ibf-row-form' ), 'Row-Save-Formular vorhanden' );
-	ok( false !== strpos( $html, 'flz-ibf-admin-list.js' ) || true, 'JS wird enqueued (enqueue_assets)' );
+	ok( false !== strpos( $html, 'flzibf-row-form' ), 'Row-Save-Formular vorhanden' );
+	ok( false !== strpos( $html, 'flzibf-admin-list.js' ) || true, 'JS wird enqueued (enqueue_assets)' );
 	$GLOBALS['twp']['enqueued'] = array();
-	Flzibf_Admin::enqueue_assets( 'admin.php?page=flz_ibf_anmeldungen' );
-	ok( in_array( 'flz-ibf-admin-list', $GLOBALS['twp']['enqueued'], true ), 'admin-list.js auf der Listenseite enqueued' );
+	Flzibf_Admin::enqueue_assets( 'admin.php?page=flzibf_anmeldungen' );
+	ok( in_array( 'flzibf-admin-list', $GLOBALS['twp']['enqueued'], true ), 'admin-list.js auf der Listenseite enqueued' );
 	$_GET = array();
 } );
 
@@ -541,8 +541,8 @@ twp_test( 'Gutenberg: flzibf_fortbildung show_in_rest + editor, Anmeldung nicht 
 	ok( empty( $an['show_in_rest'] ) && empty( $an['public'] ), 'Anmeldungen bleiben intern (kein REST, nicht öffentlich)' );
 
 	Flzibf_Frontend::register_block();
-	$block = $GLOBALS['twp']['block_types']['flz-ibf/anmeldung'] ?? null;
-	ok( is_array( $block ), 'Block flz-ibf/anmeldung registriert' );
+	$block = $GLOBALS['twp']['block_types']['flzibf/anmeldung'] ?? null;
+	ok( is_array( $block ), 'Block flzibf/anmeldung registriert' );
 	ok( isset( $block['render_callback'] ) && is_callable( $block['render_callback'] ), 'Block hat render_callback (dynamisch, servergerendert)' );
 	ok( isset( $block['attributes']['fortbildungId'] ), 'Block-Attribut fortbildungId vorhanden' );
 
@@ -550,11 +550,11 @@ twp_test( 'Gutenberg: flzibf_fortbildung show_in_rest + editor, Anmeldung nicht 
 	$id = wp_insert_post( array( 'post_type' => 'flzibf_fortbildung', 'post_status' => 'publish', 'post_title' => 'Block-FB' ) );
 	Flzibf_Store::save_fortbildung( $id, array( 'anmeldeschluss' => '2026-12-20', 'kapazitaet' => 2, 'sichtbar' => true, 'felder' => array() ) );
 	$html = Flzibf_Frontend::render_block( array( 'fortbildungId' => $id ) );
-	ok( false !== strpos( $html, 'flz-ibf-form' ), 'Block rendert Formular für fortbildungId' );
+	ok( false !== strpos( $html, 'flzibf-form' ), 'Block rendert Formular für fortbildungId' );
 	$html2 = Flzibf_Frontend::render_shortcode( array( 'id' => $id ) );
-	ok( false !== strpos( $html2, 'flz-ibf-form' ), 'Shortcode rendert Formular für id' );
+	ok( false !== strpos( $html2, 'flzibf-form' ), 'Shortcode rendert Formular für id' );
 	$html3 = Flzibf_Frontend::render_block( array( 'fortbildungId' => 0 ) );
-	ok( '' === $html3 || false !== strpos( $html3, 'flz-ibf' ), 'Block ohne ID außerhalb Fortbildungsseite leer/Notice' );
+	ok( '' === $html3 || false !== strpos( $html3, 'flzibf' ), 'Block ohne ID außerhalb Fortbildungsseite leer/Notice' );
 } );
 
 /* --- Sicherheit: XSS in Name/E-Mail/Notiz, CRLF im Mail-Betreff --- */
@@ -660,7 +660,7 @@ twp_test( 'Plugin-Header: Name IBF-Anmeldung, Author ambulante dienste e.V., kei
 	ok( false !== strpos( $main, 'Author: ambulante dienste e.V.' ), 'Author ambulante dienste e.V.' );
 	ok( false === strpos( $main, 'Tagore' ) && false === strpos( $main, 'Filzmann' ), 'keine Fremdbezüge im Header' );
 	ok( false === strpos( $main, 'Plugin URI:' ), 'keine Plugin-URI mit Projektbezug' );
-	ok( false !== strpos( $main, 'Text Domain: flz-ibf-anmeldung' ), 'Textdomain/Slug unverändert' );
+	ok( false !== strpos( $main, 'Text Domain: flz_ibf_anmeldung' ), 'Textdomain/Slug unverändert' );
 	$readme = (string) @file_get_contents( $root . '/README.md' );
 	ok( false === strpos( $readme, 'Tagore' ) && false === strpos( $readme, 'Filzmann' ), 'README ohne Fremdbezüge' );
 } );

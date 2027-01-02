@@ -1,4 +1,4 @@
-.flz-ibf-formular {
+.flzibf-formular {
   max-width: 36rem;
   border: 1px solid #dcdcde;
   border-radius: 4px;
@@ -6,33 +6,33 @@
   background: #fff;
 }
 
-.flz-ibf-titel {
+.flzibf-titel {
   margin-top: 0;
 }
 
-.flz-ibf-details span {
+.flzibf-details span {
   display: inline-block;
   margin-right: 1rem;
 }
 
-.flz-ibf-field label {
+.flzibf-field label {
   display: block;
   font-weight: 600;
   margin-bottom: 0.25rem;
 }
 
-.flz-ibf-field input[type="text"],
-.flz-ibf-field input[type="email"],
-.flz-ibf-field select {
+.flzibf-field input[type="text"],
+.flzibf-field input[type="email"],
+.flzibf-field select {
   width: 100%;
   max-width: 100%;
 }
 
-.flz-ibf-field .required {
+.flzibf-field .required {
   color: #b32d2e;
 }
 
-.flz-ibf-honeypot {
+.flzibf-honeypot {
   position: absolute;
   left: -9999px;
   width: 1px;
@@ -40,81 +40,81 @@
   overflow: hidden;
 }
 
-.flz-ibf-submit {
+.flzibf-submit {
   cursor: pointer;
 }
 
-.flz-ibf-notice {
+.flzibf-notice {
   border-left: 4px solid #72aee6;
   background: #f0f6fb;
   padding: 0.5rem 0.75rem;
 }
 
-.flz-ibf-notice-ok {
+.flzibf-notice-ok {
   border-left-color: #00a32a;
   background: #f0f8f0;
 }
 
-.flz-ibf-notice-error {
+.flzibf-notice-error {
   border-left-color: #d63638;
   background: #fcf0f1;
 }
 
-.flz-ibf-notice:focus,
-.flz-ibf-submit:focus,
-.flz-ibf-field input:focus,
-.flz-ibf-field select:focus {
+.flzibf-notice:focus,
+.flzibf-submit:focus,
+.flzibf-field input:focus,
+.flzibf-field select:focus {
   outline: 2px solid #2271b1;
   outline-offset: 1px;
 }
 
-.flz-ibf-liste {
+.flzibf-liste {
   margin: 1rem 0;
 }
 
-.flz-ibf-grid {
+.flzibf-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
   gap: 1rem;
 }
 
-.flz-ibf-card {
+.flzibf-card {
   border: 1px solid #dcdcde;
   border-radius: 4px;
   padding: 1rem 1.25rem;
   background: #fff;
 }
 
-.flz-ibf-card .flz-ibf-meta {
+.flzibf-card .flzibf-meta {
   font-size: 0.9em;
   color: #3c434a;
 }
 
-.flz-ibf-card .flz-ibf-meta span {
+.flzibf-card .flzibf-meta span {
   display: inline-block;
   margin-right: 1rem;
 }
 
-.flz-ibf-anmelde-panel {
+.flzibf-anmelde-panel {
   margin-top: 0.5rem;
   border-top: 1px solid #dcdcde;
   padding-top: 0.5rem;
 }
 
-.flz-ibf-anmelde-panel summary {
+.flzibf-anmelde-panel summary {
   cursor: pointer;
   font-weight: 600;
 }
 
-.flz-ibf-anmelde-panel summary:focus {
+.flzibf-anmelde-panel summary:focus {
   outline: 2px solid #2271b1;
   outline-offset: 1px;
 }
 
-.flz-ibf-anmelde-panel[open] summary {
+.flzibf-anmelde-panel[open] summary {
   margin-bottom: 0.5rem;
 }
 
-.flz-ibf-leer {
+.flzibf-leer {
   font-style: italic;
 }

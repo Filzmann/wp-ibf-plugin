@@ -6,17 +6,17 @@
  *
  * @var array[] $karten Vorbereitete Karten aus Flzibf_Frontend::render_list().
  *
- * @package flz_ibf_anmeldung
+ * @package flzibf_anmeldung
  */
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<div class="flz-ibf-liste">
-	<h2 class="flz-ibf-listen-titel"><?php esc_html_e( 'Fortbildungen', 'flz-ibf-anmeldung' ); ?></h2>
+<div class="flzibf-liste">
+	<h2 class="flzibf-listen-titel"><?php esc_html_e( 'Fortbildungen', 'flzibf-anmeldung' ); ?></h2>
 	<?php if ( empty( $karten ) ) : ?>
-		<p class="flz-ibf-leer"><?php esc_html_e( 'Derzeit sind keine Fortbildungen zur Anmeldung veröffentlicht.', 'flz-ibf-anmeldung' ); ?></p>
+		<p class="flzibf-leer"><?php esc_html_e( 'Derzeit sind keine Fortbildungen zur Anmeldung veröffentlicht.', 'flzibf-anmeldung' ); ?></p>
 	<?php else : ?>
-		<div class="flz-ibf-grid">
+		<div class="flzibf-grid">
 			<?php foreach ( $karten as $karte ) : ?>
 				<?php include __DIR__ . '/frontend-card.php'; ?>
 			<?php endforeach; ?>
