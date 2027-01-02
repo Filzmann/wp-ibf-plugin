@@ -67,15 +67,15 @@ function settings_save_post( array $overrides ): void {
 	$_POST = array_merge(
 		array(
 			'flzibf_sync_save'              => '1',
-			'_wpnonce_sync'                  => wp_create_nonce( Flzibf_Sync::NONCE_SYNC ),
+			'_wpnonce_sync'                  => wp_create_nonce( Flzibf_Sync_Core::NONCE_SYNC ),
 			'flzibf_sync_gekoppelt'         => '1',
 			'flzibf_sync_nc_url'            => 'https://nextcloud-dev.ddev.site',
 			'flzibf_sync_secret'            => '',
-			Flzibf_Sync::OPTION_RETENTION_TAGE => '30',
+			Flzibf_Sync_Core::OPTION_RETENTION_TAGE => '30',
 		),
 		$overrides
 	);
-	Flzibf_Sync::handle_save_request();
+	Flzibf_Sync_Admin::handle_save_request();
 }
 
 /* ---------- 1. Nextcloud-Verbindung: URL-Validierung (https) ---------- */
@@ -108,9 +108,9 @@ twp_test( 'Verbindung testen: signierter Health-Ping an NC, Ergebnis sichtbar ge
 	$GLOBALS['twp']['http_queue'] = array( array( 'response' => array( 'code' => 200 ), 'body' => '{"ok":true}' ) );
 	$_POST = array(
 		'flzibf_sync_test' => '1',
-		'_wpnonce_test'     => wp_create_nonce( Flzibf_Sync::NONCE_TEST ),
+		'_wpnonce_test'     => wp_create_nonce( Flzibf_Sync_Core::NONCE_TEST ),
 	);
-	Flzibf_Sync::handle_test_request();
+	Flzibf_Sync_Admin::handle_test_request();
 	$urls = array_column( $GLOBALS['twp']['http_requests'] ?? array(), 'url' );
 	ok( in_array( 'https://nextcloud-dev.ddev.site/index.php/apps/flzibf/api/ibf-sync/health', $urls, true ), 'Healthcheck-Endpunkt (kanonisch flzibf) wurde signiert aufgerufen' );
 	$test = get_option( 'flzibf_sync_test_result', array() );
@@ -123,7 +123,7 @@ twp_test( 'Verbindung testen: signierter Health-Ping an NC, Ergebnis sichtbar ge
 	twp_reset();
 	settings_couple();
 	$_POST = array( 'flzibf_sync_test' => '1', '_wpnonce_test' => 'ungueltig' );
-	Flzibf_Sync::handle_test_request();
+	Flzibf_Sync_Admin::handle_test_request();
 	eq( 0, count( $GLOBALS['twp']['http_requests'] ?? array() ), 'ohne gültige Nonce kein HTTP-Request' );
 	eq( array(), get_option( 'flzibf_sync_test_result', array() ), 'ohne gültige Nonce kein Ergebnis' );
 } );
@@ -137,9 +137,9 @@ twp_test( 'Erstsync: Ergebnis mit Anzahlen + Notice wird gespeichert', function 
 	$GLOBALS['twp']['http_queue'] = array( array( 'response' => array( 'code' => 200 ), 'body' => '{"ok":true}' ) );
 	$_POST = array(
 		'flzibf_sync_initial' => '1',
-		'_wpnonce_initial'     => wp_create_nonce( Flzibf_Sync::NONCE_INITIAL ),
+		'_wpnonce_initial'     => wp_create_nonce( Flzibf_Sync_Core::NONCE_INITIAL ),
 	);
-	Flzibf_Sync::handle_initial_request();
+	Flzibf_Sync_Admin::handle_initial_request();
 	$res = get_option( 'flzibf_sync_initial_result', array() );
 	ok( ! empty( $res['ok'] ), 'Erstsync-Ergebnis ok' );
 	eq( 'ok', (string) ( $res['code'] ?? '' ), 'Erstsync code ok' );
@@ -157,9 +157,9 @@ twp_test( 'Erstsync: Ergebnis mit Anzahlen + Notice wird gespeichert', function 
 	twp_reset();
 	$_POST = array(
 		'flzibf_sync_initial' => '1',
-		'_wpnonce_initial'     => wp_create_nonce( Flzibf_Sync::NONCE_INITIAL ),
+		'_wpnonce_initial'     => wp_create_nonce( Flzibf_Sync_Core::NONCE_INITIAL ),
 	);
-	Flzibf_Sync::handle_initial_request();
+	Flzibf_Sync_Admin::handle_initial_request();
 	$res = get_option( 'flzibf_sync_initial_result', array() );
 	ok( isset( $res['ok'] ) && false === $res['ok'], 'nicht gekoppelt -> ok=false sichtbar' );
 	eq( 'not_coupled', (string) ( $res['code'] ?? '' ), 'Code not_coupled' );
@@ -173,7 +173,7 @@ twp_test( 'push_initial: Ergebnis enthält ok/code/http + Anzahlen', function ()
 	settings_couple();
 	settings_make_fortbildung();
 	$GLOBALS['twp']['http_queue'] = array( array( 'response' => array( 'code' => 200 ), 'body' => '{"ok":true}' ) );
-	$res = Flzibf_Sync::push_initial();
+	$res = Flzibf_Sync_Core::push_initial();
 	ok( $res['ok'], 'push_initial ok' );
 	eq( 1, (int) ( $res['fortbildungen'] ?? -1 ), 'push_initial zählt Fortbildungen' );
 	eq( 0, (int) ( $res['anmeldungen'] ?? -1 ), 'push_initial zählt Anmeldungen' );
@@ -184,7 +184,7 @@ twp_test( 'admin_notices: Notice wird einmalig ausgegeben und danach entfernt', 
 	twp_reset();
 	update_option( 'flzibf_sync_notice', array( 'type' => 'success', 'text' => 'Verbindung bestanden.' ) );
 	ob_start();
-	Flzibf_Sync::render_admin_notices();
+	Flzibf_Sync_Admin::render_admin_notices();
 	$out = (string) ob_get_clean();
 	ok( str_contains( $out, 'Verbindung bestanden.' ), 'Notice-Text wird ausgegeben' );
 	ok( str_contains( $out, 'notice-success' ), 'Notice trägt success-Klasse' );
@@ -198,7 +198,7 @@ twp_test( 'Admin-Seite rendert Abschnitt Nextcloud-Verbindung, Health-Status, Te
 	update_option( 'flzibf_sync_health', array( 'ok' => true, 'at' => time() ) );
 	update_option( 'flzibf_sync_initial_result', array( 'ok' => true, 'code' => 'ok', 'http' => 200, 'fortbildungen' => 2, 'anmeldungen' => 3, 'at' => gmdate( 'c' ) ) );
 	ob_start();
-	Flzibf_Sync::render_admin_page();
+	Flzibf_Sync_Admin::render_admin_page();
 	$out = (string) ob_get_clean();
 	ok( str_contains( $out, 'Nextcloud-Verbindung' ), 'Abschnitt Nextcloud-Verbindung vorhanden' );
 	ok( str_contains( $out, 'Verbindung testen' ), 'Button Verbindung testen vorhanden' );
@@ -278,7 +278,7 @@ twp_test( 'WP→NC: Fortbildungs-Payload enthält kurzbeschreibung (post_content
 	twp_reset();
 	$id = settings_make_fortbildung();
 	wp_update_post( array( 'ID' => $id, 'post_content' => 'Beschreibung aus WP' ) );
-	$payload = Flzibf_Sync::payload_fortbildung( $id );
+	$payload = Flzibf_Sync_Core::payload_fortbildung( $id );
 	eq( 'Beschreibung aus WP', (string) ( $payload['kurzbeschreibung'] ?? '' ), 'kurzbeschreibung im Payload' );
 } );
 
@@ -289,13 +289,13 @@ twp_test( 'Vollabzug: Anmeldungen ohne existierende Fortbildung werden nicht mit
 	Flzibf_Store::create_anmeldung( $fb, 'Gültig Person', 'gueltig@example.invalid', array() );
 	$orphan = Flzibf_Store::create_anmeldung( $fb, 'Waisen Person', 'waisen@example.invalid', array() );
 	wp_delete_post( $fb, true ); // Fortbildung weg -> Anmeldung wird zum Orphan
-	$payload = Flzibf_Sync::full_payload();
+	$payload = Flzibf_Sync_Core::full_payload();
 	eq( 0, count( $payload['fortbildungen'] ), 'gelöschte Fortbildung nicht im Vollabzug' );
 	eq( 0, count( $payload['anmeldungen'] ), 'Orphan-Anmeldung wird übersprungen' );
 
 	$fb2 = settings_make_fortbildung();
 	Flzibf_Store::create_anmeldung( $fb2, 'Gültig Person', 'gueltig@example.invalid', array() );
-	$payload = Flzibf_Sync::full_payload();
+	$payload = Flzibf_Sync_Core::full_payload();
 	eq( 1, count( $payload['fortbildungen'] ), 'lebende Fortbildung im Vollabzug' );
 	eq( 1, count( $payload['anmeldungen'] ), 'gültige Anmeldung im Vollabzug' );
 } );

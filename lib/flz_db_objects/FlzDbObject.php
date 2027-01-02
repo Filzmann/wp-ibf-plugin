@@ -57,12 +57,7 @@ class FlzlibDbObject {
 		static::run_hook( 'beforeTruncate', 'Vorbereitung vor dem Leeren der Tabelle' );
 
 		if ( $disable_fk_check ) {
-			static::execute_database_call(
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Zentrale DB-Schicht: Queries laufen über prepare() und validierte Identifier.
-				static fn() => $wpdb->query( 'SET FOREIGN_KEY_CHECKS = 0' ),
-				'Deaktivieren der Fremdschlüsselprüfung',
-				$table_name
-			);
+			static::set_foreign_key_checks( false, $table_name );
 		}
 
 		$truncate_error = null;
@@ -82,12 +77,7 @@ class FlzlibDbObject {
 		$restore_error = null;
 		if ( $disable_fk_check ) {
 			try {
-				static::execute_database_call(
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Zentrale DB-Schicht: Queries laufen über prepare() und validierte Identifier.
-					static fn() => $wpdb->query( 'SET FOREIGN_KEY_CHECKS = 1' ),
-					'Wiederherstellen der Fremdschlüsselprüfung',
-					$table_name
-				);
+				static::set_foreign_key_checks( true, $table_name );
 			} catch ( Throwable $error ) {
 				$restore_error = $error;
 			}
@@ -114,6 +104,20 @@ class FlzlibDbObject {
 		}
 
 		static::run_hook( 'afterTruncate', 'Nachbereitung nach dem Leeren der Tabelle' );
+	}
+
+	/**
+	 * Schaltet die Fremdschlüsselprüfung der Datenbank um.
+	 */
+	private static function set_foreign_key_checks( bool $enable, string $table_name ): void {
+		global $wpdb;
+		$sql = $enable ? 'SET FOREIGN_KEY_CHECKS = 1' : 'SET FOREIGN_KEY_CHECKS = 0';
+		static::execute_database_call(
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- Konstante ohne Variablen/Platzhalter; Fremdschlüsselumschaltung ist kein Datenzugriff.
+			static fn() => $wpdb->query( $sql ),
+			$enable ? 'Wiederherstellen der Fremdschlüsselprüfung' : 'Deaktivieren der Fremdschlüsselprüfung',
+			$table_name
+		);
 	}
 
 
@@ -480,26 +484,7 @@ class FlzlibDbObject {
 				continue;
 			}
 			if ( is_array( $value ) ) {
-				if ( empty( $value ) ) {
-					$conditions[] = '1 = 0';
-					continue;
-				}
-				$placeholders = [];
-				$contains_null = false;
-				foreach ( $value as $item ) {
-					if ( $item === null ) {
-						$contains_null = true;
-						continue;
-					}
-					$placeholders[] = static::placeholder_for( $item );
-					$values[] = $item;
-				}
-				if ( empty( $placeholders ) ) {
-					$conditions[] = "$column IS NULL";
-					continue;
-				}
-				$in_condition = "$column IN (" . implode( ', ', $placeholders ) . ')';
-				$conditions[] = $contains_null ? "($in_condition OR $column IS NULL)" : $in_condition;
+				$conditions[] = empty( $value ) ? '1 = 0' : static::build_in_condition( $column, $value, $values );
 				continue;
 			}
 
@@ -508,6 +493,31 @@ class FlzlibDbObject {
 		}
 
 		return [ ' WHERE ' . implode( ' AND ', $conditions ), $values ];
+	}
+
+	/**
+	 * Baut eine IN-Bedingung samt optionalem IS NULL für ein Werte-Array.
+	 *
+	 * @param array<int,mixed> $value Rohwerte; null-Werte werden als IS NULL abgebildet.
+	 * @param array<int,mixed> $values Referenz auf die gesammelten SQL-Werte.
+	 */
+	private static function build_in_condition( string $column, array $value, array &$values ): string {
+		$placeholders  = [];
+		$contains_null = false;
+		foreach ( $value as $item ) {
+			if ( $item === null ) {
+				$contains_null = true;
+				continue;
+			}
+			$placeholders[] = static::placeholder_for( $item );
+			$values[]       = $item;
+		}
+		if ( empty( $placeholders ) ) {
+			return "$column IS NULL";
+		}
+		$in_condition = "$column IN (" . implode( ', ', $placeholders ) . ')';
+
+		return $contains_null ? "($in_condition OR $column IS NULL)" : $in_condition;
 	}
 
 	private static function placeholder_for( $value ): string {
@@ -873,23 +883,7 @@ class FlzlibDbObject {
 	 * @throws FlzlibDbObjectsException   Bei Reflection- oder Zuweisungsfehlern.
 	 */
 	public function assignPostData( array $data, array $allowed_fields ): void {
-		foreach ( $allowed_fields as $allowed_field ) {
-			if ( ! is_string( $allowed_field ) || $allowed_field === '' ) {
-				throw new \InvalidArgumentException(
-					'Die Liste erlaubter Formularfelder darf nur nichtleere Feldnamen enthalten.'
-				);
-			}
-			if ( $allowed_field === 'id' ) {
-				throw new \InvalidArgumentException(
-					'Die Datenbank-ID darf nicht als erlaubtes Formularfeld freigegeben werden.'
-				);
-			}
-			if ( ! property_exists( $this, $allowed_field ) ) {
-				throw new \InvalidArgumentException(
-					'Das erlaubte Formularfeld "' . $allowed_field . '" existiert im Modell "' . static::class . '" nicht.'
-				);
-			}
-		}
+		static::assert_allowed_fields( $allowed_fields );
 
 		foreach ( $data as $key => $value ) {
 			if ( ! is_string( $key ) || $key === 'id' || ! property_exists( $this, $key ) ) {
@@ -910,21 +904,8 @@ class FlzlibDbObject {
 			if ( ! $property->isPublic() || $property->isStatic() || is_array( $value ) || is_object( $value ) ) {
 				continue;
 			}
-			$type = $property->getType();
-			if ( $type instanceof ReflectionNamedType && ! $type->isBuiltin() ) {
+			if ( ! static::property_accepts_scalar( $property ) ) {
 				continue;
-			}
-			if ( $type instanceof ReflectionUnionType ) {
-				$contains_object_type = false;
-				foreach ( $type->getTypes() as $named_type ) {
-					if ( $named_type->getName() !== 'null' && ! $named_type->isBuiltin() ) {
-						$contains_object_type = true;
-						break;
-					}
-				}
-				if ( $contains_object_type ) {
-					continue;
-				}
 			}
 			if ( $value === '' || $value === null ) {
 				continue;
@@ -939,6 +920,50 @@ class FlzlibDbObject {
 				);
 			}
 		}
+	}
+
+	/**
+	 * Validiert die Liste erlaubter Formularfelder gegen das Modell.
+	 *
+	 * @param array<int,mixed> $allowed_fields Feldnamen.
+	 */
+	private static function assert_allowed_fields( array $allowed_fields ): void {
+		foreach ( $allowed_fields as $allowed_field ) {
+			if ( ! is_string( $allowed_field ) || $allowed_field === '' ) {
+				throw new \InvalidArgumentException(
+					'Die Liste erlaubter Formularfelder darf nur nichtleere Feldnamen enthalten.'
+				);
+			}
+			if ( $allowed_field === 'id' ) {
+				throw new \InvalidArgumentException(
+					'Die Datenbank-ID darf nicht als erlaubtes Formularfeld freigegeben werden.'
+				);
+			}
+			if ( ! property_exists( static::class, $allowed_field ) ) {
+				throw new \InvalidArgumentException(
+					'Das erlaubte Formularfeld "' . $allowed_field . '" existiert im Modell "' . static::class . '" nicht.'
+				);
+			}
+		}
+	}
+
+	/**
+	 * Ob eine Modelleigenschaft skalare Werte aufnehmen darf (kein Klassen-/Objekttyp).
+	 */
+	private static function property_accepts_scalar( ReflectionProperty $property ): bool {
+		$type = $property->getType();
+		if ( $type instanceof ReflectionNamedType && ! $type->isBuiltin() ) {
+			return false;
+		}
+		if ( $type instanceof ReflectionUnionType ) {
+			foreach ( $type->getTypes() as $named_type ) {
+				if ( $named_type->getName() !== 'null' && ! $named_type->isBuiltin() ) {
+					return false;
+				}
+			}
+		}
+
+		return true;
 	}
 
 	private static function sanitize_property_value( ReflectionProperty $property, string $key, $value ): mixed {

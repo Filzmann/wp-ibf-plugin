@@ -386,6 +386,28 @@ final class Flzibf_Store {
 	 * @return array{items: array[], total: int}
 	 */
 	public static function query_anmeldungen( int $fortbildung_id, array $args = array() ): array {
+		$meta_query = self::anmeldungen_meta_query( $fortbildung_id, $args );
+		$items      = self::fetch_anmeldungen( $meta_query, isset( $args['search'] ) ? (string) $args['search'] : '' );
+		$items      = self::sort_anmeldungen( $items, (string) ( $args['orderby'] ?? 'date' ), (string) ( $args['order'] ?? 'ASC' ), (string) ( $args['orderby_feld'] ?? '' ) );
+
+		$total    = count( $items );
+		$per_page = (int) ( $args['per_page'] ?? 20 );
+		if ( $per_page > 0 ) {
+			$paged = max( 1, (int) ( $args['paged'] ?? 1 ) );
+			$items = array_slice( $items, ( $paged - 1 ) * $per_page, $per_page );
+		}
+		return array(
+			'items' => $items,
+			'total' => $total,
+		);
+	}
+
+	/**
+	 * Baut die Meta-Query für die gefilterte Anmeldungsliste.
+	 *
+	 * @param array $args status, notiz, feld (key=>value).
+	 */
+	private static function anmeldungen_meta_query( int $fortbildung_id, array $args ): array {
 		$meta_query = array(
 			array( 'key' => self::META_FORTBILDUNG_ID, 'value' => $fortbildung_id ),
 		);
@@ -404,10 +426,15 @@ final class Flzibf_Store {
 				$meta_query[] = array( 'key' => self::feld_meta_key( (string) $key ), 'value' => (string) $value );
 			}
 		}
-		$orderby      = (string) ( $args['orderby'] ?? 'date' );
-		$order        = strtoupper( (string) ( $args['order'] ?? 'ASC' ) ) === 'DESC' ? 'DESC' : 'ASC';
-		$orderby_feld = (string) ( $args['orderby_feld'] ?? '' );
+		return $meta_query;
+	}
 
+	/**
+	 * Lädt alle zur Meta-Query passenden Anmeldungen.
+	 *
+	 * @return array[]
+	 */
+	private static function fetch_anmeldungen( array $meta_query, string $search ): array {
 		// Nur echte Filter als Meta-Query: Sortier-Clauseln als EXISTS würden in
 		// WP_Query INNER JOINs erzeugen und Anmeldungen ohne die jeweilige
 		// Meta-Zeile (z. B. Altbestand ohne Notiz) spurlos aus der Liste werfen.
@@ -421,8 +448,8 @@ final class Flzibf_Store {
 			'orderby'        => 'date',
 			'order'          => 'ASC',
 		);
-		if ( ! empty( $args['search'] ) ) {
-			$q_args['s'] = (string) $args['search'];
+		if ( '' !== $search ) {
+			$q_args['s'] = $search;
 		}
 		$q     = new WP_Query( $q_args );
 		$items = array();
@@ -432,29 +459,21 @@ final class Flzibf_Store {
 				$items[] = $an;
 			}
 		}
+		return $items;
+	}
 
-		// Sortierung in PHP: robust gegen fehlende Meta-Zeilen, unabhängig vom SQL-Join.
-		$dir = 'DESC' === $order ? -1 : 1;
+	/**
+	 * Sortiert die Anmeldungsliste in PHP: robust gegen fehlende Meta-Zeilen, unabhängig vom SQL-Join.
+	 *
+	 * @param array[] $items Anmeldungen.
+	 * @return array[]
+	 */
+	private static function sort_anmeldungen( array $items, string $orderby, string $order, string $orderby_feld ): array {
+		$dir = 'DESC' === strtoupper( $order ) ? -1 : 1;
 		usort(
 			$items,
 			static function ( $a, $b ) use ( $orderby, $dir, $orderby_feld ) {
-				if ( '' !== $orderby_feld ) {
-					$va  = $a['felder'][ $orderby_feld ] ?? '';
-					$vb  = $b['felder'][ $orderby_feld ] ?? '';
-					$cmp = strcasecmp( self::feld_sort_value( $va ), self::feld_sort_value( $vb ) );
-				} elseif ( 'name' === $orderby ) {
-					$cmp = strcasecmp( (string) $a['name'], (string) $b['name'] );
-				} elseif ( 'email' === $orderby ) {
-					$cmp = strcasecmp( (string) $a['email'], (string) $b['email'] );
-				} elseif ( 'status' === $orderby ) {
-					$cmp = strcmp( (string) $a['status'], (string) $b['status'] );
-				} elseif ( 'priority' === $orderby ) {
-					$cmp = (int) $a['priority'] <=> (int) $b['priority'];
-				} elseif ( 'notiz' === $orderby ) {
-					$cmp = strcasecmp( (string) $a['notiz'], (string) $b['notiz'] );
-				} else {
-					$cmp = strcmp( (string) $a['created'], (string) $b['created'] );
-				}
+				$cmp = self::compare_anmeldungen( $a, $b, $orderby, $orderby_feld );
 				if ( 0 !== $cmp ) {
 					return $cmp * $dir;
 				}
@@ -466,17 +485,37 @@ final class Flzibf_Store {
 				return (int) $a['id'] <=> (int) $b['id'];
 			}
 		);
+		return $items;
+	}
 
-		$total    = count( $items );
-		$per_page = (int) ( $args['per_page'] ?? 20 );
-		if ( $per_page > 0 ) {
-			$paged = max( 1, (int) ( $args['paged'] ?? 1 ) );
-			$items = array_slice( $items, ( $paged - 1 ) * $per_page, $per_page );
+	/**
+	 * Vergleicht zwei Anmeldungen anhand der Sortierspalte.
+	 *
+	 * @param array $a Erste Anmeldung.
+	 * @param array $b Zweite Anmeldung.
+	 */
+	private static function compare_anmeldungen( array $a, array $b, string $orderby, string $orderby_feld ): int {
+		if ( '' !== $orderby_feld ) {
+			$va  = $a['felder'][ $orderby_feld ] ?? '';
+			$vb  = $b['felder'][ $orderby_feld ] ?? '';
+			return strcasecmp( self::feld_sort_value( $va ), self::feld_sort_value( $vb ) );
 		}
-		return array(
-			'items' => $items,
-			'total' => $total,
-		);
+		if ( 'name' === $orderby ) {
+			return strcasecmp( (string) $a['name'], (string) $b['name'] );
+		}
+		if ( 'email' === $orderby ) {
+			return strcasecmp( (string) $a['email'], (string) $b['email'] );
+		}
+		if ( 'status' === $orderby ) {
+			return strcmp( (string) $a['status'], (string) $b['status'] );
+		}
+		if ( 'priority' === $orderby ) {
+			return (int) $a['priority'] <=> (int) $b['priority'];
+		}
+		if ( 'notiz' === $orderby ) {
+			return strcasecmp( (string) $a['notiz'], (string) $b['notiz'] );
+		}
+		return strcmp( (string) $a['created'], (string) $b['created'] );
 	}
 
 	/**

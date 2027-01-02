@@ -15,9 +15,9 @@ $root = dirname( __DIR__ );
 twp_test( 'Vendored Shared-Libraries: Loader, Versionsprüfung und Admin-Hinweis verdrahtet', function () use ( $root ) {
 	$main = file_get_contents( $root . '/flz_ibf_anmeldung.php' );
 	ok( false !== strpos( $main, "require_once __DIR__ . '/lib/loader.php';" ), 'lib/loader.php wird geladen' );
-	ok( false !== strpos( $main, 'FLZIBF_MIN_DB_OBJECTS_VERSION' ) && false !== strpos( $main, 'FLZLIB_DB_OBJECTS_VERSION' ), 'DB-Mindestversion wird geprüft' );
-	ok( false !== strpos( $main, 'FLZIBF_MIN_UI_COMPONENTS_VERSION' ) && false !== strpos( $main, 'FLZLIB_UI_COMPONENTS_VERSION' ), 'UI-Mindestversion wird geprüft' );
-	ok( false !== strpos( $main, "function_exists( 'flzlib_ui' )" ), 'flzlib_ui-Verfügbarkeit wird geprüft' );
+	ok( false !== strpos( $main, 'FLZIBF_MIN_DB_OBJECTS_VERSION' ) && false !== strpos( $main, 'flzlib_dependencies_available' ), 'DB-Mindestversion wird geprüft' );
+	ok( false !== strpos( $main, 'FLZIBF_MIN_UI_COMPONENTS_VERSION' ), 'UI-Mindestversion wird geprüft' );
+	ok( false !== strpos( (string) file_get_contents( $root . '/lib/flz_db_objects/flz_db_objects.php' ), 'function flzlib_dependencies_available' ), 'Versionsprüfung gegen die Shared-Libraries ist verankert' );
 	ok( is_readable( $root . '/lib/loader.php' ) && is_readable( $root . '/lib/SYNC-MANIFEST.tsv' ), 'lib/ inkl. SYNC-MANIFEST vorhanden' );
 	$plugin = file_get_contents( $root . '/includes/class-flzibf-plugin.php' );
 	ok( false !== strpos( $plugin, 'flzibf_dependencies_available()' ), 'Boot prüft Abhängigkeiten' );

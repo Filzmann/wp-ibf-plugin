@@ -348,7 +348,7 @@ final class Flzibf_Frontend {
 	 */
 	private static function throttle_key(): string {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
-		return 'flzibf_thr_' . md5( $ip );
+		return 'flzibf_thr_' . hash( 'sha256', $ip );
 	}
 
 	private static function is_throttled(): bool {

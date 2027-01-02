@@ -27,12 +27,7 @@ const FLZIBF_MIN_UI_COMPONENTS_VERSION = '0.2.0';
  * Sind die Shared-Libraries in ausreichender Version aktiv?
  */
 function flzibf_dependencies_available(): bool {
-	return defined( 'FLZLIB_DB_OBJECTS_VERSION' )
-		&& version_compare( FLZLIB_DB_OBJECTS_VERSION, FLZIBF_MIN_DB_OBJECTS_VERSION, '>=' )
-		&& class_exists( 'flzlib_db_objects\\FlzlibDbObject' )
-		&& defined( 'FLZLIB_UI_COMPONENTS_VERSION' )
-		&& version_compare( FLZLIB_UI_COMPONENTS_VERSION, FLZIBF_MIN_UI_COMPONENTS_VERSION, '>=' )
-		&& function_exists( 'flzlib_ui' );
+	return flzlib_dependencies_available(FLZIBF_MIN_DB_OBJECTS_VERSION, FLZIBF_MIN_UI_COMPONENTS_VERSION);
 }
 
 /**

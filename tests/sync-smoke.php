@@ -118,14 +118,14 @@ twp_test( 'Terminblöcke: Admin-Eingabe (Meta-Box) parst Zeilen sanitized', func
 	$id  = make_fortbildung_sync();
 	$_POST['_wpnonce_termine']       = wp_create_nonce( 'flzibf_termine_meta' );
 	$_POST['flzibf_termine_input']  = "2027-02-10 09:00-16:30\n2027-02-11 9:00-12:30\nkaputte-zeile\n";
-	Flzibf_Sync::save_termine_meta_box( $id );
+	Flzibf_Sync_Admin::save_termine_meta_box( $id );
 	$termine = Flzibf_Termine::get( $id );
 	eq( 2, count( $termine ), 'zwei gültige Blöcke gespeichert, kaputte Zeile verworfen' );
 	eq( '12:30', $termine[1]['ende'], 'Ende des zweiten Blocks' );
 	unset( $_POST['_wpnonce_termine'], $_POST['flzibf_termine_input'] );
 	// Ohne Nonce wird nichts gespeichert.
 	$_POST['flzibf_termine_input'] = "2027-03-01 08:00-10:00\n";
-	Flzibf_Sync::save_termine_meta_box( $id );
+	Flzibf_Sync_Admin::save_termine_meta_box( $id );
 	eq( 2, count( Flzibf_Termine::get( $id ) ), 'ohne gültige Nonce kein Speichern' );
 	unset( $_POST['flzibf_termine_input'] );
 } );
@@ -133,21 +133,21 @@ twp_test( 'Terminblöcke: Admin-Eingabe (Meta-Box) parst Zeilen sanitized', func
 /* ---------- 3. Koppelungsmodus + Healthcheck ---------- */
 twp_test( 'Koppelungsmodus: Formular schließt bei NC-Ausfall, öffnet bei Healthcheck', function () {
 	twp_reset();
-	ok( Flzibf_Sync::formular_offen(), 'ohne Kopplung ist das Formular offen' );
+	ok( Flzibf_Sync_Core::formular_offen(), 'ohne Kopplung ist das Formular offen' );
 	couple();
 	// NC nicht erreichbar: Lazy-Healthcheck schlägt fehl -> geschlossen (deterministisch via HTTP-500-Queue).
 	$GLOBALS['twp']['http_queue'] = array_fill( 0, 8, array( 'response' => array( 'code' => 500, 'message' => '' ), 'body' => '' ) );
-	ok( ! Flzibf_Sync::formular_offen(), 'gekoppelt ohne Health-Status und NC down = geschlossen' );
+	ok( ! Flzibf_Sync_Core::formular_offen(), 'gekoppelt ohne Health-Status und NC down = geschlossen' );
 	update_option( 'flzibf_sync_health', array( 'ok' => true, 'at' => time() ) );
-	ok( Flzibf_Sync::formular_offen(), 'frischer Healthcheck öffnet das Formular (kein Lazy-Request nötig)' );
+	ok( Flzibf_Sync_Core::formular_offen(), 'frischer Healthcheck öffnet das Formular (kein Lazy-Request nötig)' );
 	update_option( 'flzibf_sync_health', array( 'ok' => true, 'at' => time() - 301 ) );
-	ok( ! Flzibf_Sync::formular_offen(), 'stale + NC down = geschlossen (Lazy-Check fehlgeschlagen)' );
+	ok( ! Flzibf_Sync_Core::formular_offen(), 'stale + NC down = geschlossen (Lazy-Check fehlgeschlagen)' );
 	update_option( 'flzibf_sync_health', array( 'ok' => false, 'at' => time() ) );
-	ok( ! Flzibf_Sync::formular_offen(), 'fehlgeschlagener Healthcheck + NC down = geschlossen' );
+	ok( ! Flzibf_Sync_Core::formular_offen(), 'fehlgeschlagener Healthcheck + NC down = geschlossen' );
 	// Ausgabe-Filter: Shortcode/Block werden ersetzt.
-	$out = Flzibf_Sync::filter_shortcode_output( '<form>original</form>', 'flzibf_anmeldung', array(), array() );
+	$out = Flzibf_Sync_Core::filter_shortcode_output( '<form>original</form>', 'flzibf_anmeldung', array(), array() );
 	ok( str_contains( $out, 'geschlossen' ), 'Shortcode-Ausgabe wird bei NC-Ausfall ersetzt' );
-	$out2 = Flzibf_Sync::filter_shortcode_output( '<form>x</form>', 'anderer_shortcode', array(), array() );
+	$out2 = Flzibf_Sync_Core::filter_shortcode_output( '<form>x</form>', 'anderer_shortcode', array(), array() );
 	eq( '<form>x</form>', $out2, 'fremde Shortcodes bleiben unverändert' );
 	// Healthcheck-Client speichert Ergebnis.
 	$GLOBALS['twp']['http_queue'] = array( array( 'response' => array( 'code' => 200 ), 'body' => '{"ok":true}' ) );
@@ -162,11 +162,11 @@ twp_test( 'Koppelungsmodus: Formular schließt bei NC-Ausfall, öffnet bei Healt
 twp_test( 'Event-Versand: signierter POST an NC-Webhook, nur im Koppelungsmodus', function () {
 	twp_reset();
 	$id = make_fortbildung_sync();
-	Flzibf_Sync::dispatch( 'fortbildung.created', Flzibf_Sync::payload_fortbildung( $id ) );
+	Flzibf_Sync_Core::dispatch( 'fortbildung.created', Flzibf_Sync_Core::payload_fortbildung( $id ) );
 	eq( 0, count( $GLOBALS['twp']['http_requests'] ?? array() ), 'ohne Kopplung kein Versand' );
 	couple();
 	$GLOBALS['twp']['http_requests'] = array();
-	Flzibf_Sync::on_save_post( $id );
+	Flzibf_Sync_Core::on_save_post( $id );
 	$reqs = $GLOBALS['twp']['http_requests'];
 	eq( 1, count( $reqs ), 'nur kanonischer Versand an flzibf (Cutover v1.5 abgeschlossen)' );
 	$r = $reqs[0] ?? null;
@@ -183,7 +183,7 @@ twp_test( 'Event-Versand: signierter POST an NC-Webhook, nur im Koppelungsmodus'
 	ok( Flzibf_Sync_Signing::verify( SYNC_SECRET, $headers['X-FLZ-Sync-Timestamp'], $headers['X-FLZ-Sync-Signature'], (string) $r['args']['body'] ), 'versendete Signatur verifiziert' );
 	// Zweites Speichern = updated.
 	$GLOBALS['twp']['http_requests'] = array();
-	Flzibf_Sync::on_save_post( $id );
+	Flzibf_Sync_Core::on_save_post( $id );
 	eq( 'fortbildung.updated', json_decode( (string) $GLOBALS['twp']['http_requests'][0]['args']['body'], true )['event'], 'erneutes Speichern = updated' );
 } );
 
@@ -320,7 +320,7 @@ twp_test( 'Pufferfrist: PB-Daten älter als Retention werden gelöscht (mit Log)
 	$alt = Flzibf_Store::create_anmeldung( $fb, 'Alt Person', 'alt@example.invalid', array() );
 	update_post_meta( $alt, Flzibf_Store::META_CREATED, gmdate( 'Y-m-d H:i:s', strtotime( '-40 days' ) ) );
 	$neu = Flzibf_Store::create_anmeldung( $fb, 'Neu Person', 'neu@example.invalid', array() );
-	$n   = Flzibf_Sync::purge_pb_older_than_retention();
+	$n   = Flzibf_Sync_Core::purge_pb_older_than_retention();
 	eq( 1, $n, 'nur die alte Anmeldung wird pseudonymisiert' );
 	ok( '' === (string) get_post_meta( $alt, Flzibf_Store::META_EMAIL, true ), 'alte E-Mail gelöscht' );
 	ok( '' !== (string) get_post_meta( $neu, Flzibf_Store::META_EMAIL, true ), 'neue E-Mail bleibt innerhalb der Frist erhalten' );
@@ -333,7 +333,7 @@ twp_test( 'Kategorie/Farbe: Payload + Persistenz sanitized, apply_event (NC→WP
 	twp_reset();
 	couple();
 	$fb = make_fortbildung_sync( array( 'kategorie' => '<b>Pflege</b> & Co', 'farbe' => '#a1b2c3' ) );
-	$p  = Flzibf_Sync::payload_fortbildung( $fb );
+	$p  = Flzibf_Sync_Core::payload_fortbildung( $fb );
 	eq( 'Pflege & Co', $p['kategorie'] ?? null, 'Kategorie im WP→NC-Payload (sanitized)' );
 	eq( '#A1B2C3', $p['farbe'] ?? null, 'Farbe im WP→NC-Payload (normalisiert)' );
 	$stored = Flzibf_Store::get_fortbildung( $fb );
