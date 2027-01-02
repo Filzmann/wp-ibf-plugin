@@ -628,18 +628,18 @@ if ( ! function_exists( 'flzlib_clamped_int_option' ) ) {
 	function flzlib_clamped_int_option( string $o, int $d, int $min, int $max ): int { return flzlib_clamp_int( absint( get_option( $o, $d ) ), $min, $max ); }
 }
 if ( ! function_exists( 'flzlib_ui_assert_admin_request' ) ) {
-	function flzlib_ui_assert_admin_request( string $cap, string $td, string $nonce ): void {
+	function flzlib_ui_assert_admin_request( string $cap, string $nonce ): void {
 		if ( ! current_user_can( $cap ) ) { wp_die( 'Keine Berechtigung.' ); }
 		$m = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
 		if ( 'post' === $m ) { check_admin_referer( $nonce ); }
 	}
 }
 if ( ! function_exists( 'flzlib_ui_assert_csv_export_request' ) ) {
-	function flzlib_ui_assert_csv_export_request( string $cap, string $td, string $nonce ): void {
+	function flzlib_ui_assert_csv_export_request( string $cap, string $nonce ): void {
 		if ( ! current_user_can( $cap ) ) { wp_die( 'Keine Berechtigung.' ); }
 		check_admin_referer( $nonce );
 	}
 }
 if ( ! function_exists( 'flzlib_ui_render_admin_error' ) ) {
-	function flzlib_ui_render_admin_error( Throwable $e, string $slug, string $ctx, string $td ): void {}
+	function flzlib_ui_render_admin_error( Throwable $e, string $slug, string $ctx ): void {}
 }
