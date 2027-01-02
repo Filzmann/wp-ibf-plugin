@@ -92,6 +92,46 @@ jobs:
             ${{ runner.temp }}/php-coverage
           if-no-files-found: warn
 
+  js-coverage:
+    name: JavaScript-Coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Plugin auschecken
+        uses: actions/checkout@v7
+        with:
+          path: flz_ibf_anmeldung
+      - name: Quality-Workspace-Referenz bestimmen
+        id: js-quality-ref
+        env:
+          CANDIDATE_REF: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if git ls-remote --exit-code --heads https://github.com/Filzmann/tagore-plugins.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
+            echo "ref=$CANDIDATE_REF" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Quality-Workspace auschecken
+        uses: actions/checkout@v7
+        with:
+          repository: Filzmann/tagore-plugins
+          ref: ${{ steps.js-quality-ref.outputs.ref }}
+          path: tagore-plugins
+      - name: Node.js einrichten
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Gesperrte JavaScript-Coverage-Werkzeuge installieren
+        run: npm ci --prefix tagore-plugins/tests/coverage --ignore-scripts
+      - name: JavaScript-Line-Coverage messen
+        run: |
+          tagore-plugins/scripts/measure-component-js-coverage \
+            flz_ibf_anmeldung \
+            flz_ibf_anmeldung \
+            "$GITHUB_WORKSPACE/tagore-plugins/tests/coverage/node_modules/.bin/c8" \
+            "$RUNNER_TEMP/js-coverage"
+
   release-artifact:
     name: Release-Artefakt
     runs-on: ubuntu-24.04

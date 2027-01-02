@@ -18,6 +18,12 @@ if compgen -G 'tests/*-smoke.php' >/dev/null; then
 	done
 fi
 
+if [[ -f tests/run-js.mjs ]]; then
+	echo
+	echo "=== JavaScript tests ==="
+	node tests/run-js.mjs
+fi
+
 echo
 echo "=== Diff hygiene ==="
 git diff --check
