@@ -40,7 +40,7 @@ final class Flzibf_Sync_Core
 	public static function filter_cron_schedules( array $schedules ): array {
 		$schedules[ self::SCHEDULE_HEALTH ] = array(
 			'interval' => 300,
-			'display'  => __( 'IBF-Healthcheck (alle 5 Minuten)', 'flzibf-anmeldung' ),
+			'display'  => __( 'IBF-Healthcheck (alle 5 Minuten)', 'flz-ibf-anmeldung' ),
 		);
 		return $schedules;
 	}
@@ -417,7 +417,7 @@ final class Flzibf_Sync_Core
 	 */
 	public static function guard_submit(): void {
 		if ( ! self::formular_offen() ) {
-			wp_die( esc_html__( 'Die Anmeldung ist derzeit nicht möglich, da die zentrale Verarbeitung (Nextcloud) vorübergehend nicht erreichbar ist. Bitte versuchen Sie es später erneut.', 'flzibf-anmeldung' ) );
+			wp_die( esc_html__( 'Die Anmeldung ist derzeit nicht möglich, da die zentrale Verarbeitung (Nextcloud) vorübergehend nicht erreichbar ist. Bitte versuchen Sie es später erneut.', 'flz-ibf-anmeldung' ) );
 		}
 	}
 

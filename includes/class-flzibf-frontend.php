@@ -142,24 +142,24 @@ final class Flzibf_Frontend {
 	public static function card_args( array $fortbildung, bool $offen ): array {
 		$meta = array();
 		if ( '' !== $fortbildung['datum'] ) {
-			$meta[ __( 'Datum', 'flzibf-anmeldung' ) ] = Flzibf_Logic::anzeige_datum( (string) $fortbildung['datum'] )
-				. ( '' !== $fortbildung['uhrzeit'] ? ' ' . $fortbildung['uhrzeit'] . ' ' . __( 'Uhr', 'flzibf-anmeldung' ) : '' );
+			$meta[ __( 'Datum', 'flz-ibf-anmeldung' ) ] = Flzibf_Logic::anzeige_datum( (string) $fortbildung['datum'] )
+				. ( '' !== $fortbildung['uhrzeit'] ? ' ' . $fortbildung['uhrzeit'] . ' ' . __( 'Uhr', 'flz-ibf-anmeldung' ) : '' );
 		}
 		if ( '' !== $fortbildung['ort'] ) {
-			$meta[ __( 'Ort', 'flzibf-anmeldung' ) ] = $fortbildung['ort'];
+			$meta[ __( 'Ort', 'flz-ibf-anmeldung' ) ] = $fortbildung['ort'];
 		}
 		if ( '' !== $fortbildung['zielgruppe'] ) {
-			$meta[ __( 'Zielgruppe', 'flzibf-anmeldung' ) ] = $fortbildung['zielgruppe'];
+			$meta[ __( 'Zielgruppe', 'flz-ibf-anmeldung' ) ] = $fortbildung['zielgruppe'];
 		}
 		if ( '' !== $fortbildung['anmeldeschluss'] ) {
-			$meta[ __( 'Anmeldeschluss', 'flzibf-anmeldung' ) ] = Flzibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] );
+			$meta[ __( 'Anmeldeschluss', 'flz-ibf-anmeldung' ) ] = Flzibf_Logic::anzeige_datum( (string) $fortbildung['anmeldeschluss'] );
 		}
-		$meta[ __( 'Plätze', 'flzibf-anmeldung' ) ] = self::plaetze_text( $fortbildung );
+		$meta[ __( 'Plätze', 'flz-ibf-anmeldung' ) ] = self::plaetze_text( $fortbildung );
 
 		$actions   = array();
 		$permalink = (string) get_permalink( $fortbildung['id'] );
 		if ( '' !== $permalink ) {
-			$details_label = __( 'Details', 'flzibf-anmeldung' );
+			$details_label = __( 'Details', 'flz-ibf-anmeldung' );
 			$actions[]     = array(
 				'href'     => $permalink,
 				'label'    => $details_label,
@@ -172,7 +172,7 @@ final class Flzibf_Frontend {
 			'class'   => 'flzibf-card-inner',
 			'title'   => $fortbildung['title'],
 			'meta'    => $meta,
-			'badge'   => $offen ? '' : __( 'Anmeldung geschlossen', 'flzibf-anmeldung' ),
+			'badge'   => $offen ? '' : __( 'Anmeldung geschlossen', 'flz-ibf-anmeldung' ),
 			'actions' => $actions,
 		);
 	}
@@ -195,10 +195,10 @@ final class Flzibf_Frontend {
 				'id'             => 'flzibf-anmeldung-' . (int) $fortbildung['id'],
 				'title'          => sprintf(
 					/* translators: %s: Titel der Fortbildung. */
-					__( 'Anmeldung: %s', 'flzibf-anmeldung' ),
+					__( 'Anmeldung: %s', 'flz-ibf-anmeldung' ),
 					$fortbildung['title']
 				),
-				'button_label'   => __( 'Anmelden', 'flzibf-anmeldung' ),
+				'button_label'   => __( 'Anmelden', 'flz-ibf-anmeldung' ),
 				'button_icon'    => 'forms',
 				'button_variant' => 'primary',
 				'content'        => $form_html,
@@ -227,13 +227,13 @@ final class Flzibf_Frontend {
 	public static function plaetze_text( array $fortbildung ): string {
 		$kap = (int) $fortbildung['kapazitaet'];
 		if ( $kap <= 0 ) {
-			return __( 'keine Begrenzung hinterlegt', 'flzibf-anmeldung' );
+			return __( 'keine Begrenzung hinterlegt', 'flz-ibf-anmeldung' );
 		}
 		$aktiv = Flzibf_Store::count_active_anmeldungen( (int) $fortbildung['id'] );
 		$frei  = max( 0, $kap - $aktiv );
 		return sprintf(
 			/* translators: 1: freie Plätze, 2: Kapazität gesamt. */
-			__( '%1$d frei von %2$d Plätzen', 'flzibf-anmeldung' ),
+			__( '%1$d frei von %2$d Plätzen', 'flz-ibf-anmeldung' ),
 			$frei,
 			$kap
 		);
@@ -248,7 +248,7 @@ final class Flzibf_Frontend {
 			// Hinweis nur für die Verwaltung; Gäste sehen nichts.
 			if ( $fortbildung_id && current_user_can( Flzibf_Capabilities::CAP ) ) {
 				return '<p class="flzibf-notice flzibf-notice-info">'
-					. esc_html__( 'IBF-Anmeldung: Diese ID ist keine Fortbildung. Bitte im Block/Shortcode eine gültige Fortbildung-ID setzen oder das Formular auf der Fortbildungsseite platzieren.', 'flzibf-anmeldung' )
+					. esc_html__( 'IBF-Anmeldung: Diese ID ist keine Fortbildung. Bitte im Block/Shortcode eine gültige Fortbildung-ID setzen oder das Formular auf der Fortbildungsseite platzieren.', 'flz-ibf-anmeldung' )
 					. '</p>';
 			}
 			return '';
@@ -410,20 +410,20 @@ final class Flzibf_Frontend {
 		}
 		$code = sanitize_key( wp_unslash( $_GET[ self::MSG_PARAM ] ) );
 		$map  = array(
-			'ok'                     => __( 'Vielen Dank für Ihre Anmeldung. Sie erhalten in Kürze eine Eingangsbestätigung per E-Mail. Die Zusage erfolgt erst nach dem Anmeldeschluss.', 'flzibf-anmeldung' ),
-			'duplicate'              => __( 'Für diese E-Mail-Adresse liegt bereits eine aktive Anmeldung vor.', 'flzibf-anmeldung' ),
-			'closed'                 => __( 'Der Anmeldeschluss ist vorbei; Anmeldungen sind nicht mehr möglich.', 'flzibf-anmeldung' ),
-			'not_visible'            => __( 'Diese Fortbildung ist derzeit nicht sichtbar.', 'flzibf-anmeldung' ),
-			'invalid'                => __( 'Bitte prüfen Sie Ihre Angaben (Pflichtfelder und Zusatzfelder).', 'flzibf-anmeldung' ),
-			'not_found'              => __( 'Die Fortbildung wurde nicht gefunden.', 'flzibf-anmeldung' ),
-			'throttled'              => __( 'Zu viele Versuche. Bitte versuchen Sie es später erneut.', 'flzibf-anmeldung' ),
-			'abgemeldet'             => __( 'Ihre Anmeldung wurde abgemeldet.', 'flzibf-anmeldung' ),
-			'ok_abmeldung'           => __( 'Ihre Anmeldung wurde abgemeldet.', 'flzibf-anmeldung' ),
-			'not_found_abmeldung'    => __( 'Der Abmeldelink ist ungültig oder bereits verwendet.', 'flzibf-anmeldung' ),
-			'already'                => __( 'Diese Anmeldung ist bereits abgemeldet.', 'flzibf-anmeldung' ),
-			'nachruecker_vorgeschlagen' => __( 'Ihre Anmeldung wurde abgemeldet.', 'flzibf-anmeldung' ),
+			'ok'                     => __( 'Vielen Dank für Ihre Anmeldung. Sie erhalten in Kürze eine Eingangsbestätigung per E-Mail. Die Zusage erfolgt erst nach dem Anmeldeschluss.', 'flz-ibf-anmeldung' ),
+			'duplicate'              => __( 'Für diese E-Mail-Adresse liegt bereits eine aktive Anmeldung vor.', 'flz-ibf-anmeldung' ),
+			'closed'                 => __( 'Der Anmeldeschluss ist vorbei; Anmeldungen sind nicht mehr möglich.', 'flz-ibf-anmeldung' ),
+			'not_visible'            => __( 'Diese Fortbildung ist derzeit nicht sichtbar.', 'flz-ibf-anmeldung' ),
+			'invalid'                => __( 'Bitte prüfen Sie Ihre Angaben (Pflichtfelder und Zusatzfelder).', 'flz-ibf-anmeldung' ),
+			'not_found'              => __( 'Die Fortbildung wurde nicht gefunden.', 'flz-ibf-anmeldung' ),
+			'throttled'              => __( 'Zu viele Versuche. Bitte versuchen Sie es später erneut.', 'flz-ibf-anmeldung' ),
+			'abgemeldet'             => __( 'Ihre Anmeldung wurde abgemeldet.', 'flz-ibf-anmeldung' ),
+			'ok_abmeldung'           => __( 'Ihre Anmeldung wurde abgemeldet.', 'flz-ibf-anmeldung' ),
+			'not_found_abmeldung'    => __( 'Der Abmeldelink ist ungültig oder bereits verwendet.', 'flz-ibf-anmeldung' ),
+			'already'                => __( 'Diese Anmeldung ist bereits abgemeldet.', 'flz-ibf-anmeldung' ),
+			'nachruecker_vorgeschlagen' => __( 'Ihre Anmeldung wurde abgemeldet.', 'flz-ibf-anmeldung' ),
 		);
-		$text = $map[ $code ] ?? __( 'Ihre Anmeldung wurde verarbeitet.', 'flzibf-anmeldung' );
+		$text = $map[ $code ] ?? __( 'Ihre Anmeldung wurde verarbeitet.', 'flz-ibf-anmeldung' );
 		if ( in_array( $code, array( 'ok', 'abgemeldet', 'ok_abmeldung', 'nachruecker_vorgeschlagen' ), true ) ) {
 			return '<p class="flzibf-notice flzibf-notice-ok" role="status">' . esc_html( $text ) . '</p>';
 		}

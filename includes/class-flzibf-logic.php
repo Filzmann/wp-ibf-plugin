@@ -438,11 +438,11 @@ final class Flzibf_Logic {
 	 */
 	public static function status_labels(): array {
 		return array(
-			self::STATUS_ANGEMELDET => __( 'angemeldet', 'flzibf-anmeldung' ),
-			self::STATUS_BESTAETIGT => __( 'bestätigt', 'flzibf-anmeldung' ),
-			self::STATUS_WARTELISTE => __( 'warteliste', 'flzibf-anmeldung' ),
-			self::STATUS_KRANK      => __( 'krank', 'flzibf-anmeldung' ),
-			self::STATUS_ABGEMELDET => __( 'abgemeldet', 'flzibf-anmeldung' ),
+			self::STATUS_ANGEMELDET => __( 'angemeldet', 'flz-ibf-anmeldung' ),
+			self::STATUS_BESTAETIGT => __( 'bestätigt', 'flz-ibf-anmeldung' ),
+			self::STATUS_WARTELISTE => __( 'warteliste', 'flz-ibf-anmeldung' ),
+			self::STATUS_KRANK      => __( 'krank', 'flz-ibf-anmeldung' ),
+			self::STATUS_ABGEMELDET => __( 'abgemeldet', 'flz-ibf-anmeldung' ),
 		);
 	}
 
@@ -473,8 +473,8 @@ final class Flzibf_Logic {
 	 */
 	public static function feld_display_value( $value ): string {
 		if ( is_bool( $value ) ) {
-			$ja   = function_exists( '__' ) ? __( 'ja', 'flzibf-anmeldung' ) : 'ja';
-			$nein = function_exists( '__' ) ? __( 'nein', 'flzibf-anmeldung' ) : 'nein';
+			$ja   = function_exists( '__' ) ? __( 'ja', 'flz-ibf-anmeldung' ) : 'ja';
+			$nein = function_exists( '__' ) ? __( 'nein', 'flz-ibf-anmeldung' ) : 'nein';
 			return $value ? $ja : $nein;
 		}
 		return (string) $value;

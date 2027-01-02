@@ -12,9 +12,9 @@
 defined( 'ABSPATH' ) || exit;
 ?>
 <div class="flzibf-liste">
-	<h2 class="flzibf-listen-titel"><?php esc_html_e( 'Fortbildungen', 'flzibf-anmeldung' ); ?></h2>
+	<h2 class="flzibf-listen-titel"><?php esc_html_e( 'Fortbildungen', 'flz-ibf-anmeldung' ); ?></h2>
 	<?php if ( empty( $karten ) ) : ?>
-		<p class="flzibf-leer"><?php esc_html_e( 'Derzeit sind keine Fortbildungen zur Anmeldung veröffentlicht.', 'flzibf-anmeldung' ); ?></p>
+		<p class="flzibf-leer"><?php esc_html_e( 'Derzeit sind keine Fortbildungen zur Anmeldung veröffentlicht.', 'flz-ibf-anmeldung' ); ?></p>
 	<?php else : ?>
 		<div class="flzibf-grid">
 			<?php foreach ( $karten as $karte ) : ?>

@@ -22,11 +22,11 @@ defined( 'ABSPATH' ) || exit;
 $status_labels = Flzibf_Logic::status_labels();
 ?>
 <div class="wrap flzibf-wrap">
-	<h1><?php echo esc_html( sprintf( /* translators: %s: Titel der Fortbildung. */ __( 'Anmeldungen: %s', 'flzibf-anmeldung' ), $fortbildung['title'] ) ); ?></h1>
+	<h1><?php echo esc_html( sprintf( /* translators: %s: Titel der Fortbildung. */ __( 'Anmeldungen: %s', 'flz-ibf-anmeldung' ), $fortbildung['title'] ) ); ?></h1>
 
 	<p class="flzibf-kapazitaet">
-		<strong><?php esc_html_e( 'Kapazität:', 'flzibf-anmeldung' ); ?></strong>
-		<?php echo esc_html( $fortbildung['kapazitaet'] > 0 ? (string) $fortbildung['kapazitaet'] : __( 'unbegrenzt', 'flzibf-anmeldung' ) ); ?>
+		<strong><?php esc_html_e( 'Kapazität:', 'flz-ibf-anmeldung' ); ?></strong>
+		<?php echo esc_html( $fortbildung['kapazitaet'] > 0 ? (string) $fortbildung['kapazitaet'] : __( 'unbegrenzt', 'flz-ibf-anmeldung' ) ); ?>
 		|
 		<?php foreach ( $status_labels as $slug => $label ) : ?>
 			<?php echo esc_html( $label ); ?>: <strong><?php echo esc_html( (string) ( $counts[ $slug ] ?? 0 ) ); ?></strong> |
@@ -35,15 +35,15 @@ $status_labels = Flzibf_Logic::status_labels();
 
 	<?php if ( $auswahlmodus ) : ?>
 		<div class="notice notice-info inline">
-			<p><strong><?php esc_html_e( 'Auswahlmodus:', 'flzibf-anmeldung' ); ?></strong>
-				<?php esc_html_e( 'Der Anmeldeschluss ist vorbei. Bestätigungen sind bis zur Kapazität möglich; weitere werden abgelehnt. Übrige Anmeldungen können auf die Warteliste gesetzt werden.', 'flzibf-anmeldung' ); ?>
+			<p><strong><?php esc_html_e( 'Auswahlmodus:', 'flz-ibf-anmeldung' ); ?></strong>
+				<?php esc_html_e( 'Der Anmeldeschluss ist vorbei. Bestätigungen sind bis zur Kapazität möglich; weitere werden abgelehnt. Übrige Anmeldungen können auf die Warteliste gesetzt werden.', 'flz-ibf-anmeldung' ); ?>
 			</p>
 		</div>
 	<?php endif; ?>
 
 	<?php if ( array() !== $nachruecker ) : ?>
 		<div class="notice notice-warning inline">
-			<p><strong><?php esc_html_e( 'Nachrücker-Vorschläge (noch nicht bestätigt):', 'flzibf-anmeldung' ); ?></strong></p>
+			<p><strong><?php esc_html_e( 'Nachrücker-Vorschläge (noch nicht bestätigt):', 'flz-ibf-anmeldung' ); ?></strong></p>
 			<ul>
 				<?php foreach ( $nachruecker as $an ) : ?>
 					<li><?php echo esc_html( $an['name'] ); ?> &lt;<?php echo esc_html( $an['email'] ); ?>&gt;</li>
@@ -54,7 +54,7 @@ $status_labels = Flzibf_Logic::status_labels();
 
 	<?php if ( '' !== (string) $fortbildung['fixiert'] ) : ?>
 		<div class="notice notice-success inline">
-			<p><?php echo esc_html( sprintf( /* translators: %s: Fixierungsdatum. */ __( 'Teilnehmerliste fixiert am %s.', 'flzibf-anmeldung' ), Flzibf_Logic::anzeige_datetime( (string) $fortbildung['fixiert'] ) ) ); ?></p>
+			<p><?php echo esc_html( sprintf( /* translators: %s: Fixierungsdatum. */ __( 'Teilnehmerliste fixiert am %s.', 'flz-ibf-anmeldung' ), Flzibf_Logic::anzeige_datetime( (string) $fortbildung['fixiert'] ) ) ); ?></p>
 		</div>
 	<?php endif; ?>
 
@@ -64,7 +64,7 @@ $status_labels = Flzibf_Logic::status_labels();
 			echo esc_html(
 				sprintf(
 					/* translators: 1: Zeitstempel, 2: Anzahl gelöschter Anmeldungen, 3: Anzahl Fehler. */
-					__( 'Letzter Löschlauf (Aufbewahrungsfrist): %1$s — gelöschte Anmeldungen: %2$d, Fehler: %3$d.', 'flzibf-anmeldung' ),
+					__( 'Letzter Löschlauf (Aufbewahrungsfrist): %1$s — gelöschte Anmeldungen: %2$d, Fehler: %3$d.', 'flz-ibf-anmeldung' ),
 					Flzibf_Logic::anzeige_datetime( (string) $loeschlauf['ts'] ),
 					(int) ( $loeschlauf['deleted'] ?? 0 ),
 					(int) ( $loeschlauf['errors'] ?? 0 )
@@ -75,10 +75,10 @@ $status_labels = Flzibf_Logic::status_labels();
 	<?php endif; ?>
 
 	<p>
-		<a class="button" href="<?php echo esc_url( $csv_url ); ?>"><?php esc_html_e( 'CSV-Export', 'flzibf-anmeldung' ); ?></a>
-		<a class="button" href="<?php echo esc_url( $liste_url ); ?>" target="_blank"><?php esc_html_e( 'Teilnehmerliste (Druck)', 'flzibf-anmeldung' ); ?></a>
-		<a class="button button-primary" href="<?php echo esc_url( $fixieren_url ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Teilnehmerliste jetzt fixieren und alle bestätigten Teilnehmer per E-Mail informieren?', 'flzibf-anmeldung' ) ); ?>');"><?php esc_html_e( 'Teilnehmerliste fixieren & mails senden', 'flzibf-anmeldung' ); ?></a>
-		<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . Flzibf_Store::CPT_FORTBILDUNG ) ); ?>"><?php esc_html_e( 'Zurück zur Übersicht', 'flzibf-anmeldung' ); ?></a>
+		<a class="button" href="<?php echo esc_url( $csv_url ); ?>"><?php esc_html_e( 'CSV-Export', 'flz-ibf-anmeldung' ); ?></a>
+		<a class="button" href="<?php echo esc_url( $liste_url ); ?>" target="_blank"><?php esc_html_e( 'Teilnehmerliste (Druck)', 'flz-ibf-anmeldung' ); ?></a>
+		<a class="button button-primary" href="<?php echo esc_url( $fixieren_url ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Teilnehmerliste jetzt fixieren und alle bestätigten Teilnehmer per E-Mail informieren?', 'flz-ibf-anmeldung' ) ); ?>');"><?php esc_html_e( 'Teilnehmerliste fixieren & mails senden', 'flz-ibf-anmeldung' ); ?></a>
+		<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . Flzibf_Store::CPT_FORTBILDUNG ) ); ?>"><?php esc_html_e( 'Zurück zur Übersicht', 'flz-ibf-anmeldung' ); ?></a>
 	</p>
 
 	<form method="post" action="<?php echo esc_url( admin_url( 'edit.php' ) ); ?>">
@@ -88,7 +88,7 @@ $status_labels = Flzibf_Logic::status_labels();
 		<?php
 		wp_nonce_field( Flzibf_Admin::NONCE_ADMIN );
 		$table->views();
-		$table->search_box( __( 'Anmeldungen durchsuchen', 'flzibf-anmeldung' ), 'anmeldung' );
+		$table->search_box( __( 'Anmeldungen durchsuchen', 'flz-ibf-anmeldung' ), 'anmeldung' );
 		$table->display();
 		?>
 	</form>

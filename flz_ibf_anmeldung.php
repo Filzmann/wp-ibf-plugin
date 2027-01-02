@@ -8,7 +8,7 @@
  * Author: ambulante dienste e.V.
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: flz_ibf_anmeldung
+ * Text Domain: flz-ibf-anmeldung
  *
  * @package flzibf_anmeldung
  */
@@ -35,7 +35,7 @@ function flzibf_dependencies_available(): bool {
  */
 function flzibf_dependency_notice(): void {
 	echo '<div class="notice notice-error"><p>'
-		. esc_html__( 'IBF-Anmeldung benötigt aktuelle, aktive Versionen von flzlib_db_objects und flzlib_ui_components. Das Plugin wurde nicht gestartet.', 'flzibf-anmeldung' )
+		. esc_html__( 'IBF-Anmeldung benötigt aktuelle, aktive Versionen von flzlib_db_objects und flzlib_ui_components. Das Plugin wurde nicht gestartet.', 'flz-ibf-anmeldung' )
 		. '</p></div>';
 }
 

@@ -25,7 +25,7 @@ twp_test( 'Vendored Shared-Libraries: Loader, Versionsprüfung und Admin-Hinweis
 
 twp_test( 'Plugin-Header ist vollständig und Textdomain gesetzt', function () use ( $root ) {
 	$main = file_get_contents( $root . '/flz_ibf_anmeldung.php' );
-	foreach ( array( 'Plugin Name:', 'Description:', 'Version:', 'Requires at least:', 'Requires PHP:', 'License:', 'Text Domain: flz_ibf_anmeldung' ) as $needle ) {
+	foreach ( array( 'Plugin Name:', 'Description:', 'Version:', 'Requires at least:', 'Requires PHP:', 'License:', 'Text Domain: flz-ibf-anmeldung' ) as $needle ) {
 		ok( false !== strpos( $main, $needle ), "Header enthält: $needle" );
 	}
 } );
@@ -660,7 +660,7 @@ twp_test( 'Plugin-Header: Name IBF-Anmeldung, Author ambulante dienste e.V., kei
 	ok( false !== strpos( $main, 'Author: ambulante dienste e.V.' ), 'Author ambulante dienste e.V.' );
 	ok( false === strpos( $main, 'Tagore' ) && false === strpos( $main, 'Filzmann' ), 'keine Fremdbezüge im Header' );
 	ok( false === strpos( $main, 'Plugin URI:' ), 'keine Plugin-URI mit Projektbezug' );
-	ok( false !== strpos( $main, 'Text Domain: flz_ibf_anmeldung' ), 'Textdomain/Slug unverändert' );
+	ok( false !== strpos( $main, 'Text Domain: flz-ibf-anmeldung' ), 'Textdomain/Slug unverändert' );
 	$readme = (string) @file_get_contents( $root . '/README.md' );
 	ok( false === strpos( $readme, 'Tagore' ) && false === strpos( $readme, 'Filzmann' ), 'README ohne Fremdbezüge' );
 } );

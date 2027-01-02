@@ -176,12 +176,12 @@ final class Flzibf_Settings {
 	 */
 	public static function mail_type_label( string $key ): string {
 		$labels = array(
-			Flzibf_Mailer::MAIL_EINGANG    => __( 'Eingangsbestätigung (nach Anmeldung)', 'flzibf-anmeldung' ),
-			Flzibf_Mailer::MAIL_ZUSAGE     => __( 'Zusage (nach Bestätigung)', 'flzibf-anmeldung' ),
-			Flzibf_Mailer::MAIL_WARTELISTE => __( 'Wartelisten-Info', 'flzibf-anmeldung' ),
-			Flzibf_Mailer::MAIL_PLATZ_FREI => __( 'Info: Platz frei (Nachrücker)', 'flzibf-anmeldung' ),
-			Flzibf_Mailer::MAIL_FIXIERT    => __( 'Teilnehmerliste fixiert', 'flzibf-anmeldung' ),
-			Flzibf_Mailer::MAIL_ERINNERUNG => __( 'Erinnerung n Tage vor Veranstaltung', 'flzibf-anmeldung' ),
+			Flzibf_Mailer::MAIL_EINGANG    => __( 'Eingangsbestätigung (nach Anmeldung)', 'flz-ibf-anmeldung' ),
+			Flzibf_Mailer::MAIL_ZUSAGE     => __( 'Zusage (nach Bestätigung)', 'flz-ibf-anmeldung' ),
+			Flzibf_Mailer::MAIL_WARTELISTE => __( 'Wartelisten-Info', 'flz-ibf-anmeldung' ),
+			Flzibf_Mailer::MAIL_PLATZ_FREI => __( 'Info: Platz frei (Nachrücker)', 'flz-ibf-anmeldung' ),
+			Flzibf_Mailer::MAIL_FIXIERT    => __( 'Teilnehmerliste fixiert', 'flz-ibf-anmeldung' ),
+			Flzibf_Mailer::MAIL_ERINNERUNG => __( 'Erinnerung n Tage vor Veranstaltung', 'flz-ibf-anmeldung' ),
 		);
 		return $labels[ $key ] ?? $key;
 	}
@@ -197,8 +197,8 @@ final class Flzibf_Settings {
 	public static function add_menu(): void {
 		add_submenu_page(
 			'edit.php?post_type=' . Flzibf_Store::CPT_FORTBILDUNG,
-			__( 'IBF-Einstellungen', 'flzibf-anmeldung' ),
-			__( 'IBF-Einstellungen', 'flzibf-anmeldung' ),
+			__( 'IBF-Einstellungen', 'flz-ibf-anmeldung' ),
+			__( 'IBF-Einstellungen', 'flz-ibf-anmeldung' ),
 			Flzibf_Capabilities::CAP,
 			self::PAGE_SLUG,
 			array( __CLASS__, 'render_page' )
@@ -210,10 +210,10 @@ final class Flzibf_Settings {
 	 */
 	public static function render_page(): void {
 		if ( ! current_user_can( Flzibf_Capabilities::CAP ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'flzibf-anmeldung' ) );
+			wp_die( esc_html__( 'Keine Berechtigung.', 'flz-ibf-anmeldung' ) );
 		}
 		if ( ! empty( $_GET['flzibf_updated'] ) ) {
-			echo '<div class="notice notice-success"><p>' . esc_html__( 'Einstellungen gespeichert.', 'flzibf-anmeldung' ) . '</p></div>';
+			echo '<div class="notice notice-success"><p>' . esc_html__( 'Einstellungen gespeichert.', 'flz-ibf-anmeldung' ) . '</p></div>';
 		}
 		$templates = array();
 		foreach ( Flzibf_Mailer::mail_types() as $key ) {
