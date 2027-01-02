@@ -1,6 +1,6 @@
 # Roadmap – flz_ibf_anmeldung
 
-## Aktueller Stand (08.12.2026, nach Retention-Feature)
+## Aktueller Stand (Phase 5, release_gate=ready)
 
 - Fachlicher Stand: alle Spezifikationspunkte umgesetzt, inkl.
   Aufbewahrungsfrist mit automatischem DSGVO-Löschlauf (täglich über den
@@ -8,24 +8,22 @@
   `Flz_Ibf_Service::daily_maintenance()`; Protokoll ohne Personendaten auf
   der Anmeldeseite). Plugin-Header auf Zielbetrieb angepasst (Name
   „IBF-Anmeldung“, Author „ambulante dienste e.V.“, keine Fremdbezüge).
-- Remote-Repo existiert: `github.com/Filzmann/flz_ibf_anmeldung` (public,
-  `main` gepusht). CI-Workflow `.github/workflows/tests.yml` läuft auf push.
-- Release-Gate in Phase 0 blockiert: die Komponente ist im Workspace-Inventar
-  registriert (`config/workspace-components.tsv`), die Quality-Gates stehen auf
-  `commit_gate=transition`, `ci_gate=pending`, `release_gate=blocked`
-  (keine Release-Freigabe erfolgt). Letzter Remote-CI-Run: PHP 8.1 und
-  PHP 8.5 **grün**, Job „Release-Artefakt“ **rot** (verlangt CHANGELOG-Abschnitt
-  `0.1.0`; bis zur Release-Freigabe gewollt).
-- Lokale Smoke-Tests und PHP-Syntax laufen über `./scripts/check-fast` (grün).
+- Quality-Rollout abgeschlossen: `adoption_phase=5`, `commit_gate`,
+  `ci_gate`, `php_gate`, `js_gate` = `enforced`; PHP-Baseline 8,62 %,
+  JS-Baseline 94,82 % (c8). Remote-Nachweise: PR #1 und `main`-Run
+  `53296065607` (Merge-Commit `71241a4`) grün.
+- Acceptance: `check-acceptance --only flz_ibf_anmeldung` 11/11 OK in DDEV
+  (IBF-01…IBF-11); `acceptance=accepted`.
+- Release-Artefakt: bytegleicher Bau + SHA-256 (`cdf3e883…`) via
+  `scripts/build-release`/`verify-component-release`; Installation,
+  Upgrade (force), Deaktivierung und Uninstall/Rückbau aus dem exakten ZIP
+  in sauberer DDEV-WP-Testkopie bestanden; `release_archive=enforced`.
+- `release_gate=ready`. Tag/Push/Publizieren/Deploy bleiben separate
+  Freigaben.
 
 ## Nächste Schritte
 
-1. ci_gate voranbringen: Release-Artefakt-Job grün bekommen (CHANGELOG-
-   Versionseintrag beim Release oder Workflow-Vertrag klären), dann
-   `ci_gate=configured` → nach grünem Remote-Lauf `enforced`.
-2. Phase 2: erste gemessene PHP-/JS-Coverage-Baseline, No-Regression-Ratsche.
-3. Phase 3: manuelle Abnahme in `docs/manual-acceptance.md` mit neutralen
-   Testdaten in der lokalen DDEV-Instanz (IBF-01…12 bereits automatisiert/HTTP
-   belegt; Browser-Prüfung Tastatur/Screenreader/Kontrast/Responsiv offen).
-4. Phasen 4/5: reproduzierbares Release-Artefakt und Release-Freigabe
-   (separater Auftrag).
+1. Produktive Auslieferung erst nach eigener Freigabe (Tag, wordpress.org,
+   Staging/Production bleiben getrennte Gates).
+2. PHP-Line-Coverage von 8,62 % Richtung Ziel 85 % mit echten
+   Integrationstests ausbauen; JS-Baseline 94,82 % halten.
